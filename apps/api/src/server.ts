@@ -93,6 +93,7 @@ import { repairBrainAuthorizationGuard } from "./repair-brain-authorization.js";
 import { operationalAuthorizationGuard } from "./operational-authorization.js";
 import { closeDocumentPdfBrowser } from "./render-document-pdf.js";
 import { resolveCorsOrigin, resolveJwtSecret } from "./runtime-security.js";
+import { registerRequestIdHook, registerResilienceHooks } from "./resilience.js";
 import { applyApiSecurityHeaders, applyDocsSecurityHeaders } from "./security-headers.js";
 import { unifiedSessionCookieAuthenticationHook } from "./customer-session-cookie.js";
 import type { HealthProbes } from "./health.js";
@@ -142,6 +143,7 @@ export function buildServer(
     bodyLimit: 1_048_576,
     trustProxy: process.env.TRUST_PROXY === "true",
   });
+  registerRequestIdHook(app);
   app.addHook("onClose", async () => {
     growthScheduler?.stop();
     await closeRedis();
@@ -281,6 +283,8 @@ export function buildServer(
   app.addHook("preHandler", passwordChangeRequiredGuard);
   app.addHook("preHandler", diagnosticAuthoringGuard);
   app.addHook("preHandler", repairBrainAuthorizationGuard);
+  addDeprecationHeader(LEGACY_API_BASE);
+  registerResilienceHooks(app, { requestId: false });
 
   // Register versioned API routes (v1)
   app.register(healthRoutes, { prefix: withVersion(""), probes: options.healthProbes, timeoutMs: options.healthProbeTimeoutMs });
@@ -383,7 +387,6 @@ export function buildServer(
   });
 
   // Legacy (unversioned) routes — deprecated, redirect with headers
-  addDeprecationHeader(LEGACY_API_BASE);
   app.register(healthRoutes, { prefix: withLegacy(""), probes: options.healthProbes, timeoutMs: options.healthProbeTimeoutMs });
   app.get(withLegacy("/internal/drain"), async () => apiDrain.status());
   app.register(authRoutes, { prefix: withLegacy("/auth") });

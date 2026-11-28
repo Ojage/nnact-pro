@@ -1,20 +1,8 @@
 import type { PortalSessionDTO, PublicBookingConfigDTO, PublicBookingResultDTO } from "@nnact/shared";
-import { apiErrorMessage } from "@nnact/shared";
-import { getApiUrl } from "./env";
+import { apiFetch, stableIdempotencyKey, type ApiFetchOptions } from "./net/http";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${getApiUrl()}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(apiErrorMessage(response.status, body));
-  }
-  return response.json() as Promise<T>;
+async function request<T>(path: string, init?: ApiFetchOptions): Promise<T> {
+  return apiFetch<T>(path, init);
 }
 
 export const customerApi = {
@@ -34,18 +22,37 @@ export const customerApi = {
       preferredDate?: string;
       preferredTime?: string;
     },
-  ) => request<PublicBookingResultDTO>(`/api/public/${orgId}/book`, { method: "POST", body: JSON.stringify(body) }),
+    idempotencyKey?: string,
+  ) =>
+    request<PublicBookingResultDTO>(`/api/public/${orgId}/book`, {
+      method: "POST",
+      body,
+      idempotencyKey,
+      retries: Boolean(idempotencyKey),
+    }),
 
   portalSession: (token: string) => request<PortalSessionDTO>(`/api/portal/${token}`),
 
   portalCheckout: (token: string, invoiceId: string) =>
-    request<{ url: string }>(`/api/portal/${token}/checkout`, { method: "POST", body: JSON.stringify({ invoiceId }) }),
+    request<{ url: string }>(`/api/portal/${token}/checkout`, {
+      method: "POST",
+      body: { invoiceId },
+      idempotencyKey: stableIdempotencyKey("checkout", token, invoiceId),
+    }),
 
   portalApproveEstimate: (token: string, estimateId: string, body: { optionId: string; signatureName?: string }) =>
-    request(`/api/portal/${token}/estimates/${estimateId}/approve`, { method: "POST", body: JSON.stringify(body) }),
+    request(`/api/portal/${token}/estimates/${estimateId}/approve`, {
+      method: "POST",
+      body,
+      idempotencyKey: stableIdempotencyKey("approve", token, estimateId, body.optionId, body.signatureName ?? ""),
+    }),
 
   portalDeclineEstimate: (token: string, estimateId: string) =>
-    request(`/api/portal/${token}/estimates/${estimateId}/decline`, { method: "POST", body: JSON.stringify({}) }),
+    request(`/api/portal/${token}/estimates/${estimateId}/decline`, {
+      method: "POST",
+      body: {},
+      idempotencyKey: stableIdempotencyKey("decline", token, estimateId),
+    }),
 };
 
 /** Extract a portal bearer token from a pasted link or raw token string. */

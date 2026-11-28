@@ -12,6 +12,14 @@ import type {
   JobVoiceNoteDTO,
   NotificationDTO,
 } from "@nnact/shared";
+import { OFFLINE_QUEUE_POLICY, RESILIENCE_MESSAGES } from "@nnact/shared";
+import {
+  ApiError,
+  apiErrorFromResponse,
+  resilientFetch,
+  retryWithBackoff,
+  toApiError,
+} from "../net/resilience";
 
 const REQUEST_TIMEOUT_MS = 12_000;
 const MEDIA_FLUSH_LIMIT = 10;
@@ -97,6 +105,75 @@ interface OutboxRow {
   kind: OfflineOpKind;
   payload_json: string;
   attempts: number;
+}
+
+interface OutboxResult {
+  opId?: string;
+  ok?: boolean;
+  duplicate?: boolean;
+  conflict?: { currentVersion: number };
+  code?: string;
+  retryable?: boolean;
+  error?: string | { code?: string; message?: string; kind?: string; retryable?: boolean } | null;
+}
+
+type OutboxDecision = {
+  opId: string;
+  status: "delete" | "defer" | "quarantine";
+  message?: string;
+};
+
+type MediaDecision = {
+  status: "success" | "duplicate" | "defer" | "quarantine";
+  message?: string;
+};
+
+function resultInfo(result: OutboxResult): { code?: string; message: string; retryable: boolean; kind?: string } {
+  const error = result.error;
+  if (typeof error === "string") {
+    return { message: error || "unknown error", retryable: result.retryable === true };
+  }
+  if (error && typeof error === "object") {
+    return {
+      code: error.code ?? result.code,
+      message: error.message || "unknown error",
+      retryable: error.retryable === true || error.kind === "retryable" || result.retryable === true,
+      kind: error.kind,
+    };
+  }
+  return { code: result.code, message: "unknown error", retryable: result.retryable === true };
+}
+
+function isDuplicateResult(result: OutboxResult): boolean {
+  if (result.duplicate === true) return true;
+  const info = resultInfo(result);
+  const code = (info.code ?? "").toUpperCase();
+  return [
+    "DUPLICATE",
+    "ALREADY_EXISTS",
+    "IDEMPOTENT_REPLAY",
+    "CONFLICT_DUPLICATE",
+  ].includes(code) || /\bduplicate\b|already exists|idempotent replay/i.test(info.message);
+}
+
+function isRetryableResult(result: OutboxResult): boolean {
+  if (isDuplicateResult(result) || result.conflict) return false;
+  const info = resultInfo(result);
+  if (info.kind === "validation" || info.kind === "fatal") return false;
+  const code = (info.code ?? "").toUpperCase();
+  if (["VALIDATION_FAILED", "BAD_REQUEST", "PERMISSION_DENIED", "UNAUTHENTICATED", "NOT_FOUND", "CONFLICT"].includes(code)) {
+    return false;
+  }
+  return info.retryable
+    || ["RATE_LIMITED", "SERVICE_UNAVAILABLE", "TIMEOUT", "INTERNAL", "DEADLOCK"].includes(code);
+}
+
+function errorCode(error: ApiError): string {
+  return error.code.toUpperCase();
+}
+
+function shouldQuarantineBatchError(error: ApiError): boolean {
+  return ["VALIDATION_FAILED", "BAD_REQUEST", "PERMISSION_DENIED", "NOT_FOUND"].includes(errorCode(error));
 }
 
 interface PackageRow {
@@ -637,10 +714,88 @@ export class SyncService {
     });
   }
 
+  private async applyOutboxDecision(
+    database: SQLite.SQLiteDatabase,
+    decision: OutboxDecision,
+  ): Promise<void> {
+    if (decision.status === "delete") {
+      await database.runAsync("DELETE FROM diagnostic_outbox WHERE op_id = ?", decision.opId);
+      return;
+    }
+    const prefix = decision.status === "quarantine" ? "quarantined" : "retryable";
+    await database.runAsync(
+      `UPDATE diagnostic_outbox
+       SET attempts = attempts + 1, last_error = ?
+       WHERE op_id = ?`,
+      `${prefix}: ${decision.message ?? RESILIENCE_MESSAGES.network}`,
+      decision.opId,
+    );
+  }
+
+  private async deferOutboxBatch(
+    database: SQLite.SQLiteDatabase,
+    operations: Array<{ opId: string }>,
+    error: ApiError,
+  ): Promise<number> {
+    const decision: OutboxDecision = {
+      opId: "",
+      status: shouldQuarantineBatchError(error) ? "quarantine" : "defer",
+      message: error.message,
+    };
+    for (const operation of operations) {
+      await this.applyOutboxDecision(database, { ...decision, opId: operation.opId });
+    }
+    return operations.length;
+  }
+
+  private async retryOutboxOperation(operation: {
+    opId: string;
+    kind: OfflineOpKind;
+    payload: Record<string, unknown>;
+  }): Promise<{ status: "delete" | "defer" | "quarantine"; message?: string }> {
+    const url = `${this.opts.apiUrl}/api/diagnostics/offline-batch`;
+    try {
+      return await retryWithBackoff(async () => {
+        const response = await resilientFetch(
+          url,
+          {
+            method: "POST",
+            headers: this.headers(),
+            body: JSON.stringify({ ops: [operation] }),
+          },
+          { idempotent: true, retry: false, timeoutMs: REQUEST_TIMEOUT_MS },
+        );
+        if (!response.ok) throw await apiErrorFromResponse(response);
+        const body = await response.json().catch(() => null) as { results?: OutboxResult[] } | null;
+        const result = body?.results?.[0];
+        if (!result) {
+          throw new ApiError({ code: "UNKNOWN", message: "not acknowledged by server", retryable: true });
+        }
+        if (result.ok === true || isDuplicateResult(result)) return { status: "delete" as const };
+        if (result.conflict) {
+          return {
+            status: "quarantine" as const,
+            message: `conflict: server version ${result.conflict.currentVersion}`,
+          };
+        }
+        const info = resultInfo(result);
+        if (isRetryableResult(result)) {
+          throw new ApiError({ code: "RETRYABLE", message: info.message, retryable: true });
+        }
+        return { status: "quarantine" as const, message: info.message };
+      }, { maxAttempts: 2 });
+    } catch (error) {
+      return { status: "defer", message: toApiError(error).message };
+    }
+  }
+
   async flushOutbox(): Promise<{ flushed: number; failed: number }> {
     const database = await this.database();
     const rows = await database.getAllAsync<OutboxRow>(
-      "SELECT op_id, kind, payload_json, attempts FROM diagnostic_outbox ORDER BY created_at ASC LIMIT 200",
+      `SELECT op_id, kind, payload_json, attempts FROM diagnostic_outbox
+       WHERE last_error IS NULL OR last_error NOT LIKE 'quarantined:%'
+       ORDER BY created_at ASC LIMIT ?`,
+      Math.min(200, OFFLINE_QUEUE_POLICY.maxOperations),
     );
     if (rows.length === 0) return { flushed: 0, failed: 0 };
 
@@ -657,45 +812,72 @@ export class SyncService {
         return [];
       }
     });
+    if (operations.length === 0) return { flushed: 0, failed: 0 };
 
-    const response = await fetchWithTimeout(`${this.opts.apiUrl}/api/diagnostics/offline-batch`, {
-      method: "POST",
-      headers: this.headers(),
-      body: JSON.stringify({ ops: operations }),
-    });
-    if (!response.ok) throw new Error(`diagnostic outbox flush failed: ${response.status}`);
+    const url = `${this.opts.apiUrl}/api/diagnostics/offline-batch`;
+    let results: OutboxResult[] = [];
+    try {
+      const response = await resilientFetch(
+        url,
+        {
+          method: "POST",
+          headers: this.headers(),
+          body: JSON.stringify({ ops: operations }),
+        },
+        { idempotent: true, timeoutMs: REQUEST_TIMEOUT_MS },
+      );
+      if (!response.ok) {
+        const failed = await this.deferOutboxBatch(database, operations, await apiErrorFromResponse(response));
+        return { flushed: 0, failed };
+      }
+      const body = await response.json().catch(() => null) as { results?: OutboxResult[] } | null;
+      results = Array.isArray(body?.results) ? body.results : [];
+    } catch (error) {
+      const failed = await this.deferOutboxBatch(database, operations, toApiError(error));
+      return { flushed: 0, failed };
+    }
 
-    const body = (await response.json()) as {
-      results: Array<{
-        opId: string;
-        ok: boolean;
-        conflict?: { currentVersion: number };
-        error?: string;
-      }>;
-    };
+    const decisions: OutboxDecision[] = [];
+    for (const operation of operations) {
+      const result = results.find((item) => item.opId === operation.opId);
+      if (!result) {
+        decisions.push({
+          opId: operation.opId,
+          status: "defer",
+          message: "not acknowledged by server",
+        });
+        continue;
+      }
+      if (result.ok === true || isDuplicateResult(result)) {
+        decisions.push({ opId: operation.opId, status: "delete" });
+        continue;
+      }
+      if (result.conflict) {
+        decisions.push({
+          opId: operation.opId,
+          status: "quarantine",
+          message: `conflict: server version ${result.conflict.currentVersion}`,
+        });
+        continue;
+      }
+      if (isRetryableResult(result)) {
+        decisions.push({ opId: operation.opId, ...await this.retryOutboxOperation(operation) });
+        continue;
+      }
+      decisions.push({
+        opId: operation.opId,
+        status: "quarantine",
+        message: resultInfo(result).message,
+      });
+    }
 
     let flushed = 0;
     let failed = 0;
     await database.withExclusiveTransactionAsync(async () => {
-      for (const result of body.results) {
-        if (result.ok) {
-          await database.runAsync(
-            "DELETE FROM diagnostic_outbox WHERE op_id = ?",
-            result.opId,
-          );
-          flushed += 1;
-        } else {
-          await database.runAsync(
-            `UPDATE diagnostic_outbox
-             SET attempts = attempts + 1, last_error = ?
-             WHERE op_id = ?`,
-            result.conflict
-              ? `conflict: server version ${result.conflict.currentVersion}`
-              : result.error ?? "unknown error",
-            result.opId,
-          );
-          failed += 1;
-        }
+      for (const decision of decisions) {
+        await this.applyOutboxDecision(database, decision);
+        if (decision.status === "delete") flushed += 1;
+        else failed += 1;
       }
     });
 
@@ -809,21 +991,25 @@ export class SyncService {
   async flushMediaOutbox(): Promise<{ flushed: number; failed: number }> {
     const database = await this.database();
     const rows = await database.getAllAsync<MediaOutboxRow>(
-      "SELECT * FROM media_outbox ORDER BY created_at ASC LIMIT ?",
-      MEDIA_FLUSH_LIMIT,
+      `SELECT * FROM media_outbox
+       WHERE last_error IS NULL OR last_error NOT LIKE 'quarantined:%'
+       ORDER BY created_at ASC LIMIT ?`,
+      Math.min(MEDIA_FLUSH_LIMIT, OFFLINE_QUEUE_POLICY.maxOperations),
     );
     if (rows.length === 0) return { flushed: 0, failed: 0 };
 
     let flushed = 0;
     let failed = 0;
     for (const row of rows) {
-      if (await this.uploadMediaRow(row)) {
+      const decision = await this.uploadMediaRow(row);
+      if (decision.status === "success" || decision.status === "duplicate") {
         await database.runAsync("DELETE FROM media_outbox WHERE media_id = ?", row.media_id);
         flushed += 1;
       } else {
+        const prefix = decision.status === "quarantine" ? "quarantined" : "retryable";
         await database.runAsync(
           "UPDATE media_outbox SET attempts = attempts + 1, last_error = ? WHERE media_id = ?",
-          "upload deferred while offline",
+          `${prefix}: ${decision.message ?? RESILIENCE_MESSAGES.network}`,
           row.media_id,
         );
         failed += 1;
@@ -832,7 +1018,7 @@ export class SyncService {
     return { flushed, failed };
   }
 
-  private async uploadMediaRow(row: MediaOutboxRow): Promise<boolean> {
+  private async uploadMediaRow(row: MediaOutboxRow): Promise<MediaDecision> {
     const formData = new FormData();
     const name =
       row.file_uri.split("/").pop() ??
@@ -844,24 +1030,44 @@ export class SyncService {
         name,
         type: "image/jpeg",
       } as unknown as Blob);
-      return (await this.uploadForm(`${this.opts.apiUrl}/api/photos/upload/${row.job_id}`, formData)) === 200;
+      return await this.uploadForm(`${this.opts.apiUrl}/api/photos/upload/${row.job_id}`, formData, row.media_id);
     }
 
     formData.append("file", { uri: row.file_uri, name, type: "audio/m4a" } as unknown as Blob);
     formData.append("durationMs", String(row.duration_ms ?? 0));
-    return (await this.uploadForm(`${this.opts.apiUrl}/api/jobs/${row.job_id}/voice-notes`, formData)) === 200;
+    return await this.uploadForm(`${this.opts.apiUrl}/api/jobs/${row.job_id}/voice-notes`, formData, row.media_id);
   }
 
-  private async uploadForm(url: string, formData: FormData): Promise<number> {
+  private async uploadForm(url: string, formData: FormData, mediaId: string): Promise<MediaDecision> {
     try {
-      const response = await fetchWithTimeout(url, {
-        method: "POST",
-        headers: { authorization: `Bearer ${this.opts.token}` },
-        body: formData,
-      });
-      return response.status;
-    } catch {
-      return 0;
+      const response = await resilientFetch(
+        url,
+        {
+          method: "POST",
+          headers: { authorization: `Bearer ${this.opts.token}` },
+          body: formData,
+        },
+        { idempotencyKey: `media:${mediaId}`, timeoutMs: REQUEST_TIMEOUT_MS },
+      );
+      if (response.ok) return { status: "success" };
+
+      const error = await apiErrorFromResponse(response);
+      const code = error.code.toUpperCase();
+      if (
+        response.status === 409
+        || code === "DUPLICATE"
+        || code === "ALREADY_EXISTS"
+        || /\bduplicate\b|already exists/i.test(error.message)
+      ) {
+        return { status: "duplicate" };
+      }
+      if (response.status === 401) return { status: "defer", message: RESILIENCE_MESSAGES.unavailable };
+      if (response.status >= 400 && response.status < 500 && response.status !== 408 && response.status !== 429) {
+        return { status: "quarantine", message: error.message };
+      }
+      return { status: "defer", message: error.message };
+    } catch (error) {
+      return { status: "defer", message: toApiError(error).message };
     }
   }
 

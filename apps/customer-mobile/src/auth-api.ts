@@ -22,31 +22,42 @@ import type {
   CustomerSupportRequestDTO,
   PortalSessionDTO,
 } from "@nnact/shared";
-import { apiErrorMessage } from "@nnact/shared";
 import type { StoredCustomerSession } from "./auth-storage";
 import { getApiUrl, getDefaultOrgId } from "./env";
+import {
+  apiFetch,
+  isApiError,
+  isOfflineError,
+  stableIdempotencyKey,
+  type ApiFetchOptions,
+  type HttpMethod,
+} from "./net/http";
+import { enqueueSafeWrite } from "./net/outbox";
 
 function apiBase() {
   return getApiUrl();
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${apiBase()}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(apiErrorMessage(response.status, body));
-  }
-  return response.json() as Promise<T>;
+async function request<T>(path: string, init?: ApiFetchOptions): Promise<T> {
+  return apiFetch<T>(path, init);
 }
 
 function authHeaders(accessToken: string) {
   return { authorization: `Bearer ${accessToken}` };
+}
+
+function normalizeBody(body: unknown): unknown {
+  if (typeof body !== "string") return body;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
+}
+
+export interface AuthedRequestOptions {
+  idempotencyKey?: string;
+  queueOffline?: boolean;
 }
 
 export function toStoredSession(payload: CustomerAuthResponseDTO): StoredCustomerSession {
@@ -136,40 +147,52 @@ export async function customerRefresh(refreshToken: string): Promise<StoredCusto
 }
 
 export async function customerLogout(refreshToken: string) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 4000);
   try {
     await request("/api/customer-auth/logout", {
       method: "POST",
-      body: JSON.stringify({ refreshToken }),
-      signal: controller.signal,
+      body: { refreshToken },
+      timeoutMs: 4_000,
+      retries: false,
     });
   } catch {
-    // Best-effort revoke — local session is already cleared.
-  } finally {
-    clearTimeout(timeout);
+    return;
   }
 }
 
 export async function customerAuthedRequest<T>(
   session: StoredCustomerSession,
   path: string,
-  init?: RequestInit,
+  init?: ApiFetchOptions,
+  options: AuthedRequestOptions = {},
 ): Promise<T> {
-  const response = await fetch(`${apiBase()}${path}`, {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...authHeaders(session.accessToken),
-      ...(init?.headers ?? {}),
-    },
-  });
-  if (response.status === 401) throw new Error("session_expired");
-  if (!response.ok) {
-    const body = await response.text().catch(() => "");
-    throw new Error(apiErrorMessage(response.status, body));
+  const headers = { ...authHeaders(session.accessToken), ...(init?.headers ?? {}) };
+  try {
+    return await apiFetch<T>(path, {
+      ...init,
+      headers,
+      idempotencyKey: options.idempotencyKey ?? init?.idempotencyKey,
+    });
+  } catch (error) {
+    if (isApiError(error) && error.status === 401) throw new Error("session_expired");
+    if (options.queueOffline && isOfflineError(error)) {
+      const method = (init?.method ?? "GET").toUpperCase() as HttpMethod;
+      const idempotencyKey =
+        options.idempotencyKey ??
+        init?.idempotencyKey ??
+        stableIdempotencyKey(session.user.id, session.activeOrgId ?? "", method, path, normalizeBody(init?.body));
+      await enqueueSafeWrite({
+        opId: stableIdempotencyKey("op", session.user.id, method, path, idempotencyKey),
+        path,
+        method,
+        body: normalizeBody(init?.body),
+        auth: true,
+        idempotencyKey,
+        baseUrl: apiBase(),
+        replayable: true,
+      });
+    }
+    throw error;
   }
-  return response.json() as Promise<T>;
 }
 
 export async function customerWorkspace(session: StoredCustomerSession, orgId: string) {
@@ -177,10 +200,16 @@ export async function customerWorkspace(session: StoredCustomerSession, orgId: s
 }
 
 export async function customerCheckout(session: StoredCustomerSession, orgId: string, invoiceId: string) {
-  return customerAuthedRequest<{ url: string }>(session, `/api/customer-auth/orgs/${orgId}/checkout`, {
-    method: "POST",
-    body: JSON.stringify({ invoiceId }),
-  });
+  return customerAuthedRequest<{ url: string }>(
+    session,
+    `/api/customer-auth/orgs/${orgId}/checkout`,
+    {
+      method: "POST",
+      body: { invoiceId },
+      idempotencyKey: stableIdempotencyKey("checkout", session.user.id, orgId, invoiceId),
+    },
+    { idempotencyKey: stableIdempotencyKey("checkout", session.user.id, orgId, invoiceId) },
+  );
 }
 
 export async function customerApproveEstimate(
@@ -189,17 +218,23 @@ export async function customerApproveEstimate(
   estimateId: string,
   body: { optionId: string; signatureName?: string },
 ) {
-  return customerAuthedRequest(session, `/api/customer-auth/orgs/${orgId}/estimates/${estimateId}/approve`, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
+  const idempotencyKey = stableIdempotencyKey("approve", session.user.id, orgId, estimateId, body.optionId, body.signatureName ?? "");
+  return customerAuthedRequest(
+    session,
+    `/api/customer-auth/orgs/${orgId}/estimates/${estimateId}/approve`,
+    { method: "POST", body, idempotencyKey },
+    { idempotencyKey },
+  );
 }
 
 export async function customerDeclineEstimate(session: StoredCustomerSession, orgId: string, estimateId: string) {
-  return customerAuthedRequest(session, `/api/customer-auth/orgs/${orgId}/estimates/${estimateId}/decline`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
+  const idempotencyKey = stableIdempotencyKey("decline", session.user.id, orgId, estimateId);
+  return customerAuthedRequest(
+    session,
+    `/api/customer-auth/orgs/${orgId}/estimates/${estimateId}/decline`,
+    { method: "POST", body: {}, idempotencyKey },
+    { idempotencyKey },
+  );
 }
 
 export async function customerSearch(session: StoredCustomerSession, orgId: string, query: string) {
@@ -230,10 +265,12 @@ export const customerPortalApi = {
     orgId: string,
     body: { name?: string; email?: string; phone?: string | null; company?: string | null; address?: string | null },
   ) =>
-    customerAuthedRequest<CustomerPortalProfileDTO>(session, orgPath(orgId, "/profile"), {
-      method: "PATCH",
-      body: JSON.stringify(body),
-    }),
+    customerAuthedRequest<CustomerPortalProfileDTO>(
+      session,
+      orgPath(orgId, "/profile"),
+      { method: "PATCH", body },
+      { queueOffline: true },
+    ),
   changePassword: (session: StoredCustomerSession, orgId: string, body: { currentPassword: string; newPassword: string }) =>
     customerAuthedRequest<{ ok: boolean }>(session, orgPath(orgId, "/profile/password"), {
       method: "POST",
@@ -281,10 +318,12 @@ export const customerPortalApi = {
   notifications: (session: StoredCustomerSession, orgId: string) =>
     customerAuthedRequest<CustomerNotificationDTO[]>(session, orgPath(orgId, "/notifications")),
   markNotificationsRead: (session: StoredCustomerSession, orgId: string, keys?: string[]) =>
-    customerAuthedRequest<{ ok: boolean; read: number }>(session, orgPath(orgId, "/notifications/read"), {
-      method: "POST",
-      body: JSON.stringify(keys ? { keys } : {}),
-    }),
+    customerAuthedRequest<{ ok: boolean; read: number }>(
+      session,
+      orgPath(orgId, "/notifications/read"),
+      { method: "POST", body: keys ? { keys } : {} },
+      { queueOffline: true },
+    ),
   reviews: (session: StoredCustomerSession, orgId: string) =>
     customerAuthedRequest<CustomerReviewDTO[]>(session, orgPath(orgId, "/reviews")),
   createReview: (session: StoredCustomerSession, orgId: string, body: { jobId: string; rating: number; comment?: string }) =>
@@ -315,10 +354,12 @@ export const customerPortalApi = {
   preferences: (session: StoredCustomerSession, orgId: string) =>
     customerAuthedRequest<CustomerPreferencesDTO>(session, orgPath(orgId, "/preferences")),
   updatePreferences: (session: StoredCustomerSession, orgId: string, body: Partial<CustomerPreferencesDTO>) =>
-    customerAuthedRequest<CustomerPreferencesDTO>(session, orgPath(orgId, "/preferences"), {
-      method: "PATCH",
-      body: JSON.stringify(body),
-    }),
+    customerAuthedRequest<CustomerPreferencesDTO>(
+      session,
+      orgPath(orgId, "/preferences"),
+      { method: "PATCH", body },
+      { queueOffline: true },
+    ),
   communications: (session: StoredCustomerSession, orgId: string) =>
     customerAuthedRequest<CustomerCommunicationDTO[]>(session, orgPath(orgId, "/communications")),
 };

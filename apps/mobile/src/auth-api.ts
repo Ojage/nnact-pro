@@ -1,35 +1,24 @@
 import type { StaffAuthResponseDTO, StaffSearchResponseDTO } from "@nnact/shared";
-import { apiErrorMessage } from "@nnact/shared";
 import type { StoredStaffSession } from "./auth-storage";
 import { getApiUrl } from "./env";
+import { apiErrorFromResponse, resilientFetch } from "./net/resilience";
 
 const FETCH_TIMEOUT_MS = 12_000;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const response = await fetch(`${getApiUrl()}${path}`, {
+  const response = await resilientFetch(
+    `${getApiUrl()}${path}`,
+    {
       ...init,
       headers: {
         "Content-Type": "application/json",
         ...(init?.headers ?? {}),
       },
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      const body = await response.text().catch(() => "");
-      throw new Error(apiErrorMessage(response.status, body));
-    }
-    return response.json() as Promise<T>;
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("network request failed");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
-  }
+    },
+    { timeoutMs: FETCH_TIMEOUT_MS },
+  );
+  if (!response.ok) throw await apiErrorFromResponse(response);
+  return response.json() as Promise<T>;
 }
 
 export async function staffLogin(email: string, password: string): Promise<StoredStaffSession> {
@@ -143,61 +132,39 @@ export async function staffLogout(refreshToken: string) {
 }
 
 export async function staffFetch<T>(session: StoredStaffSession, path: string, init?: RequestInit): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const response = await fetch(`${getApiUrl()}${path}`, {
+  const response = await resilientFetch(
+    `${getApiUrl()}${path}`,
+    {
       ...init,
       headers: {
         "Content-Type": "application/json",
         authorization: `Bearer ${session.accessToken}`,
         ...(init?.headers ?? {}),
       },
-      signal: controller.signal,
-    });
-    if (response.status === 401) throw new Error("session_expired");
-    if (!response.ok) {
-      const body = await response.text().catch(() => "");
-      throw new Error(apiErrorMessage(response.status, body));
-    }
-    return response.json() as Promise<T>;
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("network request failed");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
-  }
+    },
+    { timeoutMs: FETCH_TIMEOUT_MS },
+  );
+  if (response.status === 401) throw new Error("session_expired");
+  if (!response.ok) throw await apiErrorFromResponse(response);
+  return response.json() as Promise<T>;
 }
 
 export async function staffFetchNoContent(session: StoredStaffSession, path: string, init?: RequestInit): Promise<void> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const response = await fetch(`${getApiUrl()}${path}`, {
+  const response = await resilientFetch(
+    `${getApiUrl()}${path}`,
+    {
       ...init,
       headers: {
         "Content-Type": "application/json",
         authorization: `Bearer ${session.accessToken}`,
         ...(init?.headers ?? {}),
       },
-      signal: controller.signal,
-    });
-    if (response.status === 401) throw new Error("session_expired");
-    if (!response.ok) {
-      const body = await response.text().catch(() => "");
-      throw new Error(apiErrorMessage(response.status, body));
-    }
-    await response.text().catch(() => "");
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new Error("network request failed");
-    }
-    throw error;
-  } finally {
-    clearTimeout(timeout);
-  }
+    },
+    { timeoutMs: FETCH_TIMEOUT_MS },
+  );
+  if (response.status === 401) throw new Error("session_expired");
+  if (!response.ok) throw await apiErrorFromResponse(response);
+  await response.text().catch(() => "");
 }
 
 export async function staffSearch(session: StoredStaffSession, query: string) {

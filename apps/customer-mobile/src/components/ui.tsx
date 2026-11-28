@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from "react";
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -13,7 +13,8 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { HeroSearchTrigger, type AppSearchFonts, BrandLogo, BackButton } from "@nnact/mobile-ui";
-import { fonts, radius, spacing, type Palette } from "../theme";
+import { LOADING_POLICY, RESILIENCE_MESSAGES } from "@nnact/shared";
+import { fonts, radius, spacing, useCloudColors, type CloudPalette, type Palette } from "../theme";
 
 export function HeroBanner({
   colors,
@@ -491,6 +492,186 @@ export function Divider({ colors }: { colors: Palette }) {
   return <View style={styles.divider} />;
 }
 
+export function ErrorBanner({
+  colors,
+  title = "Error",
+  message,
+  tone = "error",
+  onRetry,
+  retryLabel = "Retry",
+}: {
+  colors?: CloudPalette;
+  title?: string;
+  message: string;
+  tone?: "error" | "warning";
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
+  const themeColors = useCloudColors();
+  const c = colors ?? themeColors;
+  const styles = createCloudStyles(c);
+  const accent = tone === "warning" ? c.warning : c.error;
+  const tint = tone === "warning" ? styles.warningTint : styles.errorTint;
+
+  return (
+    <View style={[styles.banner, tint]} accessibilityRole="alert">
+      <Ionicons name={tone === "warning" ? "warning-outline" : "alert-circle-outline"} size={18} color={accent} />
+      <View style={styles.bannerBody}>
+        <Text style={[styles.bannerTitle, { color: accent }]}>{title}</Text>
+        <Text style={styles.bannerMessage}>{message}</Text>
+        {onRetry ? (
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={retryLabel}>
+            <Text style={styles.bannerAction}>{retryLabel}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export function OfflineBanner({
+  colors,
+  state = "offline",
+  message,
+  queued = 0,
+  syncing = false,
+  onRetry,
+  retryLabel = "Retry now",
+}: {
+  colors?: CloudPalette;
+  state?: "online" | "degraded" | "offline";
+  message?: string;
+  queued?: number;
+  syncing?: boolean;
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
+  const themeColors = useCloudColors();
+  const c = colors ?? themeColors;
+  const styles = createCloudStyles(c);
+  const offline = state === "offline";
+  const accent = offline ? c.warning : c.primary;
+  const label = offline ? "Offline" : "Degraded connection";
+  const detail = message ?? (offline ? RESILIENCE_MESSAGES.offlineCached : RESILIENCE_MESSAGES.network);
+
+  return (
+    <View style={[styles.banner, styles.warningTint]} accessibilityRole="alert">
+      <Ionicons name={offline ? "cloud-offline-outline" : "sync-outline"} size={18} color={accent} />
+      <View style={styles.bannerBody}>
+        <View style={styles.statusRow}>
+          <Text style={[styles.bannerTitle, { color: accent }]}>{label}</Text>
+          {queued > 0 ? <Text style={styles.statusChip}>{`${queued} queued`}</Text> : null}
+          {syncing ? <Text style={styles.statusChip}>Syncing…</Text> : null}
+        </View>
+        <Text style={styles.bannerMessage}>{detail}</Text>
+        {onRetry ? (
+          <TouchableOpacity onPress={onRetry} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={retryLabel}>
+            <Text style={styles.bannerAction}>{retryLabel}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export function StatusToast({
+  colors,
+  visible = true,
+  tone = "success",
+  title,
+  message,
+  actionLabel,
+  onAction,
+  onDismiss,
+  durationMs = 4_000,
+}: {
+  colors?: CloudPalette;
+  visible?: boolean;
+  tone?: "success" | "error" | "warning" | "info";
+  title: string;
+  message?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+  onDismiss?: () => void;
+  durationMs?: number;
+}) {
+  const themeColors = useCloudColors();
+  const c = colors ?? themeColors;
+  const styles = createCloudStyles(c);
+
+  useEffect(() => {
+    if (!visible || durationMs <= 0) return;
+    const timer = setTimeout(() => onDismiss?.(), durationMs);
+    return () => clearTimeout(timer);
+  }, [visible, durationMs, onDismiss]);
+
+  if (!visible) return null;
+
+  const accent = tone === "success" ? c.success : tone === "error" ? c.error : tone === "warning" ? c.warning : c.primary;
+  const icon =
+    tone === "success"
+      ? "checkmark-circle-outline"
+      : tone === "error"
+        ? "alert-circle-outline"
+        : tone === "warning"
+          ? "warning-outline"
+          : "information-circle-outline";
+
+  return (
+    <View style={styles.toastWrap} pointerEvents="box-none">
+      <View style={[styles.toast, styles.cloudCard]} accessibilityLiveRegion="polite" accessibilityLabel={title}>
+        <Ionicons name={icon} size={18} color={accent} />
+        <View style={styles.toastBody}>
+          <Text style={[styles.toastTitle, { color: accent }]}>{title}</Text>
+          {message ? <Text style={styles.toastMessage}>{message}</Text> : null}
+        </View>
+        {actionLabel && onAction ? (
+          <TouchableOpacity onPress={onAction} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={actionLabel}>
+            <Text style={styles.bannerAction}>{actionLabel}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+export function LoadingState({
+  colors,
+  label = "Loading",
+  detail,
+  error,
+  onRetry,
+}: {
+  colors?: CloudPalette;
+  label?: string;
+  detail?: string;
+  error?: string | null;
+  onRetry?: () => void;
+}) {
+  const themeColors = useCloudColors();
+  const c = colors ?? themeColors;
+  const styles = createCloudStyles(c);
+  const [showSpinner, setShowSpinner] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowSpinner(true), LOADING_POLICY.spinnerDelayMs);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <View style={styles.loadingState} accessibilityLiveRegion="polite" accessibilityLabel={label}>
+      <View style={[styles.loadingCard, styles.cloudCard]}>
+        {showSpinner && !error ? <ActivityIndicator size="small" color={c.primary} /> : null}
+        <View style={styles.loadingBody}>
+          <Text style={styles.loadingLabel}>{label}</Text>
+          {detail ? <Text style={styles.loadingDetail}>{detail}</Text> : null}
+        </View>
+      </View>
+      {error ? <ErrorBanner colors={c} message={error} onRetry={onRetry} /> : null}
+    </View>
+  );
+}
+
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     hero: {
@@ -716,4 +897,67 @@ const createStyles = (colors: Palette) =>
     locationAction: { color: colors.primary, fontSize: 13, fontFamily: fonts.semibold },
     locationChevron: { alignSelf: "center" },
     divider: { height: 1, backgroundColor: colors.borderLight, marginVertical: spacing.md },
+  });
+
+const createCloudStyles = (c: CloudPalette) =>
+  StyleSheet.create({
+    cloudCard: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      shadowColor: "#000000",
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.08,
+      shadowRadius: 2,
+      elevation: 1,
+    },
+    banner: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      gap: 10,
+      padding: 12,
+      borderRadius: 8,
+      borderWidth: 1,
+    },
+    errorTint: { backgroundColor: c.errorMuted, borderColor: c.error },
+    warningTint: { backgroundColor: c.warningMuted, borderColor: c.warning },
+    bannerBody: { flex: 1, gap: 2 },
+    bannerTitle: { fontSize: 13, fontFamily: fonts.bold, letterSpacing: 0.2 },
+    bannerMessage: { color: c.text, fontSize: 13, fontFamily: fonts.regular, lineHeight: 18 },
+    bannerAction: { color: c.primary, fontSize: 13, fontFamily: fonts.bold, marginTop: 4 },
+    statusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
+    statusChip: {
+      backgroundColor: c.surface,
+      borderColor: c.border,
+      borderWidth: 1,
+      borderRadius: 4,
+      color: c.secondaryText,
+      fontSize: 11,
+      fontFamily: fonts.semibold,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    toastWrap: {
+      position: "absolute",
+      left: 16,
+      right: 16,
+      bottom: 24,
+      zIndex: 300,
+    },
+    toast: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      padding: 12,
+      borderRadius: 8,
+    },
+    toastBody: { flex: 1, gap: 2 },
+    toastTitle: { fontSize: 13, fontFamily: fonts.bold },
+    toastMessage: { color: c.secondaryText, fontSize: 12, fontFamily: fonts.regular, lineHeight: 16 },
+    loadingState: { padding: spacing.lg, gap: spacing.sm },
+    loadingCard: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
+    loadingBody: { flex: 1, gap: 2 },
+    loadingLabel: { color: c.text, fontSize: 13, fontFamily: fonts.bold },
+    loadingDetail: { color: c.secondaryText, fontSize: 12, fontFamily: fonts.regular },
   });

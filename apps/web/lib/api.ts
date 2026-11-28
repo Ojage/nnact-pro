@@ -1,6 +1,8 @@
 import { loadingStore } from "@/lib/loadingStore";
+import { createResilientFetch } from "@/lib/resilience";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
+const resilientFetch = createResilientFetch();
 
 class ApiError extends Error {
   constructor(
@@ -21,7 +23,7 @@ export interface DownloadedDocument {
 async function downloadDocument(path: string): Promise<DownloadedDocument> {
   loadingStore.begin();
   try {
-    const res = await fetch(`${BASE}${path}`, { credentials: "include" });
+    const res = await resilientFetch(`${BASE}${path}`, { credentials: "include" });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       throw new ApiError(res.status, body);
@@ -47,7 +49,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ) {
       headers["content-type"] = "application/json";
     }
-    const res = await fetch(`${BASE}${path}`, {
+    const res = await resilientFetch(`${BASE}${path}`, {
       ...init,
       credentials: init?.credentials ?? "include",
       headers,
@@ -759,7 +761,7 @@ export const api = {
     fd.append("file", file);
     loadingStore.begin();
     try {
-      const res = await fetch(`${BASE}/api/photos/upload/${jobId}`, {
+      const res = await resilientFetch(`${BASE}/api/photos/upload/${jobId}`, {
         method: "POST",
         credentials: "include",
         body: fd,

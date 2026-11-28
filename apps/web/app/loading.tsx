@@ -1,13 +1,10 @@
+import { LoadingState } from "@/components/resilience/LoadingState";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/**
- * Generic page skeleton, shown while any page without its own loading state
- * opens: a title, a toolbar and a table-like body, in the console style.
- * The home page has its own skeleton in app/(home)/loading.tsx.
- */
 export default function PageLoading() {
   return (
     <div className="min-w-0 space-y-6" aria-busy="true" aria-label="Loading page">
+      <LoadingState label="Loading page" className="mb-4" />
       <div className="space-y-2">
         <Skeleton className="h-8 w-56 rounded-[6px]" />
         <Skeleton className="h-4 w-80 max-w-full rounded-[6px]" />

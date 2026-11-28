@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import type { PortalEstimateDTO, PortalSessionDTO } from "@nnact/shared";
-import { formatMoney } from "@nnact/shared";
+import { RESILIENCE_MESSAGES, formatMoney } from "@nnact/shared";
 import {
   customerApproveEstimate,
   customerCheckout,
@@ -10,21 +10,27 @@ import {
   customerWorkspace,
 } from "../auth-api";
 import type { StoredCustomerSession } from "../auth-storage";
+import { readCache, writeCache } from "../net/outbox";
+import { useNetworkStatus } from "../hooks/useNetworkStatus";
 import {
   Card,
   EmptyState,
+  ErrorBanner,
   HeroBanner,
-  LoadingScreen,
+  LoadingState,
+  OfflineBanner,
   PrimaryButton,
   ProgressBar,
   SegmentedTabs,
   StatCard,
+  StatusToast,
   TextField,
 } from "../components/ui";
 import { fonts, spacing, type Palette } from "../theme";
 import type { AppSearchFonts } from "@nnact/mobile-ui";
 
 type ActivityTab = "overview" | "estimates" | "billing" | "history";
+type ToastNotice = { tone: "success" | "error" | "warning"; title: string; message?: string };
 
 async function withFreshSession<T>(
   session: StoredCustomerSession,
@@ -50,6 +56,7 @@ function EstimateCard({
   onChanged,
   onApprove,
   onDecline,
+  onNotice,
 }: {
   colors: Palette;
   estimate: PortalEstimateDTO;
@@ -57,6 +64,7 @@ function EstimateCard({
   onChanged: () => void;
   onApprove: (body: { optionId: string; signatureName?: string }) => Promise<void>;
   onDecline: () => Promise<void>;
+  onNotice: (notice: ToastNotice) => void;
 }) {
   const [optionId, setOptionId] = useState(estimate.options[0]?.id ?? "");
   const [signatureName, setSignatureName] = useState(customerName);
@@ -69,9 +77,12 @@ function EstimateCard({
     try {
       await onApprove({ optionId, signatureName });
       setMessage("Estimate approved.");
+      onNotice({ tone: "success", title: "Estimate approved" });
       onChanged();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Approval failed");
+      const detail = err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Approval failed";
+      setMessage(detail);
+      onNotice({ tone: "error", title: "Approval failed", message: detail });
     } finally {
       setWorking(null);
     }
@@ -82,9 +93,12 @@ function EstimateCard({
     try {
       await onDecline();
       setMessage("Estimate declined.");
+      onNotice({ tone: "success", title: "Estimate declined" });
       onChanged();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Decline failed");
+      const detail = err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Decline failed";
+      setMessage(detail);
+      onNotice({ tone: "error", title: "Decline failed", message: detail });
     } finally {
       setWorking(null);
     }
@@ -157,34 +171,54 @@ export function ActivityScreen({
   searchPlaceholder?: string;
   searchFonts?: AppSearchFonts;
 }) {
+  const network = useNetworkStatus();
+  const accountRef = useRef(account);
+  accountRef.current = account;
+  const onSessionLoadedRef = useRef(onSessionLoaded);
+  onSessionLoadedRef.current = onSessionLoaded;
+  const cacheKey = `workspace:${account.orgId}`;
   const [session, setSession] = useState<PortalSessionDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [cached, setCached] = useState(false);
+  const [toast, setToast] = useState<ToastNotice | null>(null);
   const [tab, setTab] = useState<ActivityTab>("overview");
   const styles = createStyles(colors);
 
   const load = useCallback(async () => {
+    const current = accountRef.current;
+    setError(null);
+    const fallback = await readCache<PortalSessionDTO>(cacheKey);
+    if (fallback) {
+      setSession(fallback);
+      setCached(true);
+      setLoading(false);
+    }
     try {
-      setError(null);
-      const data = await withFreshSession(account.session, account.onSession, (s) =>
-        customerWorkspace(s, account.orgId),
+      const data = await withFreshSession(current.session, current.onSession, (s) =>
+        customerWorkspace(s, current.orgId),
       );
       setSession(data);
-      onSessionLoaded?.({
+      setCached(false);
+      await writeCache(cacheKey, data);
+      onSessionLoadedRef.current?.({
         estimates: data.estimates.length,
         balance: data.balance.invoices.length
           ? formatMoney(data.balance.invoices.reduce((sum, inv) => sum + inv.remaining, 0))
           : null,
       });
+      if (fallback) setToast({ tone: "success", title: "Back online", message: RESILIENCE_MESSAGES.syncComplete });
     } catch (err) {
-      setError(err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Unable to load your activity");
-      setSession(null);
+      const raw = err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Unable to load your activity";
+      const detail = network.online ? raw : RESILIENCE_MESSAGES.offlineCached;
+      setError(fallback ? RESILIENCE_MESSAGES.offlineCached : detail);
+      setToast({ tone: "error", title: "Couldn't refresh activity", message: detail });
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [account, onSessionLoaded]);
+  }, [cacheKey, network.online]);
 
   useEffect(() => {
     void load();
@@ -210,27 +244,50 @@ export function ActivityScreen({
       const { url } = await withFreshSession(account.session, account.onSession, (s) =>
         customerCheckout(s, account.orgId, invoiceId),
       );
+      setToast({ tone: "success", title: "Checkout ready", message: "Opening payment link…" });
       await Linking.openURL(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Checkout failed");
+      const detail = err instanceof Error ? err.message.replace(/^\d+:\s*/, "") : "Checkout failed";
+      setError(detail);
+      setToast({ tone: "error", title: "Checkout failed", message: detail });
     }
   }
 
-  if (loading) return <LoadingScreen colors={colors} message="Loading your activity…" />;
+  const noticeToast = (
+    <StatusToast
+      visible={Boolean(toast)}
+      tone={toast?.tone ?? "success"}
+      title={toast?.title ?? ""}
+      message={toast?.message}
+      onDismiss={() => setToast(null)}
+    />
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.root}>
+        <LoadingState label="Loading your activity…" />
+        {noticeToast}
+      </View>
+    );
+  }
 
   if (!session) {
     return (
-      <ScrollView style={styles.scroll} contentContainerStyle={styles.emptyContent}>
-        <EmptyState
-          colors={colors}
-          icon="cloud-offline-outline"
-          title="Activity unavailable"
-          description={error ?? "We could not load your estimates and invoices. Pull to refresh or try again later."}
-        />
-        <View style={styles.section}>
-          <PrimaryButton colors={colors} label="Try again" onPress={() => void load()} variant="secondary" />
-        </View>
-      </ScrollView>
+      <View style={styles.root}>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.emptyContent}>
+          <EmptyState
+            colors={colors}
+            icon="cloud-offline-outline"
+            title="Activity unavailable"
+            description={error ?? "We could not load your estimates and invoices. Pull to refresh or try again later."}
+          />
+          <View style={styles.section}>
+            <PrimaryButton colors={colors} label="Try again" onPress={() => void load()} variant="secondary" />
+          </View>
+        </ScrollView>
+        {noticeToast}
+      </View>
     );
   }
 
@@ -238,14 +295,15 @@ export function ActivityScreen({
   const firstName = session.customer.name.split(" ")[0];
 
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={styles.content}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} tintColor={colors.primary} />
-      }
-      showsVerticalScrollIndicator={false}
-    >
+    <View style={styles.root}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => { setRefreshing(true); void load(); }} tintColor={colors.primary} />
+        }
+        showsVerticalScrollIndicator={false}
+      >
       <HeroBanner
         colors={colors}
         eyebrow={session.org.name}
@@ -256,7 +314,15 @@ export function ActivityScreen({
         searchFonts={searchFonts}
       />
 
-      {error ? <Text style={styles.errorBanner}>{error}</Text> : null}
+      {cached || !network.online ? (
+        <OfflineBanner
+          state={network.online ? "degraded" : "offline"}
+          message={error ?? RESILIENCE_MESSAGES.offlineCached}
+          queued={network.pending.total}
+          onRetry={() => void load()}
+        />
+      ) : null}
+      {error && !cached && network.online ? <ErrorBanner message={error} onRetry={() => void load()} /> : null}
 
       <SegmentedTabs colors={colors} tabs={tabs} active={activeTab} onChange={(id) => setTab(id as ActivityTab)} />
 
@@ -314,7 +380,8 @@ export function ActivityScreen({
                 estimate={estimate}
                 customerName={session.customer.name}
                 onChanged={() => void load()}
-onApprove={async (body) => {
+                onNotice={setToast}
+                onApprove={async (body) => {
                     await withFreshSession(account.session, account.onSession, (s) =>
                       customerApproveEstimate(s, account.orgId, estimate.id, body),
                     );
@@ -416,12 +483,15 @@ onApprove={async (body) => {
       </View>
 
       <View style={{ height: 24 }} />
-    </ScrollView>
+      </ScrollView>
+      {noticeToast}
+    </View>
   );
 }
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1, backgroundColor: colors.background },
     content: { paddingBottom: spacing.lg },
     emptyContent: { flexGrow: 1, justifyContent: "center" },

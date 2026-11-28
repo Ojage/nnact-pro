@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Image,
   Linking,
@@ -11,11 +11,12 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import type { JobDTO } from "@nnact/shared";
+import { RESILIENCE_MESSAGES, type JobDTO } from "@nnact/shared";
 import { BrandLogo, HeroSearchTrigger, type AppSearchFonts } from "@nnact/mobile-ui";
 import type { StoredStaffSession } from "../auth-storage";
-import { SectionHeader } from "../components/ui";
+import { ErrorBanner, LoadingState, OfflineBanner, SectionHeader, StatusToast } from "../components/ui";
 import { humanize, type Appointment, type DiagnosticListItem } from "../hooks/useFieldData";
+import type { ConnectionSnapshot } from "../net/resilience";
 import { fonts, radius, spacing, type Palette } from "../theme";
 
 const HERO_IMAGE = require("../../assets/photos/marine-engineer-on-deck.png");
@@ -66,6 +67,7 @@ export function TodayScreen({
   refreshing,
   offline,
   error,
+  connection,
   lastSync,
   queuedWrites,
   todayAppointments,
@@ -95,6 +97,7 @@ export function TodayScreen({
   refreshing: boolean;
   offline: boolean;
   error: string | null;
+  connection?: ConnectionSnapshot | null;
   lastSync: string | null;
   queuedWrites: number;
   todayAppointments: Appointment[];
@@ -125,6 +128,11 @@ export function TodayScreen({
   const showSearch = Boolean(searchPlaceholder && onOpenSearch && searchFonts);
   const diagnosticsCount = activeDiagnostics.length;
   const isBooting = loading && jobs.length === 0 && diagnosticsCount === 0;
+  const degradedKey = connection?.connectivity === "degraded" ? String(connection.observedAt) : null;
+  const [dismissedToast, setDismissedToast] = useState<string | null>(null);
+  useEffect(() => {
+    setDismissedToast(null);
+  }, [degradedKey]);
 
   return (
     <ScrollView
@@ -148,15 +156,42 @@ export function TodayScreen({
       />
 
       <View style={styles.sheet}>
+        <StatusToast
+          colors={colors}
+          label="Service status"
+          tone="warning"
+          message={RESILIENCE_MESSAGES.unavailable}
+          actionLabel="Retry"
+          onAction={onRefresh}
+          onDismiss={() => setDismissedToast(degradedKey)}
+          visible={Boolean(degradedKey && !error && dismissedToast !== degradedKey)}
+        />
+
+        {offline ? (
+          <OfflineBanner
+            colors={colors}
+            message={error ?? RESILIENCE_MESSAGES.offlineCached}
+            queuedWrites={queuedWrites}
+            onRetry={onRefresh}
+          />
+        ) : null}
+
         {error ? (
-          <ErrorBanner colors={colors} styles={styles} offline={offline} error={error} refreshing={refreshing} onRetry={onRefresh} />
+          <ErrorBanner
+            colors={colors}
+            title={offline ? "Couldn't refresh today's schedule." : "Field data needs attention."}
+            message={offline ? "Showing your last synced data." : error}
+            severity={offline ? "warning" : "error"}
+            onRetry={onRefresh}
+            busy={refreshing}
+          />
         ) : null}
 
         <SummaryRow colors={colors} styles={styles} visits={todayAppointments.length} diagnosticsCount={activeDiagnostics.length} onVisits={onOpenJobs} onDiagnostics={onOpenDiagnostics} isBooting={isBooting} />
 
         <SectionHeader colors={colors} title="Next action" />
         {isBooting ? (
-          <SkeletonCard colors={colors} styles={styles} />
+          <LoadingState colors={colors} label="Loading today's field data" detail="Downloading field packages and pending changes" style={{ marginHorizontal: spacing.lg, marginBottom: spacing.sm }} />
         ) : (
           <NextActionCard
             colors={colors}
@@ -179,7 +214,7 @@ export function TodayScreen({
         <RepairBrainCard colors={colors} styles={styles} activeDiagnostics={activeDiagnostics} onOpenRepairBrain={onOpenRepairBrain} onOpenDiagnosticSession={onOpenDiagnosticSession} />
 
         <SectionHeader colors={colors} title="System" />
-        <SyncPanel colors={colors} styles={styles} offline={offline} lastSync={lastSync} queuedWrites={queuedWrites} error={error} refreshing={refreshing} onSyncNow={onSyncNow} />
+        <SyncPanel colors={colors} styles={styles} offline={offline} lastSync={lastSync} queuedWrites={queuedWrites} error={error} connection={connection} refreshing={refreshing} onSyncNow={onSyncNow} />
       </View>
 
       <View style={styles.footerPad} />
@@ -317,39 +352,6 @@ function HeroShades({ styles }: { styles: ReturnType<typeof createStyles> }) {
   );
 }
 
-function ErrorBanner({
-  colors,
-  styles,
-  offline,
-  error,
-  refreshing,
-  onRetry,
-}: {
-  colors: Palette;
-  styles: ReturnType<typeof createStyles>;
-  offline: boolean;
-  error: string;
-  refreshing: boolean;
-  onRetry: () => void;
-}) {
-  return (
-    <View style={[styles.errorBanner, offline ? styles.errorBannerAmber : styles.errorBannerRed]}>
-      <Ionicons name={offline ? "cloud-offline-outline" : "alert-circle-outline"} size={18} color={offline ? colors.warning : colors.danger} />
-      <View style={styles.errorBannerBody}>
-        <Text style={[styles.errorBannerTitle, { color: offline ? colors.warning : colors.danger }]}>
-          {offline ? "Couldn't refresh today's schedule." : "Field data needs attention."}
-        </Text>
-        <Text style={styles.errorBannerCopy} numberOfLines={2}>
-          {offline ? "Showing your last synced data." : `${error}`}
-        </Text>
-      </View>
-      <TouchableOpacity style={styles.errorRetry} onPress={onRetry} disabled={refreshing} activeOpacity={0.8} accessibilityRole="button">
-        <Text style={styles.errorRetryText}>{refreshing ? "…" : "Retry"}</Text>
-      </TouchableOpacity>
-    </View>
-  );
-}
-
 function SummaryRow({
   colors,
   styles,
@@ -415,22 +417,6 @@ function SkeletonBar({
 }) {
   return (
     <View style={[styles.skeletonBar, { backgroundColor: colors.surfaceMuted, width: width ?? "100%" }]} />
-  );
-}
-
-function SkeletonCard({ colors, styles }: { colors: Palette; styles: ReturnType<typeof createStyles> }) {
-  return (
-    <View style={styles.nextCard} accessibilityLabel="Loading your next action">
-      <View style={styles.row}>
-        <SkeletonBar colors={colors} styles={styles} width={64} />
-        <View style={styles.flexOne}>
-          <SkeletonBar colors={colors} styles={styles} />
-          <View style={{ height: 6 }} />
-          <SkeletonBar colors={colors} styles={styles} width="70%" />
-        </View>
-      </View>
-      <View style={styles.skeletonCta} />
-    </View>
   );
 }
 
@@ -778,6 +764,7 @@ function SyncPanel({
   lastSync,
   queuedWrites,
   error,
+  connection,
   refreshing,
   onSyncNow,
 }: {
@@ -787,6 +774,7 @@ function SyncPanel({
   lastSync: string | null;
   queuedWrites: number;
   error: string | null;
+  connection?: ConnectionSnapshot | null;
   refreshing: boolean;
   onSyncNow: () => void;
 }) {
@@ -810,6 +798,13 @@ function SyncPanel({
     tone = colors.dimForeground;
     title = "Connecting";
     copy = "Contacting the server…";
+  }
+
+  const openCircuits = connection?.circuits.filter((circuit) => circuit.state !== "closed") ?? [];
+  if (openCircuits.length > 0 && !offline) {
+    tone = colors.gcp.warning;
+    title = "Service degraded";
+    copy = `${openCircuits.length} service circuit${openCircuits.length === 1 ? "" : "s"} cooling down. Sync will resume automatically.`;
   }
 
   return (

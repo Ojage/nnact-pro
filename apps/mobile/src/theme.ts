@@ -3,6 +3,24 @@
 
 import { useColorScheme } from "react-native";
 
+export const gcp = {
+  primary: "#1a73e8",
+  primaryDark: "#174ea6",
+  primaryMuted: "#e8f0fe",
+  error: "#d93025",
+  errorMuted: "#fce8e6",
+  warning: "#f9ab00",
+  warningMuted: "#fef7e0",
+  success: "#188038",
+  successMuted: "#e6f4ea",
+  text: "#202124",
+  mutedText: "#5f6368",
+  border: "#dadce0",
+  surface: "#ffffff",
+  surfaceMuted: "#f1f3f4",
+  onPrimary: "#ffffff",
+} as const;
+
 const light = {
   background: "#f3f7fc",
   surface: "#fafcfe",
@@ -49,6 +67,8 @@ const light = {
   successAlpha: "rgba(26, 127, 55, 0.12)",
   warningAlpha: "rgba(154, 103, 0, 0.12)",
   dangerAlpha: "rgba(212, 17, 30, 0.10)",
+
+  gcp,
 };
 
 export type Palette = typeof light;
@@ -98,6 +118,8 @@ const dark: Palette = {
   successAlpha: "rgba(63, 185, 80, 0.12)",
   warningAlpha: "rgba(210, 153, 34, 0.12)",
   dangerAlpha: "rgba(248, 81, 73, 0.12)",
+
+  gcp,
 };
 
 export const spacing = {

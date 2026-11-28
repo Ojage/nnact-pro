@@ -40,6 +40,7 @@ export * from "./publishing.js";
 export * from "./ai.js";
 export * from "./phone.js";
 export * from "./api-error.js";
+export * from "./resilience.js";
 export * from "./agent.js";
 export * from "./price-book.js";
 export * from "./dispatch.js";

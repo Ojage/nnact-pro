@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { createResilientFetch } from "@/lib/resilience";
 import type {
   CopilotSuggestionDTO,
   HistoricalImportReport,
@@ -345,6 +346,7 @@ export const apiSlice = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: API_URL,
     credentials: "include",
+    fetchFn: createResilientFetch(),
   }),
   keepUnusedDataFor: 300,
   refetchOnMountOrArgChange: 60,

@@ -5,6 +5,12 @@ import { saveStaffSession, type StoredStaffSession } from "../auth-storage";
 import { fetchUnreadNotificationCount } from "../field-api";
 import { SyncService, type FieldPackage } from "../sync";
 import { getApiUrl } from "../env";
+import {
+  clearConnectionSnapshot,
+  getConnectionSnapshot,
+  inferConnectivity,
+  type ConnectionSnapshot,
+} from "../net/resilience";
 
 export interface Appointment {
   id: string;
@@ -114,6 +120,7 @@ export function useFieldData(session: StoredStaffSession, onSession: (next: Stor
   const [error, setError] = useState<string | null>(null);
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [queuedWrites, setQueuedWrites] = useState(0);
+  const [connection, setConnection] = useState<ConnectionSnapshot | null>(null);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const syncRef = useRef<SyncService | null>(null);
   const refreshingRef = useRef(false);
@@ -174,9 +181,16 @@ export function useFieldData(session: StoredStaffSession, onSession: (next: Stor
       setDiagnostics(diagnosticRows);
       setUnreadNotifications(notifCount.count);
       setOffline(false);
+      setConnection(null);
+      clearConnectionSnapshot();
       setQueuedWrites((await syncRef.current?.pendingCount()) ?? 0);
     } catch (caught) {
       const restored = await loadCached();
+      setConnection({
+        ...getConnectionSnapshot(),
+        connectivity: inferConnectivity(caught),
+        observedAt: Date.now(),
+      });
       setError(
         restored
           ? "Offline mode — showing downloaded field packages. New readings remain queued until synchronization succeeds."
@@ -203,8 +217,15 @@ export function useFieldData(session: StoredStaffSession, onSession: (next: Stor
           setQueuedWrites(await service.pendingCount());
         }
         await load();
-      } catch {
+        setConnection(null);
+        clearConnectionSnapshot();
+      } catch (caught) {
         await loadCached();
+        setConnection({
+          ...getConnectionSnapshot(),
+          connectivity: inferConnectivity(caught),
+          observedAt: Date.now(),
+        });
       } finally {
         refreshingRef.current = false;
         if (!options?.silent) setRefreshing(false);
@@ -275,6 +296,7 @@ export function useFieldData(session: StoredStaffSession, onSession: (next: Stor
     refreshing,
     offline,
     error,
+    connection,
     lastSync,
     queuedWrites,
     unreadNotifications,

@@ -136,3 +136,44 @@ export function useTheme() {
     scheme: scheme === "light" ? "light" : "dark",
   };
 }
+
+export const CLOUD_COLORS = {
+  primary: "#1a73e8",
+  primaryHover: "#1765cc",
+  primaryMuted: "#e8f0fe",
+  error: "#d93025",
+  errorMuted: "#fce8e6",
+  warning: "#f9ab00",
+  warningMuted: "#fef7e0",
+  success: "#188038",
+  successMuted: "#e6f4ea",
+  text: "#202124",
+  secondaryText: "#5f6368",
+  border: "#dadce0",
+  surface: "#ffffff",
+  surfaceMuted: "#f8f9fa",
+} as const;
+
+export type CloudPalette = { [Key in keyof typeof CLOUD_COLORS]: string };
+
+export const CLOUD_DARK_COLORS: CloudPalette = {
+  primary: "#8ab4f8",
+  primaryHover: "#aecbfa",
+  primaryMuted: "#283447",
+  error: "#f28b82",
+  errorMuted: "#3c1d1a",
+  warning: "#fdd663",
+  warningMuted: "#3b2e12",
+  success: "#81c995",
+  successMuted: "#162b1c",
+  text: "#e8eaed",
+  secondaryText: "#9aa0a6",
+  border: "#3c4043",
+  surface: "#202124",
+  surfaceMuted: "#292a2d",
+};
+
+export function useCloudColors(): CloudPalette {
+  const scheme = useColorScheme();
+  return scheme === "dark" ? CLOUD_DARK_COLORS : CLOUD_COLORS;
+}

@@ -1,17 +1,14 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { parseAgentOfficeEvent, type AgentOfficeEvent } from "@nnact/shared";
+import { SSE_POLICY, parseAgentOfficeEvent, type AgentOfficeEvent } from "@nnact/shared";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 export const AGENT_OFFICE_STREAM_URL = `${API_BASE}/api/agent-office/stream`;
 
-/** How long to stay on polling before trying the live stream again. */
-export const STREAM_RETRY_FROM_POLLING_MS = 60_000;
-/** Consecutive stream errors before falling back to polling. */
-export const STREAM_ERRORS_BEFORE_POLLING = 3;
-/** Polling interval used while the live stream is unavailable. */
-export const AGENT_OFFICE_POLL_MS = 15_000;
+export const STREAM_RETRY_FROM_POLLING_MS = SSE_POLICY.retryFromPollingMs;
+export const STREAM_ERRORS_BEFORE_POLLING = SSE_POLICY.errorsBeforePolling;
+export const AGENT_OFFICE_POLL_MS = SSE_POLICY.pollMs;
 
 export type AgentOfficeConnection = "idle" | "connecting" | "live" | "reconnecting" | "polling";
 

@@ -13,7 +13,8 @@ import {
 } from "@nnact/mobile-ui";
 import { buildGoogleMapsDirectionsUrl, type MobileSearchResultItem } from "@nnact/shared";
 import { useTheme } from "./src/theme";
-import { EmptyState, LoadingOverlay, LoadingScreen } from "./src/components/ui";
+import { EmptyState, LoadingOverlay, LoadingScreen, OfflineBanner, StatusToast } from "./src/components/ui";
+import { useNetworkStatus } from "./src/hooks/useNetworkStatus";
 import {
   clearCustomerSession,
   loadCustomerSession,
@@ -33,8 +34,54 @@ import { SignupScreen } from "./src/screens/SignupScreen";
 
 type Overlay = "login" | "signup" | "book" | null;
 
+function GlobalStatus({
+  network,
+  onRetry,
+  onRetryManual,
+}: {
+  network: ReturnType<typeof useNetworkStatus>;
+  onRetry: () => void;
+  onRetryManual: () => void;
+}) {
+  const queued = network.pending.total;
+  return (
+    <>
+      {!network.online || network.degraded ? (
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 200, pointerEvents: "box-none" }}>
+          <OfflineBanner
+            state={network.state}
+            queued={queued}
+            syncing={network.syncing}
+            onRetry={onRetry}
+          />
+        </View>
+      ) : null}
+      {network.pending.manual > 0 ? (
+        <StatusToast
+          visible
+          tone="warning"
+          title="Changes need review"
+          message={`${network.pending.manual} change${network.pending.manual === 1 ? "" : "s"} could not be synced automatically.`}
+          actionLabel="Retry"
+          onAction={onRetryManual}
+          durationMs={0}
+        />
+      ) : queued > 0 ? (
+        <StatusToast
+          visible={network.online && !network.degraded}
+          tone="info"
+          title="Changes queued"
+          message={`${queued} change${queued === 1 ? "" : "s"} will sync when connected.`}
+          durationMs={0}
+        />
+      ) : null}
+    </>
+  );
+}
+
 export default function App() {
   const { colors, scheme, fonts } = useTheme();
+  const network = useNetworkStatus();
   const [tab, setTab] = useState<TabId>("home");
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [overlayVisible, setOverlayVisible] = useState(false);
@@ -166,7 +213,22 @@ export default function App() {
     searchFonts,
   };
 
-  if (booting) return <LoadingScreen colors={colors} message="Loading NNACT…" />;
+  const globalStatus = (
+    <GlobalStatus
+      network={network}
+      onRetry={() => void network.retry()}
+      onRetryManual={() => void network.retryManual()}
+    />
+  );
+
+  if (booting) {
+    return (
+      <>
+        <LoadingScreen colors={colors} message="Loading NNACT…" />
+        {globalStatus}
+      </>
+    );
+  }
 
   if (overlay === "login") {
     return (
@@ -183,6 +245,7 @@ export default function App() {
             onCreateAccount={() => showOverlay("signup")}
           />
         </AnimatedScreen>
+        {globalStatus}
         <ExpoStatusBar style={scheme === "light" ? "dark" : "light"} />
       </>
     );
@@ -198,6 +261,7 @@ export default function App() {
         >
           <SignupScreen colors={colors} onBack={() => showOverlay("login")} onSignedIn={(session) => void onSignedIn(session)} />
         </AnimatedScreen>
+        {globalStatus}
         <ExpoStatusBar style={scheme === "light" ? "dark" : "light"} />
       </>
     );
@@ -221,6 +285,7 @@ export default function App() {
             initialCategory={bookPrefill.category}
           />
         </AnimatedScreen>
+        {globalStatus}
         <ExpoStatusBar style={scheme === "light" ? "dark" : "light"} />
       </>
     );
@@ -247,6 +312,7 @@ export default function App() {
           onSelect={handleSearchSelect}
         />
         {signingOut ? <LoadingOverlay colors={colors} message="Signing out…" /> : null}
+        {globalStatus}
         <ExpoStatusBar style={scheme === "light" ? "dark" : "light"} />
       </>
     );
@@ -329,6 +395,7 @@ export default function App() {
       />
 
       {signingOut ? <LoadingOverlay colors={colors} message="Signing out…" /> : null}
+      {globalStatus}
 
       <BottomTabBar colors={colors} active={tab} onChange={setTab} activityBadge={activityBadge} />
       <ExpoStatusBar style={scheme === "light" ? "dark" : "light"} />

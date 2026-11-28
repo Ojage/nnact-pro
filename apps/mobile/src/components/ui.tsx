@@ -17,6 +17,164 @@ import { Ionicons } from "@expo/vector-icons";
 import { HeroSearchTrigger, type AppSearchFonts, BrandLogo, BackButton } from "@nnact/mobile-ui";
 import { fonts, radius, spacing, type Palette } from "../theme";
 
+export function ErrorBanner({
+  colors,
+  title,
+  message,
+  severity = "error",
+  onRetry,
+  retryLabel = "Retry",
+  busy,
+  style,
+}: {
+  colors: Palette;
+  title: string;
+  message: string;
+  severity?: "error" | "warning";
+  onRetry?: () => void;
+  retryLabel?: string;
+  busy?: boolean;
+  style?: ViewStyle;
+}) {
+  const styles = createStyles(colors);
+  const tone = severity === "warning" ? colors.gcp.warning : colors.gcp.error;
+  const surface = severity === "warning" ? colors.gcp.warningMuted : colors.gcp.errorMuted;
+  return (
+    <View style={[styles.gcpBanner, { backgroundColor: surface, borderColor: tone }, style]} accessibilityRole="alert">
+      <Ionicons name={severity === "warning" ? "warning-outline" : "alert-circle-outline"} size={18} color={tone} />
+      <View style={styles.gcpBannerBody}>
+        <Text style={[styles.gcpBannerTitle, { color: tone }]}>{title}</Text>
+        <Text style={styles.gcpBannerMessage} numberOfLines={3}>{message}</Text>
+      </View>
+      {onRetry ? (
+        <TouchableOpacity
+          onPress={onRetry}
+          disabled={busy}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel={retryLabel}
+          style={[styles.gcpBannerAction, busy && styles.gcpActionDisabled]}
+        >
+          <Text style={styles.gcpActionText}>{busy ? "Retrying…" : retryLabel}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+export function OfflineBanner({
+  colors,
+  message,
+  queuedWrites = 0,
+  actionLabel = "Retry",
+  onRetry,
+  style,
+}: {
+  colors: Palette;
+  message: string;
+  queuedWrites?: number;
+  actionLabel?: string;
+  onRetry?: () => void;
+  style?: ViewStyle;
+}) {
+  const styles = createStyles(colors);
+  return (
+    <View style={[styles.gcpBanner, { backgroundColor: colors.gcp.warningMuted, borderColor: colors.gcp.warning }, style]} accessibilityRole="alert">
+      <Ionicons name="cloud-offline-outline" size={18} color={colors.gcp.warning} />
+      <View style={styles.gcpBannerBody}>
+        <View style={styles.gcpStatusRow}>
+          <Text style={[styles.gcpStatusLabel, { color: colors.gcp.warning }]}>Offline</Text>
+          {queuedWrites > 0 ? (
+            <Text style={styles.gcpBannerMeta}>{queuedWrites} queued</Text>
+          ) : null}
+        </View>
+        <Text style={styles.gcpBannerMessage} numberOfLines={2}>{message}</Text>
+      </View>
+      {onRetry ? (
+        <TouchableOpacity onPress={onRetry} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={actionLabel} style={styles.gcpBannerAction}>
+          <Text style={styles.gcpActionText}>{actionLabel}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+export function StatusToast({
+  colors,
+  label,
+  message,
+  tone = "success",
+  actionLabel,
+  onAction,
+  onDismiss,
+  visible = true,
+  style,
+}: {
+  colors: Palette;
+  label?: string;
+  message: string;
+  tone?: "success" | "warning" | "error" | "info";
+  actionLabel?: string;
+  onAction?: () => void;
+  onDismiss?: () => void;
+  visible?: boolean;
+  style?: ViewStyle;
+}) {
+  const styles = createStyles(colors);
+  if (!visible) return null;
+  const toneColor =
+    tone === "error"
+      ? colors.gcp.error
+      : tone === "warning"
+        ? colors.gcp.warning
+        : tone === "info"
+          ? colors.gcp.primary
+          : colors.gcp.success;
+  return (
+    <View style={[styles.gcpToast, { borderLeftColor: toneColor }, style]} accessibilityLiveRegion="polite">
+      <View style={[styles.gcpToastDot, { backgroundColor: toneColor }]} />
+      <View style={styles.gcpBannerBody}>
+        <Text style={[styles.gcpStatusLabel, { color: toneColor }]}>{label ?? tone}</Text>
+        <Text style={styles.gcpBannerMessage} numberOfLines={2}>{message}</Text>
+      </View>
+      {actionLabel && onAction ? (
+        <TouchableOpacity onPress={onAction} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={actionLabel} style={styles.gcpBannerAction}>
+          <Text style={styles.gcpActionText}>{actionLabel}</Text>
+        </TouchableOpacity>
+      ) : null}
+      {onDismiss ? (
+        <TouchableOpacity onPress={onDismiss} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel="Dismiss" style={styles.gcpDismiss}>
+          <Ionicons name="close" size={16} color={colors.gcp.mutedText} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+export function LoadingState({
+  colors,
+  label = "Loading",
+  detail,
+  style,
+}: {
+  colors: Palette;
+  label?: string;
+  detail?: string;
+  style?: ViewStyle;
+}) {
+  const styles = createStyles(colors);
+  return (
+    <View style={[styles.gcpLoading, style]} accessibilityLiveRegion="polite" accessibilityLabel={label}>
+      <ActivityIndicator color={colors.gcp.primary} size="small" />
+      <View style={styles.gcpBannerBody}>
+        <Text style={styles.gcpLoadingLabel}>{label}</Text>
+        {detail ? <Text style={styles.gcpBannerMessage} numberOfLines={1}>{detail}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+
 export function HeroBanner({
   colors,
   eyebrow,
@@ -856,4 +1014,48 @@ const createStyles = (colors: Palette) =>
     locationAction: { color: colors.primary, fontSize: 13, fontFamily: fonts.semibold },
     locationChevron: { alignSelf: "center" },
     divider: { height: 1, backgroundColor: colors.borderLight, marginVertical: spacing.md },
+    gcpBanner: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    gcpBannerBody: { flex: 1, minWidth: 0 },
+    gcpBannerTitle: { fontSize: 13, fontFamily: fonts.bold },
+    gcpBannerMessage: { color: colors.gcp.text, fontSize: 12, lineHeight: 17, marginTop: 2, fontFamily: fonts.regular },
+    gcpBannerMeta: { color: colors.gcp.mutedText, fontSize: 11, fontFamily: fonts.medium },
+    gcpBannerAction: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: radius.sm, borderWidth: 1, borderColor: colors.gcp.border, backgroundColor: colors.gcp.surface },
+    gcpActionDisabled: { opacity: 0.5 },
+    gcpActionText: { color: colors.gcp.primary, fontSize: 12, fontFamily: fonts.bold },
+    gcpStatusRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+    gcpStatusLabel: { fontSize: 10, fontFamily: fonts.bold, letterSpacing: 0.8, textTransform: "uppercase" },
+    gcpToast: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+      borderRadius: radius.sm,
+      borderWidth: 1,
+      borderLeftWidth: 4,
+      borderColor: colors.gcp.border,
+      backgroundColor: colors.gcp.surface,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    gcpToastDot: { width: 8, height: 8, borderRadius: 4 },
+    gcpDismiss: { padding: 4 },
+    gcpLoading: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.gcp.border,
+      backgroundColor: colors.gcp.surface,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    gcpLoadingLabel: { color: colors.gcp.text, fontSize: 13, fontFamily: fonts.semibold },
   });
