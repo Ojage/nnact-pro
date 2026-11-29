@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { applyOps } from "../src/modules/sync/application/executor.js";
+import type { Database } from "@nnact/db";
 
 const CUST_ID = "11111111-1111-4111-8111-111111111111";
 const JOB_ID = "22222222-2222-4222-8222-222222222222";
@@ -67,20 +68,17 @@ function buildFakeDb(currentVersion: Map<string, number> = new Map()) {
   // executor's race-detect reads the affected row count. The fake emulates
   // `returning({ v: table.version })` returning a 1-row array, mirroring
   // Drizzle's real behavior under the BEFORE UPDATE trigger.
-  const tx: any = {
+  const tx = {
     // Both job-number allocation reads are faked: max(jobs.number) -> null so
     // the default (JOB-1000) is used, and orgs.businessSettings -> null so the
     // default numbering config wins. `.where()` is awaitable AND exposes a
     // `.limit()` for the sender's settings query.
     select: (_fields: unknown) => ({
       from: (_t: unknown) => ({
-        where: () => {
-          const thenable: any = {
+        where: () =>
+          Object.assign(Promise.resolve([{ maxNum: null }]), {
             limit: async () => [{ businessSettings: null }],
-          };
-          thenable.then = (resolve: (v: unknown) => void) => resolve([{ maxNum: null }]);
-          return thenable;
-        },
+          }),
       }),
     }),
     insert: (_t: unknown) => {
@@ -89,7 +87,10 @@ function buildFakeDb(currentVersion: Map<string, number> = new Map()) {
         values: (v: Record<string, unknown>) => {
           const last = calls[calls.length - 1];
           if (last) last.values = v;
-          return { execute: async () => undefined };
+          return {
+            execute: async () => undefined,
+            returning: async () => [{ status: "lead", ...v, id: v.id ?? "generated-id" }],
+          };
         },
       };
     },
@@ -109,20 +110,29 @@ function buildFakeDb(currentVersion: Map<string, number> = new Map()) {
     },
     execute: fakeExecute,
   };
-  const db: any = {
-    transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx),
+  const fake = {
+    transaction: async (fn: (transaction: typeof tx) => Promise<unknown>) => fn(tx),
   };
+  // The fake implements only the query-builder calls the executor makes.
+  const db = fake as unknown as Database;
   return { db, calls };
 }
 
 // builder returned by .where() in update/delete — supports both .execute()
 // and .returning(). The fake returns a fresh version so the executor's
 // row-affected check sees a 1-row result.
-function makeChainWithReturning(): any {
-  const chain: any = {};
-  chain.execute = async () => undefined;
-  chain.where = () => chain;
-  chain.returning = async () => [{ v: 0 }]; // bumped version after trigger
+type FakeChain = {
+  execute: () => Promise<undefined>;
+  where: () => FakeChain;
+  returning: () => Promise<Array<{ v: number }>>;
+};
+
+function makeChainWithReturning(): FakeChain {
+  const chain: FakeChain = {
+    execute: async () => undefined,
+    where: () => chain,
+    returning: async () => [{ v: 0 }], // bumped version after trigger
+  };
   return chain;
 }
 

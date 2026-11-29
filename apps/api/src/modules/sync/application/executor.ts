@@ -1,8 +1,8 @@
 import { and, eq, sql, type SQL } from "drizzle-orm";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 
 import * as dbSchema from "@nnact/db/schema";
+import type { Database, Queryable } from "@nnact/db";
 import type {
   SyncOpDTO,
   SyncResultDTO,
@@ -15,8 +15,8 @@ import { nextJobStatus } from "../../jobs/index.js";
 import { createJobInOrg } from "../../jobs/index.js";
 import { patchOf } from "../../../platform/validation/zod-patch.js";
 
-type Db = NodePgDatabase<typeof dbSchema>;
-type Tx = any;
+type Db = Database;
+type Tx = Queryable;
 
 export interface SyncActor {
   role: UserRole;
@@ -29,8 +29,10 @@ function err(opId: string, kind: SyncErrorKind, message: string): SyncResultDTO 
 }
 
 async function executeRows(tx: Tx, query: SQL): Promise<Array<Record<string, unknown>>> {
-  const result = await tx.execute(query);
-  if (Array.isArray(result)) return result;
+  // CONSTRAINT: postgres-js returns an array of rows; node-postgres and the
+  // test doubles return `{ rows }`. Accept both.
+  const result: unknown = await tx.execute(query);
+  if (Array.isArray(result)) return result as Array<Record<string, unknown>>;
   if (result && typeof result === "object" && "rows" in result && Array.isArray(result.rows)) {
     return result.rows;
   }
@@ -131,7 +133,17 @@ const UPDATE_SCHEMAS: Record<SyncOpTable, z.ZodType<Record<string, unknown>>> = 
   payments: nonEmptyPartial(PaymentCreate),
 };
 
-const TABLES: Record<SyncOpTable, any> = {
+/** The syncable tables; each has id, orgId and version columns. */
+type SyncTable =
+  | typeof dbSchema.jobs
+  | typeof dbSchema.lineItems
+  | typeof dbSchema.invoices
+  | typeof dbSchema.appointments
+  | typeof dbSchema.customers
+  | typeof dbSchema.estimates
+  | typeof dbSchema.payments;
+
+const TABLES: Record<SyncOpTable, SyncTable> = {
   jobs: dbSchema.jobs,
   line_items: dbSchema.lineItems,
   invoices: dbSchema.invoices,
@@ -145,11 +157,11 @@ const JOB_LINKED_TABLES = new Set(["line_items", "appointments", "estimates", "i
 
 function jobLinkedBranchPredicate(
   tableName: string,
-  table: any,
+  table: SyncTable,
   orgId: string,
   branchId?: string,
 ): SQL | undefined {
-  if (!branchId || !JOB_LINKED_TABLES.has(tableName)) return undefined;
+  if (!branchId || !JOB_LINKED_TABLES.has(tableName) || !("jobId" in table)) return undefined;
   return sql`EXISTS (SELECT 1 FROM jobs j WHERE j.id = ${table.jobId} AND j.org_id = ${orgId} AND j.branch_id = ${branchId})`;
 }
 
@@ -405,8 +417,8 @@ async function applyOne(
         .values({
           orgId,
           jobId: op.entityId,
-          fromStatus: current.status ?? null,
-          toStatus: parsed.data.status as string,
+          fromStatus: (current.status as JobStatus | null) ?? null,
+          toStatus: parsed.data.status as JobStatus,
           changedBy: actor.userId,
           reason: (parsed.data.cancelReason as string | undefined) ?? null,
         })
@@ -428,7 +440,10 @@ async function applyOne(
     .where(and(...conditions))
     .returning({ version: table.version });
   if (!Array.isArray(returned) || returned.length === 0) {
-    const { rows: latestRows } = await database.execute(
+    // WHY: this used `.execute(...).rows`, which is undefined under postgres-js,
+    // so a delete that hit a version conflict threw instead of reporting it.
+    const latestRows = await executeRows(
+      database,
       sql`SELECT version FROM ${sql.identifier(op.table)} WHERE id = ${op.entityId} AND org_id = ${orgId} LIMIT 1`,
     );
     const latest = latestRows[0] as { version?: number } | undefined;

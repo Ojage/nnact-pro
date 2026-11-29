@@ -251,7 +251,7 @@ export const GitHubAvatarGroup = ({
           style={{ zIndex: visibleChildren.length - index }}
         >
           {React.isValidElement(child) 
-            ? React.cloneElement(child as React.ReactElement<any>, { 
+            ? React.cloneElement(child as React.ReactElement<{ size?: number | string; square?: boolean }>, { 
                 size,
                 square: false 
               })

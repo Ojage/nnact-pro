@@ -345,7 +345,7 @@ async function postLog(message: string) {
 
 interface StreamEvent {
   id: number;
-  data: { type: string; line?: { message: string }; [key: string]: unknown } & Record<string, any>;
+  data: { type: string; line?: { message: string }; [key: string]: unknown };
 }
 
 function openStream(headers: Record<string, string>) {

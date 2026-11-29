@@ -1,3 +1,9 @@
+import type { jobs } from "@nnact/db";
+import type { JobStatus } from "@nnact/shared";
+
+/** Job columns a caller may set on creation; identity and numbering are set by the use case. */
+export type CreateJobValues = Omit<typeof jobs.$inferInsert, "orgId" | "branchId" | "number" | "id" | "createdAt" | "updatedAt">;
+
 export interface CreateJobInput {
   orgId: string;
   branchId?: string;
@@ -7,7 +13,7 @@ export interface CreateJobInput {
   number?: string | null;
   createdAt?: Date;
   updatedAt?: Date;
-  values: Record<string, unknown> & { customerId: string; title: string };
+  values: CreateJobValues;
 }
 
 export interface JobRecord {
@@ -17,7 +23,7 @@ export interface JobRecord {
   number: string | null;
   customerId: string;
   title: string;
-  status: string;
+  status: JobStatus;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,8 +31,8 @@ export interface JobRecord {
 export interface JobHistoryRecord {
   orgId: string;
   jobId: string;
-  fromStatus: string | null;
-  toStatus: string;
+  fromStatus: JobStatus | null;
+  toStatus: JobStatus;
   changedBy: string;
   reason: string | null;
 }

@@ -1,12 +1,11 @@
-import { randomUUID } from "node:crypto";
 import { eq, max, sql } from "drizzle-orm";
-import { jobStatusHistory, jobs, orgs } from "@nnact/db";
+import { jobStatusHistory, jobs, orgs, type Queryable } from "@nnact/db";
 import { mergeBusinessSettings } from "@nnact/shared";
 import { createJob } from "../../application/create-job.js";
 import { jobNumber } from "../../domain/job-status.js";
 import type { CreateJobInput, JobWriter } from "../../ports/job-repository.js";
 
-type Tx = any;
+type Tx = Queryable;
 
 export type { CreateJobInput } from "../../ports/job-repository.js";
 
@@ -36,26 +35,19 @@ function jobWriter(tx: Tx): JobWriter<typeof jobs.$inferSelect> {
   return {
     allocateNumber: (orgId) => allocateJobNumberInOrg(tx, orgId),
     insertJob: async (input, number) => {
-      const values = {
+      const values: Omit<typeof jobs.$inferInsert, "branchId"> & { branchId?: string } = {
         ...input.values,
         orgId: input.orgId,
-        ...(input.branchId ? { branchId: input.branchId } : {}),
         number,
+        ...(input.branchId ? { branchId: input.branchId } : {}),
         ...(input.id ? { id: input.id } : {}),
         ...(input.createdAt ? { createdAt: input.createdAt } : {}),
         ...(input.updatedAt ? { updatedAt: input.updatedAt } : {}),
       };
-      const insert = tx.insert(jobs).values(values);
-      const created = typeof insert.returning === "function"
-        ? (await insert.returning())[0]
-        : {
-            ...values,
-            id: values.id ?? randomUUID(),
-            status: typeof input.values.status === "string" ? input.values.status : "lead",
-            createdAt: input.createdAt ?? new Date(),
-            updatedAt: input.updatedAt ?? new Date(),
-          };
-      if (typeof insert.returning !== "function") await insert.execute();
+      // CONSTRAINT: branch_id is NOT NULL, but the jobs_default_branch trigger
+      // (migration 0064) fills it with the org's default branch when absent.
+      const [created] = await tx.insert(jobs).values(values as typeof jobs.$inferInsert).returning();
+      if (!created) throw new Error("job insert returned no row");
       return created;
     },
     insertHistory: async (record) => {

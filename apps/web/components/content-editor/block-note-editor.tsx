@@ -1,13 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
+import { BlockNoteSchema, defaultBlockSpecs, type PartialBlock } from "@blocknote/core";
 import "@blocknote/shadcn/style.css";
 import { useTheme } from "@/components/theme-provider";
 import type { BodyDocument } from "@nnact/shared";
 import { NNACT_BLOCK_SPECS } from "./nnact-blocks";
+
+
+/** The editor schema: BlockNote's default blocks plus NNACT's custom blocks. */
+const nnactSchema = BlockNoteSchema.create({
+  blockSpecs: {
+    ...defaultBlockSpecs,
+    ...NNACT_BLOCK_SPECS,
+  },
+});
+
+type NnactPartialBlock = PartialBlock<
+  typeof nnactSchema.blockSchema,
+  typeof nnactSchema.inlineContentSchema,
+  typeof nnactSchema.styleSchema
+>;
 
 export interface BlockNoteEditorHandle {
   getDocument: () => BodyDocument;
@@ -92,16 +107,7 @@ export function BlockNoteEditorComponent({
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  const schema = useMemo(
-    () =>
-      BlockNoteSchema.create({
-        blockSpecs: {
-          ...defaultBlockSpecs,
-          ...NNACT_BLOCK_SPECS,
-        },
-      }),
-    [],
-  );
+  const schema = nnactSchema;
 
   const initialBlocks = (initialDocument ?? []).length
     ? initialDocument
@@ -110,7 +116,8 @@ export function BlockNoteEditorComponent({
   const editor = useCreateBlockNote(
     {
       schema,
-      initialContent: (initialBlocks as any) ?? undefined,
+      // Stored documents were produced by this same schema.
+      initialContent: (initialBlocks as NnactPartialBlock[] | undefined) ?? undefined,
     },
     [schema],
   );
@@ -140,12 +147,12 @@ export function BlockNoteEditorComponent({
           setUploadError("The image couldn't be uploaded.");
           return;
         }
-        const blocks = ids.map((id) => ({
+        const blocks: NnactPartialBlock[] = ids.map((id) => ({
           type: "nnactUploadedImage",
           props: { url: id },
         }));
         const cursor = editor.getTextCursorPosition();
-        editor.insertBlocks(blocks as any, cursor.block, "after");
+        editor.insertBlocks(blocks, cursor.block, "after");
       } catch (err) {
         setUploadError("Paste/drop failed. Try the Add photo button instead.");
         console.error(err);

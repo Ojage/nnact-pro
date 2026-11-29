@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, mock, test } from "node:test";
 import { and, eq } from "drizzle-orm";
 import { db, jobs } from "@nnact/db";
+import type { Database } from "@nnact/db";
 
 process.env.NODE_ENV = "test";
 
@@ -153,14 +154,16 @@ function buildSyncDb(scopeExists: boolean) {
     },
   });
 
-  const tx: any = {
+  const tx = {
     execute,
     update: () => ({ set: () => writeChain("update") }),
     delete: () => writeChain("delete"),
   };
-  const database: any = {
-    transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(tx),
+  const fake = {
+    transaction: async (fn: (transaction: typeof tx) => Promise<unknown>) => fn(tx),
   };
+  // The fake implements only the query-builder calls the executor makes.
+  const database = fake as unknown as Database;
   return { database, writes };
 }
 

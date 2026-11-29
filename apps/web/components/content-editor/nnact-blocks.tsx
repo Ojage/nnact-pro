@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import {
   createReactBlockSpec,
-  type ReactCustomBlockRenderProps,
 } from "@blocknote/react";
 import {
   useContentMediaQuery,
@@ -92,7 +91,7 @@ function buildNnactBlock<const TName extends string>(meta: {
       content: "none",
     },
     {
-      render: ({ block, editor }: ReactCustomBlockRenderProps<any>) => {
+      render: ({ block, editor }) => {
         const setProp = (key: string, value: string) => {
           editor.updateBlock(block, { props: { ...block.props, [key]: value } });
         };
@@ -297,7 +296,7 @@ export const NnactBeforeAfter = createReactBlockSpec(
     content: "none",
   },
   {
-    render: ({ block, editor }: ReactCustomBlockRenderProps<any>) => {
+    render: ({ block, editor }) => {
       const setProp = (key: string, value: string) => {
         editor.updateBlock(block, { props: { ...block.props, [key]: value } });
       };
@@ -355,7 +354,7 @@ export const NnactImageGallery = createReactBlockSpec(
     content: "none",
   },
   {
-    render: ({ block, editor }: ReactCustomBlockRenderProps<any>) => {
+    render: ({ block, editor }) => {
       const setProp = (key: string, value: string) => {
         editor.updateBlock(block, { props: { ...block.props, [key]: value } });
       };
@@ -401,7 +400,7 @@ export const NnactUploadedImage = createReactBlockSpec(
     content: "none",
   },
   {
-    render: ({ block, editor }: ReactCustomBlockRenderProps<any>) => {
+    render: ({ block, editor }) => {
       const setProp = (key: string, value: string) => {
         editor.updateBlock(block, { props: { ...block.props, [key]: value } });
       };
