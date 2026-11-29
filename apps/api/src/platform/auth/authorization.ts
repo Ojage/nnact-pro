@@ -15,6 +15,8 @@ const OWNER_ONLY_WRITE_PREFIXES = [
   "/api/plugins",
   "/api/connections",
   "/api/agents",
+  "/api/invitations",
+  "/api/environments/sandbox",
 ];
 
 const OFFICE_WRITE_PREFIXES = [
@@ -52,6 +54,8 @@ export function requiredRolesForRequest(method: string, rawUrl: string): UserRol
   if (path === "/api/agent" || path.startsWith("/api/agent/")) return null;
   if (path === "/api/operations" || path.startsWith("/api/operations/")) return ["owner"];
   if (["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) return null;
+  // Public: an invitation's secret token is the only credential.
+  if (path === "/api/invitations/preview" || path === "/api/invitations/accept") return null;
   if (method.toUpperCase() === "PATCH" && /^\/api\/users\/[^/]+$/.test(path)) return null;
   if (
     (method.toUpperCase() === "POST" || method.toUpperCase() === "DELETE") &&

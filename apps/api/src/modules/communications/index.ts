@@ -10,7 +10,7 @@ export { resolveCategorySender, resolveSmtpConfig, sendEmail, type SmtpConfig } 
 export { renderBookingConfirmationEmailHtml, renderNewsletterWelcomeEmailHtml, renderPortalLinkEmailHtml } from "./adapters/email/templates.js";
 export { requestOtp, verifyOtp } from "./adapters/sms/otp.js";
 export { normalizePhone } from "./adapters/sms/phone.js";
-export { isSmsConfigured } from "./adapters/sms/sms.js";
+export { isSmsConfigured, sendSms } from "./adapters/sms/sms.js";
 export { sendSmsTemplate } from "./adapters/sms/templates.js";
 export { notifyAdvanceRequestedToOffice, notifyComebackEscalatedToOwner, notifyComebackReportedToOffice, notifyExpenseSubmittedToOffice, notifyReimbursementSubmittedToOffice, notifyVoiceNoteReceived } from "./application/notify-office.js";
 export { listOfficeStaffUserIds } from "./application/notify-office.js";

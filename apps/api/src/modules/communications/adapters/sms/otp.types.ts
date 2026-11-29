@@ -1,4 +1,4 @@
-export type OtpPurpose = "login" | "password_reset";
+export type OtpPurpose = "login" | "password_reset" | "registration";
 
 export interface OtpRequestResult {
   sent: boolean;
