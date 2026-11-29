@@ -21,7 +21,7 @@ function err(opId: string, kind: SyncErrorKind, message: string): SyncResultDTO 
   return { opId, ok: false, error: { kind, message } };
 }
 
-async function executeRows(tx: Tx, query: SQL): Promise<Array<Record<string, unknown>>> {
+export async function executeRows(tx: Tx, query: SQL): Promise<Array<Record<string, unknown>>> {
   // CONSTRAINT: postgres-js returns an array of rows; node-postgres and the
   // test doubles return `{ rows }`. Accept both.
   const result: unknown = await tx.execute(query);
@@ -126,7 +126,7 @@ const UPDATE_SCHEMAS: Record<SyncOpTable, z.ZodType<Record<string, unknown>>> = 
   payments: nonEmptyPartial(PaymentCreate),
 };
 
-const TABLES: Record<SyncOpTable, SyncTable> = {
+export const TABLES: Record<SyncOpTable, SyncTable> = {
   jobs: dbSchema.jobs,
   line_items: dbSchema.lineItems,
   invoices: dbSchema.invoices,
@@ -300,7 +300,7 @@ export async function applyOps(
   return results;
 }
 
-async function applyOne(
+export async function applyOne(
   tx: unknown,
   orgId: string,
   op: SyncOpDTO,
