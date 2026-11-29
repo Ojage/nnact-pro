@@ -10,9 +10,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
 
-interface JobQuickMoneyProps {
+type JobQuickMoneyProps = {
   job: JobDTO;
-}
+};
 
 const moneyStep = (currency: CurrencyCode) =>
   CURRENCY_CATALOG[currency].minorUnits === 0 ? "1" : "0.01";

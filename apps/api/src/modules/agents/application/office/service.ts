@@ -97,7 +97,7 @@ function toLevel(value: string): AgentLogLevel {
   return (["debug", "info", "warn", "error"] as const).includes(value as AgentLogLevel) ? (value as AgentLogLevel) : "info";
 }
 
-interface HeartbeatRow {
+type HeartbeatRow = {
   agentId: string;
   status: string;
   currentRunId: string | null;
@@ -110,7 +110,7 @@ interface HeartbeatRow {
   version: string | null;
   promptVersion: string | null;
   lastSeenAt: Date;
-}
+};
 
 /** Freshest heartbeat per agent; a working instance outranks an idle one seen at the same time. */
 async function latestHeartbeats(agentIds: readonly AgentId[]): Promise<Map<string, HeartbeatRow>> {

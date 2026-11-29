@@ -46,11 +46,11 @@ export async function sendSms(
   if (!options?.provider) await etechKeysSettingsStore.resolve();
 }
 
-export interface SendTestSmsResult {
+export type SendTestSmsResult = {
   provider: SmsProvider;
   id?: string;
   creditsUsed?: number;
-}
+};
 
 export async function sendTestSms(
   to: string,

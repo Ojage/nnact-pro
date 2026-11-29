@@ -39,12 +39,12 @@ const HANDLERS: Partial<Record<AgentId, AgentHandler>> = {
   ...extraHandlers,
 };
 
-interface Worker {
+type Worker = {
   agentId: AgentId;
   api: AgentPlatformApi;
   office: AgentOffice;
   loop: AgentLoop;
-}
+};
 
 function createWorker(agentId: AgentId): Worker {
   const handler = HANDLERS[agentId];

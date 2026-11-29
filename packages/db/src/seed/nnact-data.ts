@@ -68,14 +68,14 @@ export const EQUIPMENT_MODELS = [
 ] as const;
 
 /** Real-world equipment models NNACT catalogues and services, used to seed the live Repair Brain. */
-export interface EquipmentModelSeedRow {
+export type EquipmentModelSeedRow = {
   id: string;
   manufacturer: string;
   modelNumber: string;
   modelName: string;
   category: string;
   normalizedIdentifier: string;
-}
+};
 
 function knowledgeModel(
   index: number,
@@ -201,7 +201,7 @@ export const NNACT_PROPERTIES = [
   { id: nnactPropertyId(22), customerId: nnactCustomerId(20), address: "SunGrid Solar Hub, Mile 16 Solar Street, Buea, South-West, Cameroon" },
 ] as const;
 
-export interface EquipmentSeedRow {
+export type EquipmentSeedRow = {
   id: string;
   customerIndex: number;
   propertyIndex: number;
@@ -212,7 +212,7 @@ export interface EquipmentSeedRow {
   serial: string;
   condition: string;
   assetTag?: string;
-}
+};
 
 export const EQUIPMENT_INSTANCES: EquipmentSeedRow[] = [
   { id: nnactEquipmentId(1), customerIndex: 1, propertyIndex: 1, modelIndex: 3, type: "ac_unit", make: "Daikin", model: "FTKF35", serial: "DEMO-AC-0001", condition: "GOOD" },
@@ -252,7 +252,7 @@ export const EQUIPMENT_INSTANCES: EquipmentSeedRow[] = [
   { id: nnactEquipmentId(35), customerIndex: 18, propertyIndex: 19, modelIndex: 4, type: "ac_unit", make: "Daikin", model: "FTKF50", serial: "DEMO-CR-1035", condition: "NEEDS_SERVICE" },
 ];
 
-export interface JobSeedSpec {
+export type JobSeedSpec = {
   id: string;
   customerIndex: number;
   propertyIndex: number;
@@ -265,7 +265,7 @@ export interface JobSeedSpec {
   hour?: number;
   totalXaf: number;
   kind: "historical" | "active" | "pm" | "today";
-}
+};
 
 export const JOB_SPECS: JobSeedSpec[] = [
   { id: nnactJobId(1), customerIndex: 3, propertyIndex: 3, equipmentIndex: 3, assignee: "techDelphine", title: "Samsung washer not draining", description: "Water remains in drum; drain cycle fails intermittently.", status: "completed", dayOffset: -45, totalXaf: 35000, kind: "historical" },

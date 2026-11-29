@@ -42,14 +42,14 @@ import { VoiceNoteList } from "../components/VoiceNoteList";
 import { fonts, spacing, type Palette } from "../theme";
 import * as ImagePicker from "expo-image-picker";
 
-interface LineItem {
+type LineItem = {
   id: string;
   description: string;
   quantity: number;
   unitPrice: number;
-}
+};
 
-interface StatusHistoryRow {
+type StatusHistoryRow = {
   id: string;
   orgId: string;
   jobId: string;
@@ -58,7 +58,7 @@ interface StatusHistoryRow {
   changedBy: string | null;
   reason: string | null;
   createdAt: string;
-}
+};
 
 async function fetchWithRefresh<T>(
   session: StoredStaffSession,

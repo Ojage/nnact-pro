@@ -38,11 +38,11 @@ function extensionFor(contentType: string): string {
   return map[contentType.split(";")[0]?.trim().toLowerCase() ?? ""] ?? "bin";
 }
 
-export interface StoredAgentMedia {
+export type StoredAgentMedia = {
   objectKey: string;
   byteSize: number;
   sha256: string;
-}
+};
 
 export async function storeAgentMedia(input: {
   orgId: string;

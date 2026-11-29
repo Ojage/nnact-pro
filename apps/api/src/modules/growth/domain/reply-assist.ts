@@ -2,12 +2,12 @@
 
 import type { GrowthReplyIntent } from "@nnact/shared";
 
-export interface ReplyClassification {
+export type ReplyClassification = {
   intent: GrowthReplyIntent;
   requiresHuman: boolean;
   humanRouteReason?: string;
   verificationRequested: boolean;
-}
+};
 
 const VERIFICATION_PATTERNS =
   /\b(do you work|are you (really|actually)|employed at|from nnact|who are you|is this legitimate|verify|scam)\b/i;

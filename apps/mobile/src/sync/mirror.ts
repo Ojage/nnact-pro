@@ -1,9 +1,9 @@
 // MirrorTable describes what a local table looks like
-export interface MirrorTable {
+export type MirrorTable = {
   name: string;
   columns: string[];
   primaryKey: string;
-}
+};
 
 export class Mirror {
   private tables: Map<string, MirrorTable>;

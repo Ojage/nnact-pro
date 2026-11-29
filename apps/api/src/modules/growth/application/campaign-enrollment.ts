@@ -6,14 +6,14 @@ import {
   growthProspects,
 } from "@nnact/db";
 
-export interface ProspectSelectionRules {
+export type ProspectSelectionRules = {
   sectorSlug?: string;
   cities?: string[];
   minFitScore?: number;
   equipmentKeywords?: string[];
   excludeRejected?: boolean;
   limit?: number;
-}
+};
 
 export function parseProspectSelectionRules(raw: unknown): ProspectSelectionRules {
   if (!raw || typeof raw !== "object") {

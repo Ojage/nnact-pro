@@ -3,7 +3,7 @@
 // table; the fields here are the author-controlled subset.
 import type { PluginEventKind } from "./events.js";
 
-export interface PluginManifest {
+export type PluginManifest = {
   /** Stable unique id, e.g. "twilio-sms". Lowercase, hyphenated. */
   slug: string;
   name: string;
@@ -21,7 +21,7 @@ export interface PluginManifest {
   scopes: string[];
   /** Default endpoint the signed event webhooks are POSTed to. */
   webhookUrl?: string;
-}
+};
 
 /** Identity helper that gives a `plugin.json`-in-TS full type-checking. */
 export function defineManifest(manifest: PluginManifest): PluginManifest {

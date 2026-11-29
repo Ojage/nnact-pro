@@ -22,7 +22,7 @@ export const CURRENCY_CODES = [
 
 export type CurrencyCode = (typeof CURRENCY_CODES)[number];
 
-export interface CurrencyInfo {
+export type CurrencyInfo = {
   code: CurrencyCode;
   /** Preferred display symbol (not necessarily ISO 4217). */
   symbol: string;
@@ -32,7 +32,7 @@ export interface CurrencyInfo {
   locale: string;
   /** Decimals normally shown for the currency (XAF / XOF / JPY / KES = 0). */
   minorUnits: number;
-}
+};
 
 export const CURRENCY_CATALOG: Record<CurrencyCode, CurrencyInfo> = {
   XAF: { code: "XAF", symbol: "FCFA", name: "Central African CFA franc", locale: "fr-CM", minorUnits: 0 },

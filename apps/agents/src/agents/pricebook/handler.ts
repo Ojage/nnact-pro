@@ -12,10 +12,10 @@ import { registerWorkSource, type WorkItem } from "../../platform/work-source.js
 export const PROMPT_VERSION = "pricebook-v1";
 const MAX_PROPOSALS_PER_RUN = 25;
 
-interface Freshness {
+type Freshness = {
   stale: Array<{ itemId: string; name: string; category: string; daysStale: number | null }>;
   matches: Array<{ itemId: string; billLineId: string; description: string; unitPriceCents: number; issueDate: string }>;
-}
+};
 
 export async function processPricebookScan(api: AgentPlatformApi, office: AgentOffice, orgId: string, leaseId?: string): Promise<void> {
   const run = await office.beginRun(

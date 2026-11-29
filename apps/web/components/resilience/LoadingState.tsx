@@ -5,13 +5,13 @@ import { Loader2 } from "lucide-react";
 import { LOADING_POLICY, RESILIENCE_MESSAGES } from "@nnact/shared";
 import { cn } from "@/components/ui/utils";
 
-export interface LoadingStateProps {
+export type LoadingStateProps = {
   label?: string;
   hint?: string;
   onCancel?: () => void;
   delayed?: boolean;
   className?: string;
-}
+};
 
 export function LoadingState({
   label = "Loading",

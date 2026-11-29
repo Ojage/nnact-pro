@@ -13,12 +13,12 @@ const SYSTEM = [
   "Do not message customers, place orders, confirm prices or change any job record.",
 ].join(" ");
 
-interface SourcingContext {
+type SourcingContext = {
   job: { id: string; title: string | null; description: string | null; status: string };
   fingerprint: string;
   candidates: SourcingCandidate[];
   suppliers: Array<{ id: string; name: string; area: string | null }>;
-}
+};
 
 export async function processSourcingJob(api: AgentPlatformApi, office: AgentOffice, jobId: string, leaseId?: string): Promise<void> {
   const [job] = await db.select({ id: jobs.id, orgId: jobs.orgId }).from(jobs).where(eq(jobs.id, jobId)).limit(1);

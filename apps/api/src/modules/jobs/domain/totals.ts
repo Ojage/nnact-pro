@@ -3,11 +3,11 @@
 import { formatMoney } from "@nnact/shared";
 
 export { formatMoney }; // shared formatter: org currency (default Central African CFA franc, XAF)
-export interface LineLike {
+export type LineLike = {
   quantity: number;
   unitPrice: number; // cents (revenue side)
   unitCost?: number; // cents (cost side; optional so old callers unaffected)
-}
+};
 
 export function lineTotal(l: LineLike): number {
   return Math.round(l.quantity * l.unitPrice);
@@ -44,21 +44,21 @@ export function jobMargin(total: number, cost: number): number {
 
 export type DiscountKind = "fixed" | "percent";
 
-export interface SavedDiscountLike {
+export type SavedDiscountLike = {
   id?: string;
   name?: string;
   type: DiscountKind;
   /** Fixed discounts: cents. Percent discounts: basis points (0–10000). */
   value: number;
-}
+};
 
-export interface PricingTotals {
+export type PricingTotals = {
   subtotal: number;
   discountCents: number;
   taxableCents: number;
   taxCents: number;
   total: number;
-}
+};
 
 /**
  * Discount amount for a subtotal. Fixed discounts are absolute cents clamped

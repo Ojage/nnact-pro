@@ -11,10 +11,10 @@ import type {
 /** Upper bound on log lines kept in memory per view. */
 export const MAX_LOG_LINES = 1_000;
 
-export interface OverviewBatch {
+export type OverviewBatch = {
   agents: AgentRoomDTO[];
   approvals: AgentApprovalDeskDTO | null;
-}
+};
 
 /**
  * Collects streamed room updates between flushes. Several updates for the same

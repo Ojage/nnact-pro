@@ -89,7 +89,7 @@ export const GROWTH_SUPPRESSION_REASON_LABELS: Record<GrowthSuppressionReason, s
   OTHER: "Other",
 };
 
-export interface GrowthContactDetailDTO {
+export type GrowthContactDetailDTO = {
   id: string;
   prospectId: string;
   kind: GrowthContactDetailKind;
@@ -103,9 +103,9 @@ export interface GrowthContactDetailDTO {
   /** When the detail was captured or last confirmed. */
   sourceDate?: string | null;
   createdAt: string;
-}
+};
 
-export interface GrowthProspectDTO {
+export type GrowthProspectDTO = {
   id: string;
   companyName: string;
   websiteDomain?: string | null;
@@ -127,9 +127,9 @@ export interface GrowthProspectDTO {
   contacts?: GrowthContactDetailDTO[];
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface GrowthSenderIdentityDTO {
+export type GrowthSenderIdentityDTO = {
   id: string;
   displayName: string;
   /** The real sending/receiving inbox. */
@@ -145,9 +145,9 @@ export interface GrowthSenderIdentityDTO {
   isActive: boolean;
   isDefault: boolean;
   createdAt: string;
-}
+};
 
-export interface GrowthSuppressionDTO {
+export type GrowthSuppressionDTO = {
   id: string;
   scope: GrowthSuppressionScope;
   /** Value as recorded. */
@@ -155,10 +155,10 @@ export interface GrowthSuppressionDTO {
   reason: GrowthSuppressionReason;
   note?: string | null;
   createdAt: string;
-}
+};
 
 /** Result of the duplicate check run before a prospect is created. */
-export interface GrowthDuplicateMatchDTO {
+export type GrowthDuplicateMatchDTO = {
   /** Id of the existing prospect that matched. */
   id: string;
   companyName: string;
@@ -167,7 +167,7 @@ export interface GrowthDuplicateMatchDTO {
   matchedOn: GrowthDuplicateField;
   /** 0–100; higher is stronger evidence that both records are the same entity. */
   score: number;
-}
+};
 
 /** Fields the duplicate check can match on. */
 export const GROWTH_DUPLICATE_FIELDS = ["EMAIL", "DOMAIN", "PHONE", "COMPANY"] as const;
@@ -376,7 +376,7 @@ export const GROWTH_INGEST_STATUS = [
 ] as const;
 export type GrowthIngestStatus = (typeof GROWTH_INGEST_STATUS)[number];
 
-export interface GrowthKnowledgeFactDTO {
+export type GrowthKnowledgeFactDTO = {
   id: string;
   factKey: string;
   category: GrowthKnowledgeCategory;
@@ -398,9 +398,9 @@ export interface GrowthKnowledgeFactDTO {
   contradictionGroup?: string | null;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface GrowthKnowledgeIngestRunDTO {
+export type GrowthKnowledgeIngestRunDTO = {
   id: string;
   sourceType: string;
   sourceUrl?: string | null;
@@ -414,7 +414,7 @@ export interface GrowthKnowledgeIngestRunDTO {
   error?: string | null;
   startedAt: string;
   finishedAt?: string | null;
-}
+};
 
 export const GROWTH_COMPETITOR_CLASSIFICATION = [
   "DIRECT_LOCAL",
@@ -432,7 +432,7 @@ export const GROWTH_COMPETITOR_REVIEW_STATUS = [
 ] as const;
 export type GrowthCompetitorReviewStatus = (typeof GROWTH_COMPETITOR_REVIEW_STATUS)[number];
 
-export interface GrowthCompetitorDTO {
+export type GrowthCompetitorDTO = {
   id: string;
   name: string;
   websiteDomain?: string | null;
@@ -448,9 +448,9 @@ export interface GrowthCompetitorDTO {
   reviewNotes?: string | null;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface GrowthSectorDTO {
+export type GrowthSectorDTO = {
   id: string;
   slug: string;
   name: string;
@@ -471,12 +471,12 @@ export interface GrowthSectorDTO {
   observationDays: number;
   createdAt: string;
   updatedAt: string;
-}
+};
 
 export const GROWTH_AUTOPILOT_MODES = ["OBSERVE", "ASSISTED", "AUTOPILOT"] as const;
 export type GrowthAutopilotMode = (typeof GROWTH_AUTOPILOT_MODES)[number];
 
-export interface GrowthAutopilotSettingsDTO {
+export type GrowthAutopilotSettingsDTO = {
   mode: GrowthAutopilotMode;
   paused: boolean;
   pausedAt?: string | null;
@@ -488,9 +488,9 @@ export interface GrowthAutopilotSettingsDTO {
   lastCycleAt?: string | null;
   /** Whether cold transport is configured and permitted for cold campaigns. */
   coldTransportReady: boolean;
-}
+};
 
-export interface GrowthAutopilotDecisionDTO {
+export type GrowthAutopilotDecisionDTO = {
   id: string;
   sectorId?: string | null;
   sectorName?: string | null;
@@ -500,7 +500,7 @@ export interface GrowthAutopilotDecisionDTO {
   reasoning: string;
   inputs: Record<string, unknown>;
   createdAt: string;
-}
+};
 
 export const GROWTH_REPLY_INTENTS = [
   "INTERESTED",
@@ -528,7 +528,7 @@ export const GROWTH_INBOX_VIEWS = [
 ] as const;
 export type GrowthInboxView = (typeof GROWTH_INBOX_VIEWS)[number];
 
-export interface GrowthInboxThreadDTO {
+export type GrowthInboxThreadDTO = {
   id: string;
   prospectId: string;
   companyName?: string;
@@ -542,9 +542,9 @@ export interface GrowthInboxThreadDTO {
   needsHumanReply: boolean;
   verificationRequestedAt?: string | null;
   lastIntent?: GrowthReplyIntent | null;
-}
+};
 
-export interface GrowthInboxMessageDTO {
+export type GrowthInboxMessageDTO = {
   id: string;
   threadId: string;
   direction: "INBOUND" | "OUTBOUND";
@@ -554,9 +554,9 @@ export interface GrowthInboxMessageDTO {
   bodyText: string;
   intent?: GrowthReplyIntent | null;
   createdAt: string;
-}
+};
 
-export interface GrowthReplyDraftDTO {
+export type GrowthReplyDraftDTO = {
   id: string;
   threadId: string;
   language: string;
@@ -567,7 +567,7 @@ export interface GrowthReplyDraftDTO {
   humanRouteReason?: string | null;
   status: string;
   createdAt: string;
-}
+};
 
 export const GROWTH_OPPORTUNITY_STAGES = [
   "LEAD",
@@ -581,7 +581,7 @@ export const GROWTH_OPPORTUNITY_STAGES = [
 ] as const;
 export type GrowthOpportunityStage = (typeof GROWTH_OPPORTUNITY_STAGES)[number];
 
-export interface GrowthOpportunityDTO {
+export type GrowthOpportunityDTO = {
   id: string;
   prospectId: string;
   companyName?: string;
@@ -596,9 +596,9 @@ export interface GrowthOpportunityDTO {
   wonAt?: string | null;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface GrowthAnalyticsOverviewDTO {
+export type GrowthAnalyticsOverviewDTO = {
   periodDays: number;
   sent: number;
   replied: number;
@@ -610,10 +610,10 @@ export interface GrowthAnalyticsOverviewDTO {
   qualifiedRecipientIds: string[];
   coldTransportNote: string;
   coldTransportReady: boolean;
-}
+};
 
 /** Growth intelligence overview for the dashboard. */
-export interface GrowthIntelligenceOverviewDTO {
+export type GrowthIntelligenceOverviewDTO = {
   pendingKnowledgeFacts: number;
   contradictions: number;
   suggestedCompetitors: number;
@@ -622,4 +622,4 @@ export interface GrowthIntelligenceOverviewDTO {
   sectorsActive: number;
   threadsNeedingHuman: number;
   coldTransportReady: boolean;
-}
+};

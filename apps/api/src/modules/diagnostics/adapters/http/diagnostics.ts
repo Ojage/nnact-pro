@@ -233,10 +233,10 @@ async function getWorkflowBundle(orgId: string, workflowId: string) {
   };
 }
 
-interface WorkflowIssue {
+type WorkflowIssue = {
   step: string;
   message: string;
-}
+};
 
 function collectWorkflowIssues(bundle: NonNullable<Awaited<ReturnType<typeof getWorkflowBundle>>>): WorkflowIssue[] {
   const errors: WorkflowIssue[] = [];

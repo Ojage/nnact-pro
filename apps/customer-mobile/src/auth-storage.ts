@@ -7,13 +7,13 @@ const USER_KEY = "nnact.customer.user";
 const ORGS_KEY = "nnact.customer.orgs";
 const ACTIVE_ORG_KEY = "nnact.customer.activeOrgId";
 
-export interface StoredCustomerSession {
+export type StoredCustomerSession = {
   accessToken: string;
   refreshToken: string;
   user: CustomerAuthResponseDTO["user"];
   orgs: CustomerOrgLinkDTO[];
   activeOrgId: string | null;
-}
+};
 
 export async function loadCustomerSession(): Promise<StoredCustomerSession | null> {
   const [accessToken, refreshToken, userJson, orgsJson, activeOrgId] = await Promise.all([

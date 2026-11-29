@@ -84,7 +84,7 @@ async function renderStoredDocumentPdf(data: FieldDocumentData, orgId: string): 
 
 export type DocumentKind = "invoice" | "estimate";
 
-export interface StoredDocument {
+export type StoredDocument = {
   id: string;
   kind: DocumentKind;
   documentId: string;
@@ -93,9 +93,9 @@ export interface StoredDocument {
   sizeBytes: number;
   sha256: string;
   createdAt: string;
-}
+};
 
-export interface DocumentHubEntry {
+export type DocumentHubEntry = {
   kind: DocumentKind;
   documentId: string;
   number: string;
@@ -110,7 +110,7 @@ export interface DocumentHubEntry {
   emailsSent: number;
   lastEmailAt: string | null;
   lastEmailStatus: "pending" | "sent" | "failed" | null;
-}
+};
 
 export function documentView(row: typeof documents.$inferSelect): StoredDocument {
   return {

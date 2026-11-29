@@ -3,13 +3,13 @@ import { useMemo } from "react";
 import type { JobDTO } from "@nnact/shared";
 import { useTheme, fonts, type Palette } from "../src/theme";
 
-interface Appointment {
+type Appointment = {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-}
+};
 
 function formatTime(iso: string): string {
   const d = new Date(iso);

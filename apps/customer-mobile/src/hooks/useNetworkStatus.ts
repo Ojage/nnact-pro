@@ -21,7 +21,7 @@ import {
 
 const PROBE_INTERVAL_MS = 15_000;
 
-export interface NetworkStatusResult {
+export type NetworkStatusResult = {
   state: NetworkSnapshot["state"];
   online: boolean;
   degraded: boolean;
@@ -30,7 +30,7 @@ export interface NetworkStatusResult {
   retry: () => Promise<void>;
   retryManual: () => Promise<void>;
   dismiss: () => Promise<void>;
-}
+};
 
 export function useNetworkStatus(): NetworkStatusResult {
   const [snapshot, setSnapshot] = useState<NetworkSnapshot>(() => getNetworkStatus());

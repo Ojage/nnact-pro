@@ -183,26 +183,26 @@ export const EMERGENCY_CALLOUT_COVERAGES = [
 ] as const;
 export type EmergencyCalloutCoverage = (typeof EMERGENCY_CALLOUT_COVERAGES)[number];
 
-export interface BenefitOption {
+export type BenefitOption = {
   key: string;
   label: string;
-}
+};
 
-export interface BenefitConfigDTO {
+export type BenefitConfigDTO = {
   key: string;
   label: string;
   details?: string | null;
   custom?: boolean;
-}
+};
 
-export interface CapacityLimitDTO {
+export type CapacityLimitDTO = {
   scope: string;
   label: string;
   max?: number | null;
   unit?: string | null;
-}
+};
 
-export interface AgreementSnapshotDTO {
+export type AgreementSnapshotDTO = {
   planId: string | null;
   planName: string;
   priceCents: number;
@@ -227,9 +227,9 @@ export interface AgreementSnapshotDTO {
   consumablesPolicy: ConsumablesPolicy;
   transportIncluded: boolean;
   benefits: BenefitConfigDTO[];
-}
+};
 
-export interface ServiceCategoryDTO {
+export type ServiceCategoryDTO = {
   id: string;
   orgId: string;
   name: string;
@@ -238,9 +238,9 @@ export interface ServiceCategoryDTO {
   sortOrder: number;
   active: boolean;
   createdAt: string;
-}
+};
 
-export interface ServiceChecklistDTO {
+export type ServiceChecklistDTO = {
   id: string;
   orgId: string;
   name: string;
@@ -248,9 +248,9 @@ export interface ServiceChecklistDTO {
   items: { id: string; label: string; required?: boolean }[];
   active: boolean;
   createdAt: string;
-}
+};
 
-export interface ServiceLocationDTO {
+export type ServiceLocationDTO = {
   id: string;
   orgId: string;
   customerId: string;
@@ -261,9 +261,9 @@ export interface ServiceLocationDTO {
   notes?: string | null;
   active: boolean;
   createdAt: string;
-}
+};
 
-export interface ServicePlanDTO {
+export type ServicePlanDTO = {
   id: string;
   orgId: string;
   status: ServicePlanStatusType;
@@ -304,9 +304,9 @@ export interface ServicePlanDTO {
   /** Count of agreements currently on a live status for this template. */
   activeAgreementCount?: number;
   createdAt: string;
-}
+};
 
-export interface ServiceAgreementDTO {
+export type ServiceAgreementDTO = {
   id: string;
   orgId: string;
   agreementNumber: string;
@@ -331,9 +331,9 @@ export interface ServiceAgreementDTO {
   notes?: string | null;
   createdAt: string;
   createdBy?: string | null;
-}
+};
 
-export interface ServiceAgreementAssetDTO {
+export type ServiceAgreementAssetDTO = {
   id: string;
   agreementId: string;
   equipmentId: string;
@@ -343,15 +343,15 @@ export interface ServiceAgreementAssetDTO {
   status?: EquipmentStatus | null;
   notes?: string | null;
   createdAt: string;
-}
+};
 
-export interface VisitPartUsedDTO {
+export type VisitPartUsedDTO = {
   name: string;
   quantity: number;
   costCents: number;
-}
+};
 
-export interface ServiceVisitDTO {
+export type ServiceVisitDTO = {
   id: string;
   orgId: string;
   visitNumber: string;
@@ -376,23 +376,23 @@ export interface ServiceVisitDTO {
   recommendations?: string | null;
   notes?: string | null;
   createdAt: string;
-}
+};
 
 export const PORTAL_LINK_SCOPES = ["balance", "checkout", "receipts", "service_plans", "estimates", "service_history"] as const;
 export type PortalLinkScope = (typeof PORTAL_LINK_SCOPES)[number];
 
 export type Money = number; // cents, integer
 
-export interface CustomerDTO {
+export type CustomerDTO = {
   id: string;
   name: string;
   email?: string | null;
   phone?: string | null;
   primaryAddress?: string | null;
   createdAt: string;
-}
+};
 
-export interface JobDTO {
+export type JobDTO = {
   id: string;
   /** Human-readable per-org work order number (e.g. "JOB-1001"). */
   number?: string | null;
@@ -417,9 +417,9 @@ export interface JobDTO {
   /** Dispatcher quick-money snapshot: money set aside from this job to cover expenses (cents). */
   expenseAllowanceCents?: number | null;
   createdAt: string;
-}
+};
 
-export interface RecurringJobDTO {
+export type RecurringJobDTO = {
   id: string;
   orgId: string;
   customerId: string;
@@ -430,9 +430,9 @@ export interface RecurringJobDTO {
   rrule: string | null;
   scheduledTime: string | null;
   createdAt: string;
-}
+};
 
-export interface UserDTO {
+export type UserDTO = {
   id: string;
   orgId: string;
   email: string;
@@ -447,25 +447,25 @@ export interface UserDTO {
   about: string | null;
   /** Absolute avatar URL; null until one is uploaded. */
   profilePictureUrl: string | null;
-}
+};
 
-export interface CreateTeamMemberResponseDTO {
+export type CreateTeamMemberResponseDTO = {
   user: UserDTO;
   temporaryPassword: string;
-}
+};
 
 /** One row of the unified org/customer/job activity timeline. */
-export interface ActivityDTO {
+export type ActivityDTO = {
   id: string;
   customerId?: string | null;
   jobId?: string | null;
   kind: string;
   summary: string;
   createdAt: string;
-}
+};
 
 /** Owner dashboard rollup returned by GET /api/reports/summary. */
-export interface ReportSummaryDTO {
+export type ReportSummaryDTO = {
   jobsByStatus: Partial<Record<JobStatus, number>>;
   revenueCollectedCents: Money;
   accountsReceivableCents: Money;
@@ -476,26 +476,26 @@ export interface ReportSummaryDTO {
   realizedMarginCents: Money;
   /** Margin on every job except `canceled` — the in-flight opportunity. */
   pipelineMarginCents: Money;
-}
+};
 
 /** One AR aging bucket label, ordered youngest to oldest. */
 export type ArAgingBucketLabel = "current" | "1-30" | "31-60" | "61-90" | "90+";
 
-export interface ArAgingBucket {
+export type ArAgingBucket = {
   label: ArAgingBucketLabel;
   count: number;
   totalCents: Money;
-}
+};
 
 /** Outstanding invoice balances bucketed by days past due. */
-export interface ArAgingReport {
+export type ArAgingReport = {
   buckets: ArAgingBucket[];
   totalOutstandingCents: Money;
   invoiceCount: number;
-}
+};
 
 /** Estimate funnel over a window: sent → approved/declined/expired. */
-export interface EstimateConversionReport {
+export type EstimateConversionReport = {
   sent: number;
   approved: number;
   declined: number;
@@ -505,22 +505,22 @@ export interface EstimateConversionReport {
   /** Mean days from sent to approval among approved estimates; null when none. */
   avgDaysToApprove: number | null;
   windowDays: number;
-}
+};
 
-export interface RevenueTrendPoint {
+export type RevenueTrendPoint = {
   /** "YYYY-MM" label in the report timezone. */
   month: string;
   revenueCents: Money;
-}
+};
 
 /** Monthly collected revenue, zero-filled for months without payments. */
-export interface RevenueTrendReport {
+export type RevenueTrendReport = {
   months: RevenueTrendPoint[];
   totalRevenueCents: Money;
   monthsCount: number;
-}
+};
 
-export interface TechnicianScorecard {
+export type TechnicianScorecard = {
   technicianId: string | null;
   technicianName: string;
   jobsCompleted: number;
@@ -529,12 +529,12 @@ export interface TechnicianScorecard {
   avgRating: number | null;
   /** Fraction of scheduled jobs with an on-time appointment; null when none. */
   onTimeRate: number | null;
-}
+};
 
-export interface TechnicianScorecardsReport {
+export type TechnicianScorecardsReport = {
   scorecards: TechnicianScorecard[];
   windowDays: number;
-}
+};
 
 export type ReportKind = "ar-aging" | "estimate-conversion" | "revenue-trend" | "technician-scorecards";
 
@@ -564,7 +564,7 @@ export type SyncOpType = "create" | "update" | "delete";
  * One mobile-originated mutation. The mobile client constructs these offline
  * from its local SQLite mirror and POSTs them to /api/sync in batches.
  */
-export interface SyncOpDTO {
+export type SyncOpDTO = {
   /** Client-generated op id; echoed back verbatim so mobile can stitch acks. */
   opId: string;
   type: SyncOpType;
@@ -580,12 +580,12 @@ export interface SyncOpDTO {
   /** Flat payload — keys match schema.ts column camelCase. Validated per
    *  table in the executor. */
   payload: Record<string, unknown>;
-}
+};
 
-export interface SyncConflictDTO {
+export type SyncConflictDTO = {
   /** Server's current version — mobile merges or shows a conflict banner. */
   currentVersion: number;
-}
+};
 
 /**
  * Discriminated error so mobile (PR 2/3) can decide retry policy:
@@ -596,12 +596,12 @@ export interface SyncConflictDTO {
  */
 export type SyncErrorKind = "validation" | "retryable" | "fatal" | "unknown";
 
-export interface SyncErrorDTO {
+export type SyncErrorDTO = {
   kind: SyncErrorKind;
   message: string;
-}
+};
 
-export interface SyncScopeDTO {
+export type SyncScopeDTO = {
   orgId?: string;
   branchPublicId?: string;
   branchName?: string;
@@ -609,18 +609,18 @@ export interface SyncScopeDTO {
   actorId?: string;
   businessDate?: string;
   schema?: number;
-}
+};
 
-export interface SyncResolvedScopeDTO {
+export type SyncResolvedScopeDTO = {
   orgId: string;
   branchId: string;
   branchPublicId: string;
   branchName: string;
   deviceId: string | null;
   actorId: string;
-}
+};
 
-export interface SyncResultDTO {
+export type SyncResultDTO = {
   opId: string;
   ok: boolean;
   conflict?: SyncConflictDTO;
@@ -629,19 +629,19 @@ export interface SyncResultDTO {
   status?: "accepted" | "rejected";
   scope?: SyncResolvedScopeDTO;
   version?: number;
-}
+};
 
-export interface SyncRequestDTO {
+export type SyncRequestDTO = {
   ops: SyncOpDTO[];
   protocolVersion?: 2;
   context?: SyncScopeDTO;
-}
+};
 
 /** 200 OK with per-op results. Mobile iterates and acks each opId locally. */
-export interface SyncResponseDTO {
+export type SyncResponseDTO = {
   results: SyncResultDTO[];
   protocolVersion?: 2;
   scope?: SyncResolvedScopeDTO;
-}
+};
 
 export * from "./recurrence.js";

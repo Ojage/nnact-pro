@@ -10,7 +10,7 @@ import type {
 } from "@nnact/shared";
 
 /** Runtime view of a stored provider config with the API key decrypted. */
-export interface DecryptedProviderConfig {
+export type DecryptedProviderConfig = {
   provider: AiProviderId;
   apiKey: string;
   baseUrl: string | null;
@@ -18,7 +18,7 @@ export interface DecryptedProviderConfig {
   defaultTextModel: string | null;
   defaultImageModel: string | null;
   options: Record<string, unknown>;
-}
+};
 
 export function slotKey(orgId: string, isoDate: string, slot: AiSlot): string {
   return `${orgId}:${isoDate}:${slot}`;
@@ -53,14 +53,14 @@ export function zoneOffsetMinutes(timezone: string | null | undefined): number {
   return 0;
 }
 
-export interface WallParts {
+export type WallParts = {
   year: number;
   month: number; // 1-12
   day: number; // 1-31
   dayName: string; // MON..SUN
   hour: number;
   minute: number;
-}
+};
 
 export function wallParts(utc: Date, offsetMinutes: number): WallParts {
   const shifted = new Date(utc.getTime() + offsetMinutes * 60_000);
@@ -83,11 +83,11 @@ function isoDate(wall: { year: number; month: number; day: number }): string {
   return `${wall.year}-${String(wall.month).padStart(2, "0")}-${String(wall.day).padStart(2, "0")}`;
 }
 
-export interface SlotSchedule {
+export type SlotSchedule = {
   isoDate: string;
   slot: AiSlot;
   dueAt: Date;
-}
+};
 
 /**
  * Next scheduled slot occurrence strictly after `now`, respecting enabled days.
@@ -186,12 +186,12 @@ export function estimateCostCents(model: string, inputTokens: number, outputToke
 }
 
 // ── Normalized failure helpers ─────────────────────────────────────────────
-export interface AiAttemptFailure {
+export type AiAttemptFailure = {
   provider: AiProviderId;
   model: string;
   message: string;
   closed: boolean; // structural / auth — no value retrying a different provider
-}
+};
 
 export function classifyTextSuccess(result: TextGenerationResult): boolean {
   return result.content.trim().length > 0;

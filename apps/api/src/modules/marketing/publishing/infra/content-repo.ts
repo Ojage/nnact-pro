@@ -69,14 +69,14 @@ export async function getTagIdsForContent(contentId: string): Promise<string[]> 
   return rows.map((r) => r.tagId);
 }
 
-export interface ContentListParams {
+export type ContentListParams = {
   orgId: string;
   skip: number;
   take: number;
   status?: string;
   type?: string;
   search?: string;
-}
+};
 
 export async function listContent(params: ContentListParams): Promise<{ items: ContentItemDTO[]; total: number }> {
   const conditions = [eq(contentItems.orgId, params.orgId)];
@@ -113,7 +113,7 @@ export async function getContentBySlug(orgId: string, slug: string): Promise<Con
   return mapContentItem(row, await getTagIdsForContent(row.id));
 }
 
-export interface CreateContentInput {
+export type CreateContentInput = {
   orgId: string;
   authorId: string;
   type: string;
@@ -137,7 +137,7 @@ export interface CreateContentInput {
     openGraphDescription?: string | null;
     openGraphMediaId?: string | null;
   };
-}
+};
 
 export async function createContent(input: CreateContentInput) {
   return db.transaction(async (tx) => {
@@ -184,7 +184,7 @@ export async function createContent(input: CreateContentInput) {
   });
 }
 
-export interface UpdateContentInput {
+export type UpdateContentInput = {
   orgId: string;
   contentId: string;
   editorId: string;
@@ -207,7 +207,7 @@ export interface UpdateContentInput {
     openGraphDescription?: string | null;
     openGraphMediaId?: string | null;
   };
-}
+};
 
 export async function updateContent(input: UpdateContentInput): Promise<ContentItemDTO> {
   return db.transaction(async (tx) => {

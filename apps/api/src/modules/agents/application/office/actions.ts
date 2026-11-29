@@ -6,11 +6,11 @@ import type { AgentId } from "@nnact/shared";
 import { appendEvent } from "./events.js";
 import { RETRYABLE_TASKS, getRun } from "./service.js";
 
-export interface Actor {
+export type Actor = {
   orgId: string;
   userId: string;
   name: string | null;
-}
+};
 
 /** Flip the kill switch and record who did it and why, in one transaction. */
 export async function setAgentEnabled(agentId: AgentId, enabled: boolean, reason: string, actor: Actor): Promise<{ changed: boolean }> {

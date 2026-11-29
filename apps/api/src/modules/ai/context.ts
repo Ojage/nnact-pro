@@ -33,7 +33,7 @@ function asString(value: unknown): string {
   }
 }
 
-export interface BusinessContext {
+export type BusinessContext = {
   companyName: string;
   tagline: string | null;
   contactSummary: string;
@@ -46,7 +46,7 @@ export interface BusinessContext {
   specialization: string;
   fieldStorySummaries: string[];
   customerCount: number;
-}
+};
 
 export async function buildBusinessContext(orgId: string): Promise<BusinessContext> {
   const [org] = await db.select().from(orgs).where(eq(orgs.id, orgId)).limit(1);
@@ -106,13 +106,13 @@ function truncateContext(context: BusinessContext): BusinessContext {
 }
 
 // ── Marketing knowledge (curated, trustworthy, evergreen) ─────────────────
-export interface MarketingKnowledge {
+export type MarketingKnowledge = {
   companyName: string;
   brandVoice: string;
   guarantees: string[];
   evergreenFacts: string[];
   audience: string;
-}
+};
 
 export function buildMarketingKnowledge(context: BusinessContext): MarketingKnowledge {
   const areas = context.serviceAreas.length > 0 ? context.serviceAreas.join(", ") : "the surrounding region";
@@ -140,7 +140,7 @@ export function buildMarketingKnowledge(context: BusinessContext): MarketingKnow
 }
 
 // ── Media context (approved marketing assets only) ────────────────────────
-export interface AiCandidateMedia {
+export type AiCandidateMedia = {
   id: string;
   url: string;
   kind: "photo" | "gallery" | "logo";
@@ -152,13 +152,13 @@ export interface AiCandidateMedia {
   useFor: string | null;
   /** Free-form subject tags set by the operator in the gallery. */
   tags: string[];
-}
+};
 
-export interface MediaContext {
+export type MediaContext = {
   approved: AiCandidateMedia[];
   logoUrl: string | null;
   canGenerateImages: boolean;
-}
+};
 
 export async function buildMediaContext(orgId: string, publicApiBaseUrl: string, imageGeneratorsAvailable: boolean): Promise<MediaContext> {
   const base = (publicApiBaseUrl ?? "").replace(/\/$/, "");

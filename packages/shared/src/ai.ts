@@ -21,7 +21,7 @@ export const AI_CAPABILITIES = [
 ] as const;
 export type AiCapability = (typeof AI_CAPABILITIES)[number];
 
-export interface AiProviderCapabilities {
+export type AiProviderCapabilities = {
   textGeneration: boolean;
   structuredOutput: boolean;
   visionInput: boolean;
@@ -30,7 +30,7 @@ export interface AiProviderCapabilities {
   embeddings: boolean;
   toolUse: boolean;
   maxContextTokens: number;
-}
+};
 
 export const AI_PROVIDER_CAPABILITIES: Record<AiProviderId, AiProviderCapabilities> = {
   OPENAI: {
@@ -66,7 +66,7 @@ export const AI_PROVIDER_CAPABILITIES: Record<AiProviderId, AiProviderCapabiliti
 };
 
 /** Public provider configuration (never contains the API key). */
-export interface AiProviderConfigDTO {
+export type AiProviderConfigDTO = {
   provider: AiProviderId;
   enabled: boolean;
   status: AiProviderStatus;
@@ -78,9 +78,9 @@ export interface AiProviderConfigDTO {
   lastError: string | null;
   lastCheckedAt: string | null;
   options: Record<string, unknown>;
-}
+};
 
-export interface AiProviderConfigWrite {
+export type AiProviderConfigWrite = {
   enabled?: boolean;
   apiKey?: string | null;
   defaultTextModel?: string | null;
@@ -88,11 +88,11 @@ export interface AiProviderConfigWrite {
   timeoutMs?: number;
   priority?: number;
   options?: Record<string, unknown>;
-}
+};
 
 // ── Port DTOs (provider-normalized, SDK-free) ──────────────────────────────
 
-export interface TextGenerationRequest {
+export type TextGenerationRequest = {
   prompt: string;
   /** Optional images for structured vision through the existing text ports. */
   images?: { mediaType: string; dataBase64: string }[];
@@ -105,9 +105,9 @@ export interface TextGenerationRequest {
   task?: string;
   /** Link provider usage to a domain run (agent_runs.id, ai_generation_runs.id). */
   runId?: string;
-}
+};
 
-export interface AudioTranscriptionRequest {
+export type AudioTranscriptionRequest = {
   /** Raw audio bytes; kept as Buffer at the API boundary. */
   audio: Uint8Array;
   fileName: string;
@@ -115,17 +115,17 @@ export interface AudioTranscriptionRequest {
   language?: string | null;
   task?: string;
   runId?: string;
-}
+};
 
-export interface AudioTranscriptionResult {
+export type AudioTranscriptionResult = {
   provider: AiProviderId;
   model: string;
   text: string;
   durationMs: number;
   latencyMs: number;
-}
+};
 
-export interface TextGenerationResult {
+export type TextGenerationResult = {
   provider: AiProviderId;
   model: string;
   content: string;
@@ -135,17 +135,17 @@ export interface TextGenerationResult {
   outputTokens: number;
   latencyMs: number;
   providerRequestId: string | null;
-}
+};
 
-export interface ImageGenerationRequest {
+export type ImageGenerationRequest = {
   prompt: string;
   negativePrompt?: string | null;
   size: string; // "1024x1024"
   referenceAssetIds?: string[];
   task?: string;
-}
+};
 
-export interface ImageGenerationResult {
+export type ImageGenerationResult = {
   provider: AiProviderId;
   model: string;
   contentType: string; // image/png, image/jpeg, ...
@@ -155,16 +155,16 @@ export interface ImageGenerationResult {
   height?: number | null;
   latencyMs: number;
   providerRequestId: string | null;
-}
+};
 
-export interface VisionAnalysisRequest {
+export type VisionAnalysisRequest = {
   prompt: string;
   /** base64-encoded images. */
   images: { mediaType: string; dataBase64: string }[];
   task?: string;
-}
+};
 
-export interface VisionAnalysisResult {
+export type VisionAnalysisResult = {
   provider: AiProviderId;
   model: string;
   verdict: "PASS" | "FAIL";
@@ -176,7 +176,7 @@ export interface VisionAnalysisResult {
   /** Token counts from the provider `usage` block, for cost metering. */
   inputTokens: number;
   outputTokens: number;
-}
+};
 
 // ── Automation domain ──────────────────────────────────────────────────────
 
@@ -209,7 +209,7 @@ export type AiAutomationMode = (typeof AI_MODES)[number];
 export const AI_IMAGE_STRATEGIES = ["USE_EXISTING", "ENHANCE_EXISTING", "GENERATE_NEW"] as const;
 export type AiImageStrategy = (typeof AI_IMAGE_STRATEGIES)[number];
 
-export interface ContentBriefDTO {
+export type ContentBriefDTO = {
   topic: string;
   angle: string;
   audience: string;
@@ -219,9 +219,9 @@ export interface ContentBriefDTO {
   cta: string;
   desiredLength: number;
   imageDirection: string;
-}
+};
 
-export interface QualityAssessmentDTO {
+export type QualityAssessmentDTO = {
   relevance: number;
   clarity: number;
   brandVoice: number;
@@ -232,15 +232,15 @@ export interface QualityAssessmentDTO {
   overall: number;
   blockingIssues: string[];
   publishDecision: "PUBLISH" | "REGENERATE" | "BLOCK";
-}
+};
 
-export interface ImageQualityAssessmentDTO {
+export type ImageQualityAssessmentDTO = {
   verdict: "PASS" | "FAIL";
   score: number;
   issues: string[];
-}
+};
 
-export interface AiAutomationSettingsDTO {
+export type AiAutomationSettingsDTO = {
   orgId: string;
   enabled: boolean;
   mode: AiAutomationMode;
@@ -267,9 +267,9 @@ export interface AiAutomationSettingsDTO {
   nextEveningRunAt: string | null;
   lastDigestSentAt: string | null;
   killSwitch: boolean;
-}
+};
 
-export interface AiRunDTO {
+export type AiRunDTO = {
   id: string;
   orgId: string;
   slotKey: string;
@@ -312,47 +312,47 @@ export interface AiRunDTO {
   completedAt: string | null;
   createdAt: string;
   updatedAt: string | null;
-}
+};
 
-export interface AiUsageSummaryDTO {
+export type AiUsageSummaryDTO = {
   today: AiUsageBucketDTO;
   month: AiUsageBucketDTO;
   byProvider: Record<string, AiUsageBucketDTO>;
-}
+};
 
-export interface AiUsageBucketDTO {
+export type AiUsageBucketDTO = {
   calls: number;
   inputTokens: number;
   outputTokens: number;
   images: number;
   costCents: number;
-}
+};
 
-export interface AiUsageDailyDTO {
+export type AiUsageDailyDTO = {
   date: string;
   calls: number;
   images: number;
   costCents: number;
   inputTokens: number;
   outputTokens: number;
-}
+};
 
-export interface AiUsageGroupDTO {
+export type AiUsageGroupDTO = {
   key: string;
   calls: number;
   images: number;
   costCents: number;
   inputTokens: number;
   outputTokens: number;
-}
+};
 
-export interface AiUsageAnalyticsDTO {
+export type AiUsageAnalyticsDTO = {
   daily: AiUsageDailyDTO[];
   byTask: AiUsageGroupDTO[];
   byModel: AiUsageGroupDTO[];
-}
+};
 
-export interface AiHealthDTO {
+export type AiHealthDTO = {
   automation: "HEALTHY" | "DEGRADED" | "CRITICAL";
   automationEnabled: boolean;
   lastMorningRunAt: string | null;
@@ -365,9 +365,9 @@ export interface AiHealthDTO {
   providers: Record<AiProviderId, AiProviderStatus>;
   reserveAvailable: number;
   reserveTarget: number;
-}
+};
 
-export interface WeeklyDigestDTO {
+export type WeeklyDigestDTO = {
   websitePublished: number;
   linkedinPublished: number;
   providerFallbacks: number;
@@ -375,4 +375,4 @@ export interface WeeklyDigestDTO {
   existingImagesUsed: number;
   blockedPosts: number;
   totalCostCents: number;
-}
+};

@@ -123,19 +123,19 @@ export const DEFAULT_COST_CENTERS = [
   { name: "Management & Corporate", code: "CORPORATE", description: "Legitimate corporate-level costs not attributable to Admin or service lines" },
 ] as const;
 
-export interface ExpenseCategoryDTO {
+export type ExpenseCategoryDTO = {
   id: string;
   name: string;
-}
+};
 
-export interface CostCenterDTO {
+export type CostCenterDTO = {
   id: string;
   name: string;
   code?: string | null;
   description?: string | null;
-}
+};
 
-export interface ExpenseDTO {
+export type ExpenseDTO = {
   id: string;
   number: string;
   employeeId: string;
@@ -164,17 +164,17 @@ export interface ExpenseDTO {
   /** Advisory budget guard result surfaced at creation time (non-blocking). */
   budgetWarning?: { level: "ok" | "warning" | "critical"; usedPercent?: number } | null;
   createdAt: string;
-}
+};
 
-export interface SupplierBillLineDTO {
+export type SupplierBillLineDTO = {
   id: string;
   description: string;
   quantity: number;
   unitPriceCents: number;
   amountCents: number;
-}
+};
 
-export interface SupplierBillDTO {
+export type SupplierBillDTO = {
   id: string;
   number: string;
   supplierName: string;
@@ -203,18 +203,18 @@ export interface SupplierBillDTO {
   payments: BillPaymentDTO[];
   version: number;
   createdAt: string;
-}
+};
 
-export interface BillPaymentDTO {
+export type BillPaymentDTO = {
   id: string;
   billId: string;
   amountCents: number;
   method: FinancePaymentMethod;
   reference?: string | null;
   paidAt: string;
-}
+};
 
-export interface RecurringBillDTO {
+export type RecurringBillDTO = {
   id: string;
   supplierName: string;
   supplierReference?: string | null;
@@ -231,9 +231,9 @@ export interface RecurringBillDTO {
   lastGeneratedAt?: string | null;
   notes?: string | null;
   createdAt: string;
-}
+};
 
-export interface AdvanceSettlementDTO {
+export type AdvanceSettlementDTO = {
   id: string;
   advanceId: string;
   settledCents: number;
@@ -241,9 +241,9 @@ export interface AdvanceSettlementDTO {
   expenseIds: string[];
   settledByName?: string | null;
   settledAt: string;
-}
+};
 
-export interface CashAdvanceDTO {
+export type CashAdvanceDTO = {
   id: string;
   number: string;
   employeeId: string;
@@ -265,9 +265,9 @@ export interface CashAdvanceDTO {
   settlements: AdvanceSettlementDTO[];
   version: number;
   createdAt: string;
-}
+};
 
-export interface ReimbursementDTO {
+export type ReimbursementDTO = {
   id: string;
   number: string;
   employeeId: string;
@@ -283,9 +283,9 @@ export interface ReimbursementDTO {
   paidAt?: string | null;
   version: number;
   createdAt: string;
-}
+};
 
-export interface PettyCashFundDTO {
+export type PettyCashFundDTO = {
   id: string;
   name: string;
   custodianId?: string | null;
@@ -295,9 +295,9 @@ export interface PettyCashFundDTO {
   status: string;
   closedAt?: string | null;
   createdAt: string;
-}
+};
 
-export interface PettyCashTransactionDTO {
+export type PettyCashTransactionDTO = {
   id: string;
   fundId: string;
   kind: PettyCashKind;
@@ -307,9 +307,9 @@ export interface PettyCashTransactionDTO {
   description?: string | null;
   happenedAt: string;
   createdAt: string;
-}
+};
 
-export interface BudgetLineDTO {
+export type BudgetLineDTO = {
   id: string;
   categoryId?: string | null;
   categoryName?: string | null;
@@ -319,9 +319,9 @@ export interface BudgetLineDTO {
   remainingCents: number;
   usedPercent: number;
   level: "ok" | "warning" | "critical";
-}
+};
 
-export interface BudgetDTO {
+export type BudgetDTO = {
   id: string;
   period: string;
   label?: string | null;
@@ -332,9 +332,9 @@ export interface BudgetDTO {
   totalUsedPercent: number;
   lines: BudgetLineDTO[];
   createdAt: string;
-}
+};
 
-export interface FinanceDashboardDTO {
+export type FinanceDashboardDTO = {
   currency: string;
   period: string;
   monthExpenseCents: number;
@@ -351,9 +351,9 @@ export interface FinanceDashboardDTO {
   recentExpenses: ExpenseDTO[];
   recentBills: SupplierBillDTO[];
   budgetLines: BudgetLineDTO[];
-}
+};
 
-export interface JobCostingDTO {
+export type JobCostingDTO = {
   jobId: string;
   jobNumber: string | null;
   title: string;
@@ -366,9 +366,9 @@ export interface JobCostingDTO {
   laborCostCents: number;
   grossProfitCents: number;
   grossMarginPercent: number;
-}
+};
 
-export interface ExpenseReportRowDTO {
+export type ExpenseReportRowDTO = {
   number: string;
   title: string;
   employeeName: string;
@@ -380,9 +380,9 @@ export interface ExpenseReportRowDTO {
   paymentMethod: FinancePaymentMethod;
   submittedAt?: string | null;
   paidAt?: string | null;
-}
+};
 
-export interface BudgetAnalysisRowDTO {
+export type BudgetAnalysisRowDTO = {
   period: string;
   costCenterName: string | null;
   categoryName: string | null;
@@ -390,9 +390,9 @@ export interface BudgetAnalysisRowDTO {
   actualCents: number;
   remainingCents: number;
   usedPercent: number;
-}
+};
 
-export interface PayablesAgingRowDTO {
+export type PayablesAgingRowDTO = {
   number: string;
   supplierName: string;
   reference: string;
@@ -402,7 +402,7 @@ export interface PayablesAgingRowDTO {
   balanceCents: number;
   dueDate: string | null;
   overdueDays: number;
-}
+};
 
 /** Union of finance report rows; callers know which kind they requested. */
 export type FinanceReportRowDTO =

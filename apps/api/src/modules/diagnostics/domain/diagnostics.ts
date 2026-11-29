@@ -10,7 +10,7 @@ export type DiagnosticSessionStatus =
   | "under_review"
   | "completed";
 
-export interface PublishableStepInput {
+export type PublishableStepInput = {
   publicLabel?: string | null;
   stepType: "check" | "decision" | "reference" | "stop";
   meterMode?: string | null;
@@ -19,7 +19,7 @@ export interface PublishableStepInput {
   operatingCondition?: string | null;
   expectedText?: string | null;
   validationStatus?: string | null;
-}
+};
 
 export function deriveInitialDiagnosticStatus(input: {
   equipmentResolved: boolean;

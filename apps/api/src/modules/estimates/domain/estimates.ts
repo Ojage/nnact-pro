@@ -21,12 +21,12 @@ export function depositAmountFor(optionTotal: number, mode: DepositMode, value: 
   return 0;
 }
 
-export interface DepositSummary {
+export type DepositSummary = {
   requiredCents: number;
   collectedCents: number;
   remainingCents: number;
   collected: boolean;
-}
+};
 
 /** Collected deposit can never exceed the required amount. */
 export function depositSummary(requiredCents: number, collectedCents: number): DepositSummary {

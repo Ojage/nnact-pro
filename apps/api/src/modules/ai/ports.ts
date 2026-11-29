@@ -31,65 +31,65 @@ import { AI_RUN_STATES } from "@nnact/shared";
 import type { DecryptedProviderConfig, SlotSchedule } from "./domain.js";
 
 /** Text completion provider (OpenAI/Anthropic-compatible or Grok). */
-export interface TextProviderPort {
+export type TextProviderPort = {
   readonly provider: AiProviderId;
   generateText(request: TextGenerationRequest, config: DecryptedProviderConfig): Promise<TextGenerationResult>;
-}
+};
 
 /** Speech-to-text. OpenAI Whisper is the default; the port is swappable. */
-export interface AudioProviderPort {
+export type AudioProviderPort = {
   readonly provider: AiProviderId;
   transcribe(request: AudioTranscriptionRequest, config: DecryptedProviderConfig): Promise<AudioTranscriptionResult>;
-}
+};
 
 /** Image generation provider (OpenAI is the only one today). */
-export interface ImageProviderPort {
+export type ImageProviderPort = {
   readonly provider: AiProviderId;
   generateImage(request: ImageGenerationRequest, config: DecryptedProviderConfig): Promise<ImageGenerationResult>;
-}
+};
 
 /** Image understanding / review. */
-export interface VisionProviderPort {
+export type VisionProviderPort = {
   readonly provider: AiProviderId;
   analyzeImage(request: VisionAnalysisRequest, config: DecryptedProviderConfig): Promise<VisionAnalysisResult>;
-}
+};
 
-export interface AiProviderProbeResult {
+export type AiProviderProbeResult = {
   provider: AiProviderId;
   status: AiProviderStatus;
   lastError: string | null;
   latencyMs: number;
-}
+};
 
 /** Adapter factory token — registry builds adapters lazily from configs. */
-export interface AiAdapterFactory {
+export type AiAdapterFactory = {
   probe(config: DecryptedProviderConfig): Promise<AiProviderProbeResult>;
   text(): TextProviderPort;
   audio(): AudioProviderPort | null;
   image(): ImageProviderPort | null;
   vision(): VisionProviderPort;
-}
+};
 
 /** Store of per-org provider configs (API keys encrypted at rest). */
-export interface AiProviderConfigStorePort {
+export type AiProviderConfigStorePort = {
   list(orgId: string): Promise<AiProviderConfigDTO[]>;
   getConfig(orgId: string, provider: AiProviderId): Promise<AiProviderConfigDTO | null>;
   /** Decrypted config for live calls; null when disabled or never configured. */
   getDecrypted(orgId: string, provider: AiProviderId): Promise<DecryptedProviderConfig | null>;
   upsert(orgId: string, provider: AiProviderId, input: AiProviderConfigWrite): Promise<AiProviderConfigDTO>;
   setStatus(orgId: string, provider: AiProviderId, status: AiProviderStatus, lastError?: string | null): Promise<void>;
-}
+};
 
 /** Shared automation settings (one row per org; default row auto-created). */
-export interface AiAutomationSettingsPort {
+export type AiAutomationSettingsPort = {
   get(orgId: string): Promise<AiAutomationSettingsDTO>;
   save(orgId: string, patch: Partial<AiAutomationSettingsDTO>): Promise<AiAutomationSettingsDTO>;
   /** Global kill switch (env AI_AUTOPUBLISH_DISABLED=true) — halts all slots. */
   killSwitchActive(): boolean;
-}
+};
 
 /** Evergreen reserve item (a pre-approved piece in the reserve pool). */
-export interface ReserveItemDTO {
+export type ReserveItemDTO = {
   id: string;
   orgId: string;
   contentId: string | null;
@@ -98,17 +98,17 @@ export interface ReserveItemDTO {
   categoryName: string | null;
   status: string;
   createdAt: string;
-}
+};
 
-export interface AiRunListQuery {
+export type AiRunListQuery = {
   orgId: string;
   skip: number;
   take: number;
   state?: AiRunState;
-}
+};
 
 /** Durable record of every slot attempt (idempotency via slot_key unique). */
-export interface AiRunStorePort {
+export type AiRunStorePort = {
   ensureRun(orgId: string, schedule: SlotSchedule): Promise<AiRunDTO>;
   getRun(orgId: string, runId: string): Promise<AiRunDTO | null>;
   getRunBySlotKey(orgId: string, slotKey: string): Promise<AiRunDTO | null>;
@@ -134,7 +134,7 @@ export interface AiRunStorePort {
   recentRuns(orgId: string, since: Date): Promise<AiRunDTO[]>;
   /** Runs stuck in a non-terminal state since before the cutoff (crash sweep). */
   listStaleRuns(cutoff: Date): Promise<AiRunDTO[]>;
-}
+};
 
 /** States a run never leaves on its own. */
 export const TERMINAL_RUN_STATES = ["PUBLISHED", "PARTIALLY_PUBLISHED", "FAILED", "CANCELLED"] as const;
@@ -151,7 +151,7 @@ export const WIP_RUN_STATES = AI_RUN_STATES.filter(
   (s) => !TERMINAL_RUN_STATES.includes(s as never) && !CLAIMABLE_RUN_STATES.includes(s as never),
 );
 
-export interface AiUsageStorePort {
+export type AiUsageStorePort = {
   record(orgId: string, input: {
     runId?: string | null;
     task: string;
@@ -166,44 +166,44 @@ export interface AiUsageStorePort {
   usageSummary(orgId: string, todayStart: Date, monthStart: Date): Promise<AiUsageSummaryDTO>;
   usageAnalytics(orgId: string, from: Date, to: Date): Promise<AiUsageAnalyticsDTO>;
   spendBetween(orgId: string, from: Date, to: Date): Promise<number>;
-}
+};
 
-export interface AiReserveStorePort {
+export type AiReserveStorePort = {
   countReady(orgId: string): Promise<number>;
   listReady(orgId: string, limit: number): Promise<ReserveItemDTO[]>;
   add(orgId: string, items: { contentId: string; topic: string; categoryId?: string | null; categoryName?: string | null }[]): Promise<number>;
   consume(orgId: string, itemId: string, runId: string, slotKey: string): Promise<boolean>;
   recent(orgId: string, limit: number): Promise<ReserveItemDTO[]>;
-}
+};
 
-export interface AiPromptTemplateStorePort {
+export type AiPromptTemplateStorePort = {
   get(orgId: string, name: string): Promise<string | null>;
   upsert(orgId: string, name: string, version: string, template: string): Promise<void>;
-}
+};
 
 /** Quality screening. Implemented by a review provider or a deterministic fallback. */
-export interface QualityAssessorPort {
+export type QualityAssessorPort = {
   assess(orgId: string, input: { brief: unknown; title: string; body: string; hashtags: string[] }): Promise<QualityAssessmentDTO>;
   assessImage(orgId: string, prompt: string, image: { contentType: string; dataBase64: string }): Promise<ImageQualityAssessmentDTO>;
-}
+};
 
 /** Puts a brand logo over generated imagery — sharp when available, else passthrough. */
-export interface LogoCompositorPort {
+export type LogoCompositorPort = {
   compose(input: { image: { contentType: string; dataBase64: string }; logoUrl: string | null; orgId: string }): Promise<{ contentType: string; dataBase64: string }>;
-}
+};
 
-export interface NotificationsPort {
+export type NotificationsPort = {
   inform(kind: "slot_succeeded" | "slot_failed" | "provider_failed" | "budget_alarm" | "weekly_digest" | "health_critical", payload: Record<string, unknown>): Promise<void>;
-}
+};
 
-export interface AiHealthReport {
+export type AiHealthReport = {
   health: AiHealthDTO;
   runStateDistribution: Record<AiRunState, number>;
   usage: AiUsageSummaryDTO;
   digest: WeeklyDigestDTO | null;
-}
+};
 
-export interface AiAutomationRuntimePorts {
+export type AiAutomationRuntimePorts = {
   configStore: AiProviderConfigStorePort;
   settings: AiAutomationSettingsPort;
   runs: AiRunStorePort;
@@ -214,4 +214,4 @@ export interface AiAutomationRuntimePorts {
   compositor: LogoCompositorPort;
   notifications: NotificationsPort;
   now: () => Date;
-}
+};

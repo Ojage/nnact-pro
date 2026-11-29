@@ -71,13 +71,13 @@ function capabilityLine(conn?: ConnectionDTO): string | null {
 }
 
 
-interface PageOption {
+type PageOption = {
   id: string;
   name: string;
   picture?: string | null;
   canPublish: boolean;
   tasks?: string[];
-}
+};
 
 function pageOptions(conn?: ConnectionDTO): PageOption[] {
   const raw = conn?.metadata?.availablePages;

@@ -10,11 +10,11 @@ import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "
 const RETRYABLE = ["failed", "pending"];
 const BATCH = 100;
 
-export interface RetrySummary {
+export type RetrySummary = {
   due: number;
   delivered: number;
   dead: number;
-}
+};
 
 export async function retryDueDeliveries(now: Date = new Date()): Promise<RetrySummary> {
   const summary: RetrySummary = { due: 0, delivered: 0, dead: 0 };

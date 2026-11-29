@@ -99,7 +99,7 @@ export const WALKTHROUGH_PROGRESS_STATES = [
 export type WalkthroughProgressState = (typeof WALKTHROUGH_PROGRESS_STATES)[number];
 
 /** One tour's persisted progress for one user, keyed by tour id. */
-export interface WalkthroughProgressRecord {
+export type WalkthroughProgressRecord = {
   state: WalkthroughProgressState;
   /** 0-based step the user was on when they paused/left. */
   step: number;
@@ -112,7 +112,7 @@ export interface WalkthroughProgressRecord {
   startedAt?: string;
   finishedAt?: string;
   updatedAt: string;
-}
+};
 
 export type WalkthroughProgressMap = Record<string, WalkthroughProgressRecord>;
 
@@ -170,7 +170,7 @@ export const ADVANCE_TAG = {
 } as const;
 export type AdvanceTag = (typeof ADVANCE_TAG)[keyof typeof ADVANCE_TAG];
 
-export interface WalkthroughAdvanceCondition {
+export type WalkthroughAdvanceCondition = {
   /** DOM event to listen for on a matching target. */
   event?: "click" | "change" | "input";
   /** [data-tour="..."] id the event must land on. */
@@ -179,9 +179,9 @@ export interface WalkthroughAdvanceCondition {
   selector?: string;
   /** Completion tag fired by the page (see ADVANCE_TAG). */
   tag?: string;
-}
+};
 
-export interface WalkthroughStep {
+export type WalkthroughStep = {
   kind: WalkthroughStepKind;
   title: string;
   body: string;
@@ -200,16 +200,16 @@ export interface WalkthroughStep {
   placement?: WalkthroughPlacement;
   /** `tip` steps: auto-dismiss after this many ms (default 6000). */
   dismissAfterMs?: number;
-}
+};
 
-export interface WalkthroughPrerequisite {
+export type WalkthroughPrerequisite = {
   /** Stable id resolved by the engine (e.g. "has-any-customer"). */
   id: string;
   /** Short human explanation shown in the Learn NNACT center. */
   help: string;
-}
+};
 
-export interface Walkthrough {
+export type Walkthrough = {
   /** Kebab-case stable id — the progress map key. */
   id: string;
   /** Definition version. Bump to reset stale progress and re-engage users. */
@@ -232,7 +232,7 @@ export interface Walkthrough {
   /** Whether a technician field-flow tour (drives the mobile badge). */
   field?: boolean;
   steps: WalkthroughStep[];
-}
+};
 
 // ──────────────────────────────────────────────────────────────────────────────
 // P0 definitions

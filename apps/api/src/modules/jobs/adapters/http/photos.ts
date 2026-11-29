@@ -8,13 +8,13 @@ import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { resolveOrgIdWithQueryToken, verifiedClaimsForQueryToken } from "../../../../platform/auth/query-token.js";
 import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
 
-interface PhotoParams {
+type PhotoParams = {
   jobId: string;
-}
+};
 
-interface PhotoIdParams {
+type PhotoIdParams = {
   photoId: string;
-}
+};
 
 function multipartMaxBytes(): number {
   const raw = process.env.NNPUPLOAD_MAX_BYTES;

@@ -18,7 +18,7 @@ const createBranchSchema = z.object({
   name: z.string().trim().min(1).max(120),
 });
 
-export interface MyBranchesDTO {
+export type MyBranchesDTO = {
   org: { id: string; name: string; shortName: string; publicId: string };
   branches: BranchDTO[];
   requestedBranchId: string | null;
@@ -26,7 +26,7 @@ export interface MyBranchesDTO {
   activeBranchId: string | null;
   /** Adding branches arrives with branch-scoped data; until then it is off. */
   canAddBranch: false;
-}
+};
 
 export async function branchRoutes(app: FastifyInstance) {
   app.post("/branches", async (req, reply) => {

@@ -42,7 +42,7 @@ function httpError(statusCode: number, message: string): Error & { statusCode: n
   return Object.assign(new Error(message), { statusCode });
 }
 
-export interface SaveContentMediaInput {
+export type SaveContentMediaInput = {
   orgId: string;
   stream: Readable;
   filenameHint?: string | null;
@@ -57,7 +57,7 @@ export interface SaveContentMediaInput {
   tags?: string[];
   /** Only set for `ai_generated`: the prompt the image was built from. */
   aiPrompt?: string | null;
-}
+};
 
 export async function saveContentMedia(
   input: SaveContentMediaInput,

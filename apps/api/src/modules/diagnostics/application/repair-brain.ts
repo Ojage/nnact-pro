@@ -36,7 +36,7 @@ import {
 
 export { normalizeModelIdentifier, normalizeFaultCode, normalizeSymptomLabel };
 
-export interface CreateEquipmentModelInput {
+export type CreateEquipmentModelInput = {
   manufacturer: string;
   brand?: string;
   modelNumber: string;
@@ -49,7 +49,7 @@ export interface CreateEquipmentModelInput {
   specifications?: Record<string, unknown>;
   aliases?: string[];
   notes?: string;
-}
+};
 
 /** Promote confidence after repeated successful repairs (full ladder — manual use only). */
 export function nextConfidenceAfterSuccess(current: KnowledgeConfidence): KnowledgeConfidence {
@@ -129,7 +129,7 @@ export function rankFaultsBySymptoms(
     .sort((a, b) => b.score - a.score);
 }
 
-export interface ProposalDraftInput {
+export type ProposalDraftInput = {
   jobId: string;
   equipmentId?: string;
   equipmentModelId?: string;
@@ -156,7 +156,7 @@ export interface ProposalDraftInput {
     expectedMax?: string | null;
   }>;
   knownFault?: { id: string; title: string; faultCode?: string | null } | null;
-}
+};
 
 /** Build a pre-filled knowledge proposal payload from job field data. */
 export function buildProposalDraft(input: ProposalDraftInput) {

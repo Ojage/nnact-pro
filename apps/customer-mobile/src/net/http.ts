@@ -17,14 +17,14 @@ export type ApiErrorKind = "http" | "network" | "timeout" | "offline" | "circuit
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export type ConnectionState = "online" | "degraded" | "offline";
 
-export interface NetworkSnapshot {
+export type NetworkSnapshot = {
   state: ConnectionState;
   online: boolean;
   degraded: boolean;
   consecutiveFailures: number;
   lastSuccessAt: number | null;
   lastFailureAt: number | null;
-}
+};
 
 export class ApiError extends Error implements ApiErrorFields {
   readonly status?: number;
@@ -58,7 +58,7 @@ export function isOfflineError(value: unknown): boolean {
   return isApiError(value) && (value.kind === "offline" || value.kind === "network" || value.kind === "timeout");
 }
 
-export interface ApiFetchOptions {
+export type ApiFetchOptions = {
   method?: HttpMethod | string;
   body?: unknown;
   headers?: Record<string, string>;
@@ -68,7 +68,7 @@ export interface ApiFetchOptions {
   idempotencyKey?: string;
   retryOptions?: RetryOptions;
   signal?: AbortSignal;
-}
+};
 
 const DEFAULT_TIMEOUT_MS = 10_000;
 const OFFLINE_FAILURE_THRESHOLD = 2;

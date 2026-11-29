@@ -1,6 +1,6 @@
 export type SponsorSurface = "dashboard" | "mobile" | "customer_portal" | "vendor_guide";
 
-export interface SponsorSlotConfig {
+export type SponsorSlotConfig = {
   id: string;
   label: "Sponsored" | "Partner" | string;
   surface: SponsorSurface;
@@ -10,9 +10,9 @@ export interface SponsorSlotConfig {
   message: string;
   url?: string;
   active: boolean;
-}
+};
 
-export interface SponsorConfig {
+export type SponsorConfig = {
   enabled: boolean;
   placementPolicy: "free-tier-only" | "always" | "disabled";
   privacy: {
@@ -21,7 +21,7 @@ export interface SponsorConfig {
     behavioralTargeting: false;
   };
   slots: SponsorSlotConfig[];
-}
+};
 
 export function pickSponsorSlot(
   config: SponsorConfig,

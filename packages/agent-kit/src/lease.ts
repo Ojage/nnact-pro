@@ -3,7 +3,7 @@ import { parseDate } from "./util.js";
 
 export type AgentLeaseState = "pending" | "leased" | "completed" | "dead";
 
-export interface AgentLease {
+export type AgentLease = {
   id: string;
   agentId: AgentId;
   orgId: string | null;
@@ -18,9 +18,9 @@ export interface AgentLease {
   nextAttemptAt: string;
   completedAt: string | null;
   lastError: string | null;
-}
+};
 
-export interface AgentDeadLetter {
+export type AgentDeadLetter = {
   id: string;
   leaseId: string;
   agentId: AgentId;
@@ -31,9 +31,9 @@ export interface AgentDeadLetter {
   error: string;
   payload: Record<string, unknown>;
   createdAt: string;
-}
+};
 
-export interface AgentLeaseEnqueueInput {
+export type AgentLeaseEnqueueInput = {
   agentId: AgentId;
   orgId?: string | null;
   leaseKey: string;
@@ -41,46 +41,46 @@ export interface AgentLeaseEnqueueInput {
   payload?: Record<string, unknown>;
   maxAttempts?: number;
   nextAttemptAt?: Date | string;
-}
+};
 
-export interface AgentLeaseAcquireInput {
+export type AgentLeaseAcquireInput = {
   agentId: AgentId;
   leaseKey: string;
   ttlMs: number;
   now?: Date;
-}
+};
 
-export interface AgentLeaseRenewInput {
+export type AgentLeaseRenewInput = {
   lease: AgentLease;
   ttlMs: number;
   now?: Date;
-}
+};
 
-export interface AgentLeaseReleaseInput {
+export type AgentLeaseReleaseInput = {
   lease: AgentLease;
   now?: Date;
-}
+};
 
-export interface AgentLeaseRetryInput {
+export type AgentLeaseRetryInput = {
   lease: AgentLease;
   error: string;
   delayMs: number;
   now?: Date;
-}
+};
 
-export interface AgentLeaseDeadLetterInput {
+export type AgentLeaseDeadLetterInput = {
   lease: AgentLease;
   error: string;
   now?: Date;
-}
+};
 
-export interface AgentLeaseDueInput {
+export type AgentLeaseDueInput = {
   agentId: AgentId;
   limit?: number;
   now?: Date;
-}
+};
 
-export interface AgentLeaseStore {
+export type AgentLeaseStore = {
   enqueue(input: AgentLeaseEnqueueInput): Promise<AgentLease>;
   due(input: AgentLeaseDueInput): Promise<AgentLease[]>;
   acquire(input: AgentLeaseAcquireInput): Promise<AgentLease | null>;
@@ -88,13 +88,13 @@ export interface AgentLeaseStore {
   release(input: AgentLeaseReleaseInput): Promise<AgentLease>;
   retry(input: AgentLeaseRetryInput): Promise<AgentLease>;
   deadLetter(input: AgentLeaseDeadLetterInput): Promise<AgentDeadLetter>;
-}
+};
 
-export interface InMemoryAgentLeaseStore extends AgentLeaseStore {
+export type InMemoryAgentLeaseStore = AgentLeaseStore & {
   get(agentId: AgentId, leaseKey: string): Promise<AgentLease | null>;
   list(): Promise<AgentLease[]>;
   listDeadLetters(): Promise<AgentDeadLetter[]>;
-}
+};
 
 function leaseKeyFor(agentId: AgentId, leaseKey: string): string {
   return `${agentId}\u0000${leaseKey}`;

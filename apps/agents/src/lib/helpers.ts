@@ -78,7 +78,7 @@ function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString("base64url");
 }
 
-export interface AgentTokenInput {
+export type AgentTokenInput = {
   orgId: string;
   agentId: string;
   legacyAgentId: string;
@@ -86,7 +86,7 @@ export interface AgentTokenInput {
   secret?: string;
   now?: number;
   ttlSeconds?: number;
-}
+};
 
 export function createAgentToken(input: AgentTokenInput): string {
   const secret = input.secret ?? process.env.JWT_SECRET?.trim() ?? "nnactpro-development-only-secret";

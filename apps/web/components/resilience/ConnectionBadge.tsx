@@ -31,10 +31,10 @@ const STATES = {
   },
 } as const;
 
-export interface ConnectionBadgeProps {
+export type ConnectionBadgeProps = {
   state: AgentOfficeConnection;
   className?: string;
-}
+};
 
 export function ConnectionBadge({ state, className }: ConnectionBadgeProps) {
   const config = STATES[state];

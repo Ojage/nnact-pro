@@ -12,15 +12,15 @@ import {
   type ConnectionSnapshot,
 } from "../net/resilience";
 
-export interface Appointment {
+export type Appointment = {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-}
+};
 
-export interface DiagnosticListItem {
+export type DiagnosticListItem = {
   session: {
     id: string;
     jobId: string;
@@ -40,7 +40,7 @@ export interface DiagnosticListItem {
     name: string;
     supportStatus: string;
   } | null;
-}
+};
 
 async function fetchJson<T>(
   session: StoredStaffSession,

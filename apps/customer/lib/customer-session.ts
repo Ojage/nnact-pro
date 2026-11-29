@@ -2,9 +2,9 @@ import type { CustomerAuthResponseDTO } from "@nnact/shared";
 
 const STORAGE_KEY = "nnact.customer.session";
 
-export interface CustomerSession extends CustomerAuthResponseDTO {
+export type CustomerSession = CustomerAuthResponseDTO & {
   activeOrgId: string | null;
-}
+};
 
 export function loadCustomerSession(): CustomerSession | null {
   if (typeof window === "undefined") return null;

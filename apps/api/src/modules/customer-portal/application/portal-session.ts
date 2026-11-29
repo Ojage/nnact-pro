@@ -17,13 +17,13 @@ import {
 import { mergeBusinessSettings, type PortalLinkScope, type PortalSessionDTO } from "@nnact/shared";
 import { hashPortalToken, parsePortalLinkScopes, portalLinkStatus } from "../domain/portal-links.js";
 
-export interface ActivePortalLink {
+export type ActivePortalLink = {
   link: typeof portalLinks.$inferSelect;
   org: typeof orgs.$inferSelect;
   customer: { name: string; email: string | null; phone: string | null };
   settings: ReturnType<typeof mergeBusinessSettings>;
   scopes: PortalLinkScope[];
-}
+};
 
 export async function resolveActivePortalLink(token: string): Promise<ActivePortalLink | null> {
   const tokenHash = hashPortalToken(token);

@@ -7,7 +7,7 @@ export type AgentRunOutcome =
   | "cost_cap_denied"
   | "skipped";
 
-export interface AgentRunLogFields {
+export type AgentRunLogFields = {
   agentId: AgentId;
   orgId: string | null;
   task: string;
@@ -21,9 +21,9 @@ export interface AgentRunLogFields {
   latencyMs?: number | null;
   leaseId?: string | null;
   attempt?: number | null;
-}
+};
 
-export interface AgentRunLogEvent {
+export type AgentRunLogEvent = {
   event: "agent.run.start" | "agent.run.finish";
   level: "info" | "warn";
   timestamp: string;
@@ -40,12 +40,12 @@ export interface AgentRunLogEvent {
   latencyMs: number | null;
   leaseId: string | null;
   attempt: number | null;
-}
+};
 
-export interface AgentRunLogger {
+export type AgentRunLogger = {
   start(fields: AgentRunLogFields): void | Promise<void>;
   finish(fields: AgentRunLogFields): void | Promise<void>;
-}
+};
 
 export type AgentLogSink = (event: AgentRunLogEvent) => void | Promise<void>;
 

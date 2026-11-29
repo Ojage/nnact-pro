@@ -8,10 +8,10 @@ import { formatMoney } from "@nnact/shared";
 
 export type NotifyTransform = "slack" | "discord" | "ntfy";
 
-export interface DeliveryRequest {
+export type DeliveryRequest = {
   headers: Record<string, string>;
   body: string;
-}
+};
 
 /** Is this plugin a native notifier (vs the default signed-envelope delivery)? */
 export function isNotifyTransform(t: string): t is NotifyTransform {

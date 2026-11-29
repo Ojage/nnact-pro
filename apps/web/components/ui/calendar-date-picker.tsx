@@ -7,7 +7,7 @@ import { Input } from "./input";
 
 const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);
 
-interface CalendarDatePickerProps {
+type CalendarDatePickerProps = {
   label?: string;
   id?: string;
   value?: string; // YYYY-MM-DD format
@@ -17,7 +17,7 @@ interface CalendarDatePickerProps {
   maxDate?: Date;
   disabled?: boolean;
   required?: boolean;
-}
+};
 
 export function CalendarDatePicker({
   label,

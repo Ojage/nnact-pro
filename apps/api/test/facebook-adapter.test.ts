@@ -14,11 +14,11 @@ const PAGE_TOKEN = "PAGE_TOKEN_LONGLIVED";
 const USER_TOKEN = "USER_TOKEN_SHORTLIVED";
 const PAGE_ID = "1122334455";
 
-interface Call {
+type Call = {
   url: string;
   method: string;
   body: string | null;
-}
+};
 
 /** Records every outbound Graph call and replays scripted responses in order. */
 function harness(script: Array<{ status: number; body: unknown }>, creds?: Record<string, unknown>) {

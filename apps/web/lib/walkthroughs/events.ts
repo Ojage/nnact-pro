@@ -23,7 +23,7 @@ export const OPEN_LEARN_EVENT = "nnact:walkthrough:learn";
 const ANALYTICS_KEY = "nnact:walkthrough:events";
 const ANALYTICS_CAP = 250;
 
-export interface WalkthroughAnalyticEvent {
+export type WalkthroughAnalyticEvent = {
   kind:
     | "tour_started"
     | "tour_resumed"
@@ -40,7 +40,7 @@ export interface WalkthroughAnalyticEvent {
   stepKind?: WalkthroughStep["kind"];
   route?: string;
   at: string;
-}
+};
 
 function readJournal(): WalkthroughAnalyticEvent[] {
   if (typeof localStorage === "undefined") return [];

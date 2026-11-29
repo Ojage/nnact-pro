@@ -5,10 +5,10 @@ import type { ConnectionValidationResult, ContentValidationIssue, ProviderCapabi
 import { PROVIDER_CAPABILITIES } from "@nnact/shared";
 import type { CredentialStorePort } from "../ports/index.js";
 
-interface FakeDeps {
+type FakeDeps = {
   credentialStore: CredentialStorePort;
   endpoint: string;
-}
+};
 
 export class FakePublishingProvider implements PublishingProviderPort {
   readonly channel: PublishingChannel;

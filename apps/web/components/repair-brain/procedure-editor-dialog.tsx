@@ -22,13 +22,13 @@ import {
 } from "@/lib/redux/api";
 import type { RepairProcedure } from "@/lib/repair-brain-api";
 
-interface StepDraft {
+type StepDraft = {
   sequence: number;
   instruction: string;
   warning: string;
   tool: string;
   verification: string;
-}
+};
 
 const SKILL_LEVELS = ["beginner", "intermediate", "advanced", "expert"].map((s) => ({
   value: s,

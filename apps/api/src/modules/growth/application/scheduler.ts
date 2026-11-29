@@ -25,7 +25,7 @@ import { runCampaignSend } from "./outbound.js";
 /** Arbitrary but stable key so only this scheduler contends for this lock. */
 const ADVISORY_LOCK_KEY = 8_147_230_551_002_001n;
 
-export interface SchedulerResult {
+export type SchedulerResult = {
   ranCampaigns: number;
   sent: number;
   suppressed: number;
@@ -36,15 +36,15 @@ export interface SchedulerResult {
   refusals: { campaignId: string; code: string; message: string }[];
   /** True when another replica held the lock and this tick did nothing. */
   lockUnavailable: boolean;
-}
+};
 
-export interface TickOptions {
+export type TickOptions = {
   /** Per-campaign recipient budget for this tick. */
   limit?: number;
   now?: Date;
   /** Maximum campaigns to process in one tick. */
   maxCampaigns?: number;
-}
+};
 
 /** Returns the org ids that have a campaign due to run. */
 export async function findDueCampaigns(now: Date, maxCampaigns: number) {
@@ -133,9 +133,9 @@ export async function tickGrowthCampaigns(options: TickOptions = {}): Promise<Sc
   }
 }
 
-export interface StartedScheduler {
+export type StartedScheduler = {
   stop: () => void;
-}
+};
 
 /**
  * Starts the interval tick. Returns a handle so tests and graceful shutdown can

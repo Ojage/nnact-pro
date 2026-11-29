@@ -12,20 +12,20 @@ import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { EmptyState } from "@/components/empty-state";
 
-interface Review {
+type Review = {
   id: string;
   orgId: string;
   jobId: string;
   rating: number;
   comment?: string | null;
   createdAt: string;
-}
+};
 
-interface ReviewList {
+type ReviewList = {
   reviews: Review[];
   average: number;
   count: number;
-}
+};
 
 function Stars({ rating }: { rating: number }) {
   return (

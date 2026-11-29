@@ -20,7 +20,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
   return derived.length === expected.length && timingSafeEqual(derived, expected);
 }
 
-export interface StaffJwtClaims {
+export type StaffJwtClaims = {
   aud: typeof AUTH_AUDIENCES.staff;
   userId: string;
   orgId: string;
@@ -28,14 +28,14 @@ export interface StaffJwtClaims {
   name?: string;
   email?: string;
   mustChangePassword?: boolean;
-}
+};
 
-export interface CustomerJwtClaims {
+export type CustomerJwtClaims = {
   aud: typeof AUTH_AUDIENCES.customer;
   accountId: string;
   name?: string;
   email?: string;
-}
+};
 
 export type JwtClaims = StaffJwtClaims;
 

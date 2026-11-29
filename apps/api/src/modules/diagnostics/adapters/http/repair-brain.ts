@@ -182,7 +182,7 @@ async function seedSuggestions(
   }
 }
 
-interface ModelProfileResult {
+type ModelProfileResult = {
   model: typeof equipmentModels.$inferSelect;
   faults: Array<typeof knownFaults.$inferSelect>;
   repairProcedures: Array<typeof repairProcedures.$inferSelect>;
@@ -193,7 +193,7 @@ interface ModelProfileResult {
   diagnosticWorkflows: Array<typeof diagnosticWorkflows.$inferSelect>;
   repairStats: Awaited<ReturnType<typeof getModelRepairStats>>;
   instanceCount: number;
-}
+};
 
 async function buildModelProfile(orgId: string, id: string): Promise<ModelProfileResult> {
   const [model] = await db

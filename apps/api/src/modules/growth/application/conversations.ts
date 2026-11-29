@@ -12,7 +12,7 @@ import {
   growthSenderIdentities,
 } from "@nnact/db";
 
-export interface MirrorOutboundInput {
+export type MirrorOutboundInput = {
   orgId: string;
   outboundMessageId: string;
   campaignId: string;
@@ -23,7 +23,7 @@ export interface MirrorOutboundInput {
   subject: string;
   bodyText: string;
   providerMessageId?: string | null;
-}
+};
 
 export async function mirrorOutboundToConversation(input: MirrorOutboundInput): Promise<string | null> {
   const [sender] = await db

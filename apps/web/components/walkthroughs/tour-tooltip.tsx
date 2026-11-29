@@ -29,7 +29,7 @@ import { stepCountLabel } from "@/lib/walkthroughs/runtime";
  */
 
 /** Per-step extras the provider stashes on the Joyride step via `data`. */
-export interface TourTooltipData {
+export type TourTooltipData = {
   step: WalkthroughStep;
   handlers: {
     onPrimary: () => void;
@@ -40,7 +40,7 @@ export interface TourTooltipData {
     fulfilled: boolean;
     primaryLabel?: string;
   };
-}
+};
 
 const KIND_META: Record<
   WalkthroughStep["kind"],

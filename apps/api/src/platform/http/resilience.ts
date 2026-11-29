@@ -14,14 +14,14 @@ const MAX_CACHE_ENTRIES = 5_000;
 const REPLAY_HEADERS = ["content-type", "cache-control", "location", "etag"] as const;
 const VALID_REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 
-interface CachedResponse {
+type CachedResponse = {
   statusCode: number;
   headers: Record<string, string>;
   body: string;
   expiresAt: number;
-}
+};
 
-interface ErrorWithExtras {
+type ErrorWithExtras = {
   statusCode?: number;
   code?: string;
   message?: string;
@@ -32,14 +32,14 @@ interface ErrorWithExtras {
   fieldErrors?: Record<string, string[]>;
   details?: unknown;
   validation?: Array<{ instancePath?: string; message?: string; params?: { missingProperty?: string } }>;
-}
+};
 
 const requestIds = new WeakMap<FastifyRequest, string>();
 const idempotencyKeys = new WeakMap<FastifyRequest, string | null>();
 const responses = new Map<string, CachedResponse>();
 let lastPruneAt = 0;
 
-export interface StandardErrorFields {
+export type StandardErrorFields = {
   status: number;
   message?: string;
   code?: string;
@@ -48,9 +48,9 @@ export interface StandardErrorFields {
   requestId?: string;
   fieldErrors?: Record<string, string[]>;
   details?: unknown;
-}
+};
 
-export interface StandardErrorBody {
+export type StandardErrorBody = {
   error: string;
   code: string;
   retryable: boolean;
@@ -58,7 +58,7 @@ export interface StandardErrorBody {
   retryAfterSeconds?: number;
   fieldErrors?: Record<string, string[]>;
   details?: unknown;
-}
+};
 
 function normalizeStatus(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 400 && value <= 599 ? value : 500;
@@ -311,9 +311,9 @@ export function resilienceNotFoundHandler(request: FastifyRequest, reply: Fastif
   );
 }
 
-export interface ResilienceHookOptions {
+export type ResilienceHookOptions = {
   requestId?: boolean;
-}
+};
 
 export function registerRequestIdHook(app: FastifyInstance): void {
   app.addHook("onRequest", requestIdHook);

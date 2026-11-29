@@ -18,14 +18,14 @@ import {
 
 export const MAX_BODY_DOCUMENT_BYTES = 5 * 1024 * 1024;
 
-export interface DerivedContent {
+export type DerivedContent = {
   body: string; // plain text (used by text channels + list/search fallback)
   bodyDocument: BodyDocument | null;
   bodyHtml: string | null;
   bodyMarkdown: string | null;
   /** mediaId -> resolved public asset map (approved only). */
   bodyMedia: BodyDocumentMediaMap;
-}
+};
 
 /** Collect every mediaId referenced by the canonical document's custom blocks. */
 export function mediaIdsFromDocument(document: BodyDocument | null): string[] {

@@ -198,7 +198,7 @@ export type ComebackCustomerConfirmation = (typeof COMEBACK_CUSTOMER_CONFIRMATIO
 // Policy settings (per-org, JSONB in `orgs.business_settings`).
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ComebackSettings {
+export type ComebackSettings = {
   /** Master switch; office can disable comeback intake globally. */
   enabled: boolean;
   /** Allow a technician to self-report a comeback from an assigned job. */
@@ -219,7 +219,7 @@ export interface ComebackSettings {
   requireFinalVerification: boolean;
   /** Target first-attendance hours per severity (SLA, reporting only). */
   slaAttendanceHours: Record<ComebackSeverity, number>;
-}
+};
 
 export const DEFAULT_COMEBACK_SETTINGS: ComebackSettings = {
   enabled: true,
@@ -316,11 +316,11 @@ export function isOpenComeback(status: ComebackStatus): boolean {
 // Warranty evaluation (pure)
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ComebackWarrantyEvaluation {
+export type ComebackWarrantyEvaluation = {
   status: ComebackWarrantyStatus;
   workmanshipEndsAt: Date | null;
   partsEndsAt: Date | null;
-}
+};
 
 /**
  * A return is within warranty when the original job completion (workmanship)
@@ -359,13 +359,13 @@ export function evalComebackWarranty(opts: {
 // Duplicate detection + repeat counting (case-level pure logic)
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ComebackCandidate {
+export type ComebackCandidate = {
   id: string;
   caseNumber: string;
   originalJobId: string | null;
   complaintSummary: string;
   createdAt: Date | string;
-}
+};
 
 /**
  * A duplicate is an existing case on the SAME original job that is still open
@@ -412,16 +412,16 @@ export function nextComebackRepeatNumber(priorCasesOnJob: number): number {
 // Cost mathematics (pure)
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ComebackCostLine {
+export type ComebackCostLine = {
   costClass: ComebackCostClass;
   amountCents: number;
-}
+};
 
-export interface ComebackCostTotals {
+export type ComebackCostTotals = {
   internalCostCents: number;
   billableCents: number;
   supplierRecoverableCents: number;
-}
+};
 
 /** Sums a comeback case's cost lines into its quality-cost buckets. */
 export function sumComebackCosts(costs: ComebackCostLine[]): ComebackCostTotals {
@@ -441,11 +441,11 @@ export function sumComebackCosts(costs: ComebackCostLine[]): ComebackCostTotals 
 // Metrics (pure) — comeback rate definition
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ComebackRateResult {
+export type ComebackRateResult = {
   completedJobs: number;
   comebackCases: number;
   ratePct: number; // percentage, 0 when no completed jobs
-}
+};
 
 /**
  * Comeback rate (spec): (unique original jobs that produced a comeback while
@@ -662,7 +662,7 @@ export const COMEBACK_SEVERITY_TONE: Record<ComebackSeverity, string> = {
 // DTOs
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ComebackCaseListItemDTO {
+export type ComebackCaseListItemDTO = {
   id: string;
   orgId: string;
   caseNumber: string;
@@ -686,15 +686,15 @@ export interface ComebackCaseListItemDTO {
   closedAt: Date | null;
   internalCostCents: number;
   assignedTechnicianId: string | null;
-}
+};
 
-export interface ComebackWarrantyDTO {
+export type ComebackWarrantyDTO = {
   status: ComebackWarrantyStatus;
   workmanshipEndsAt: string | null;
   partsEndsAt: string | null;
-}
+};
 
-export interface ComebackCaseDetailDTO extends ComebackCaseListItemDTO {
+export type ComebackCaseDetailDTO = ComebackCaseListItemDTO & {
   intakeReason: ComebackIntakeReason;
   complaintDetails: string | null;
   originalComplaint: string | null;
@@ -765,9 +765,9 @@ export interface ComebackCaseDetailDTO extends ComebackCaseListItemDTO {
   }>;
   considerationNotes: string | null;
   denyReason: string | null;
-}
+};
 
-export interface ComebackAnalyticsDTO {
+export type ComebackAnalyticsDTO = {
   periodDays: number;
   totalOpen: number;
   totalClosed: number;
@@ -786,9 +786,9 @@ export interface ComebackAnalyticsDTO {
   byRootCause: Record<string, number>;
   topModels: Array<{ equipmentModelId: string | null; label: string; cases: number; repeatRatePct: number }>;
   trend: Array<{ week: string; created: number; resolved: number }>;
-}
+};
 
-export interface ComebackTechnicianMetricDTO {
+export type ComebackTechnicianMetricDTO = {
   userId: string;
   name: string;
   casesAssignedCount: number;
@@ -797,7 +797,7 @@ export interface ComebackTechnicianMetricDTO {
   avgResolutionHours: number | null;
   totalInternalCostCents: number;
   totalBillableCents: number;
-}
+};
 
 /** Convenience accessor used by web/mobile for policy defaults. */
 export function comebackPolicy(settings: BusinessSettings): ComebackSettings {

@@ -3,10 +3,10 @@
 import * as React from "react";
 import { cn } from "./utils";
 
-interface LoadRippleProps {
+type LoadRippleProps = {
   message?: string;
   className?: string;
-}
+};
 
 export const LoadRipple: React.FC<LoadRippleProps> = ({ message, className }) => {
   return (

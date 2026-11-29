@@ -148,28 +148,28 @@ export function circuitFor(urlOrOrigin: string): CircuitBreaker {
   return breaker;
 }
 
-export interface ConnectionFailure {
+export type ConnectionFailure = {
   code: string;
   message: string;
   status: number;
   origin: string;
   connectivity: Connectivity;
   at: number;
-}
+};
 
-export interface CircuitSnapshot {
+export type CircuitSnapshot = {
   origin: string;
   state: CircuitBreakerState;
   failures: number;
   openedAt: number;
-}
+};
 
-export interface ConnectionSnapshot {
+export type ConnectionSnapshot = {
   connectivity: Connectivity;
   failure: ConnectionFailure | null;
   observedAt: number;
   circuits: CircuitSnapshot[];
-}
+};
 
 let lastFailure: ConnectionFailure | null = null;
 
@@ -233,12 +233,12 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   });
 }
 
-export interface RetryRunOptions extends RetryOptions {
+export type RetryRunOptions = RetryOptions & {
   signal?: AbortSignal;
   random?: () => number;
   sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   onRetry?: (error: unknown, attempt: number, delayMs: number) => void;
-}
+};
 
 export async function retryWithBackoff<T>(
   operation: (attempt: number) => Promise<T>,
@@ -307,12 +307,12 @@ function idempotencyKey(url: string, init: RequestInit | undefined, explicit: st
   return `m-${(hash >>> 0).toString(16).padStart(8, "0")}`;
 }
 
-export interface ResilientFetchOptions extends RetryRunOptions {
+export type ResilientFetchOptions = RetryRunOptions & {
   idempotencyKey?: string;
   idempotent?: boolean;
   timeoutMs?: number;
   retry?: boolean;
-}
+};
 
 function expiresMessage(error: ApiError): string {
   if (error.status === 429 || error.code === "RATE_LIMITED") return RESILIENCE_MESSAGES.rateLimited;

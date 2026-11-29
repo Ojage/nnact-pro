@@ -4,11 +4,11 @@
 import type { BusinessSettings, PricingSnapshot, SavedDiscount, TaxProfile } from "@nnact/shared";
 import { applyPricing } from "../../jobs/index.js";
 
-export interface ResolvedTax {
+export type ResolvedTax = {
   rateBps: number;
   profileId: string | null;
   label: string;
-}
+};
 
 /**
  * Resolve the tax rate for a document. Explicitly selected profiles win; a

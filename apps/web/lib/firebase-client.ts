@@ -1,13 +1,13 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getMessaging, getToken, isSupported, onMessage, type Messaging } from "firebase/messaging";
 
-export interface FirebaseWebConfig {
+export type FirebaseWebConfig = {
   apiKey: string;
   authDomain: string;
   projectId: string;
   messagingSenderId: string;
   appId: string;
-}
+};
 
 export function readFirebaseWebConfig(): FirebaseWebConfig | null {
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY?.trim();

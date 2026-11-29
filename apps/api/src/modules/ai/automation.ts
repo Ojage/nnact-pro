@@ -83,16 +83,16 @@ export function socialCopyFor(
  */
 const BLOCKED_DRAFT_MAX_CHARS = 4000;
 
-export interface AutomationEngineDeps extends AiAutomationRuntimePorts {
+export type AutomationEngineDeps = AiAutomationRuntimePorts & {
   registry: AiProviderRegistry;
   publicApiBaseUrl: string;
-}
+};
 
-interface SlotRun {
+type SlotRun = {
   orgId: string;
   settings: AiAutomationSettingsDTO;
   run: NonNullable<Awaited<ReturnType<AiRunStorePort["getRun"]>>>;
-}
+};
 
 function paramError(message: string): Error {
   return Object.assign(new Error(message), { statusCode: 400 });

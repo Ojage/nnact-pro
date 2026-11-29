@@ -8,12 +8,12 @@ import {
   growthProspects,
 } from "@nnact/db";
 
-export interface FunnelStage {
+export type FunnelStage = {
   stage: string;
   count: number;
   /** ISO date of earliest record in stage (approximate). */
   since?: string | null;
-}
+};
 
 export async function computeGrowthFunnel(orgId: string, periodDays = 30): Promise<FunnelStage[]> {
   const since = new Date(Date.now() - periodDays * 86_400_000);

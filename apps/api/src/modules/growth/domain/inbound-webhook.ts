@@ -57,7 +57,7 @@ export function verifyGrowthInboundSignature(
   }
 }
 
-export interface NormalizedInboundEmail {
+export type NormalizedInboundEmail = {
   provider: string;
   externalId: string;
   fromEmail: string;
@@ -65,7 +65,7 @@ export interface NormalizedInboundEmail {
   subject?: string;
   bodyText: string;
   providerMessageId?: string;
-}
+};
 
 /** Accepts Resend-style or generic JSON inbound payloads. */
 export function normalizeInboundPayload(json: unknown): NormalizedInboundEmail {

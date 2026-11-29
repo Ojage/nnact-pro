@@ -4,9 +4,9 @@ import { Moon, Sun } from "lucide-react"
 import { cn } from "./utils"
 import { useTheme } from "../ThemeProvider"
 
-interface ThemeToggleProps {
+type ThemeToggleProps = {
   className?: string
-}
+};
 
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const { theme, toggleTheme } = useTheme()

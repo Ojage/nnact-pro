@@ -79,13 +79,13 @@ export const conversations = pgTable(
   }),
 );
 
-export interface AgentMessageMediaRef {
+export type AgentMessageMediaRef = {
   id: string;
   kind: "image" | "audio";
   contentType: string;
   fileName: string | null;
   waMediaId: string | null;
-}
+};
 
 export const messages = pgTable(
   "messages",
@@ -146,12 +146,12 @@ export const agentMedia = pgTable(
   }),
 );
 
-export interface AgentRunIO {
+export type AgentRunIO = {
   draft?: JobDraft;
   prompt?: string;
   transcript?: string;
   [key: string]: unknown;
-}
+};
 
 export const agentRuns = pgTable(
   "agent_runs",

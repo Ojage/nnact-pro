@@ -146,11 +146,11 @@ export const serviceCategories = pgTable(
 // Reusable service checklists (e.g. "HVAC Preventive", "Generator PM")
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface ChecklistItem {
+export type ChecklistItem = {
   id: string;
   label: string;
   required?: boolean;
-}
+};
 
 export const serviceChecklists = pgTable(
   "service_checklists",
@@ -174,19 +174,19 @@ export const serviceChecklists = pgTable(
 // Service plan templates. A plan is configuration, not a contract.
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface BenefitConfig {
+export type BenefitConfig = {
   key: string;
   label: string;
   details?: string;
   custom?: boolean;
-}
+};
 
-export interface CapacityLimit {
+export type CapacityLimit = {
   scope: "ac_capacity" | "generator_capacity" | "cold_room_size" | "refrigeration_capacity" | "other";
   label: string;
   max: number;
   unit: string;
-}
+};
 
 export const servicePlans = pgTable(
   "service_plans",
@@ -292,7 +292,7 @@ export const serviceLocations = pgTable(
 // ────────────────────────────────────────────────────────────────────────────
 
 /** Configuration frozen at subscription time — see Business Rule #4. */
-export interface AgreementSnapshot {
+export type AgreementSnapshot = {
   planId: string | null;
   planName: string;
   priceCents: number;
@@ -317,7 +317,7 @@ export interface AgreementSnapshot {
   consumablesPolicy: string;
   transportIncluded: boolean;
   benefits: BenefitConfig[];
-}
+};
 
 export const serviceAgreements = pgTable(
   "service_agreements",
@@ -387,11 +387,11 @@ export const serviceAgreementAssets = pgTable(
 // Service visits — the scheduled preventive maintenance & service record.
 // ────────────────────────────────────────────────────────────────────────────
 
-export interface VisitPart {
+export type VisitPart = {
   name: string;
   quantity: number;
   costCents: number;
-}
+};
 
 export const serviceVisits = pgTable(
   "service_visits",

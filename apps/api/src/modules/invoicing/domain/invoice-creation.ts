@@ -1,8 +1,8 @@
-export interface ExistingInvoiceSummary {
+export type ExistingInvoiceSummary = {
   id: string;
   number: string;
   status: string;
-}
+};
 
 export type InvoiceCreationBlock =
   | {

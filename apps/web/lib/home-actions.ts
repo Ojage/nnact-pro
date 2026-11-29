@@ -4,12 +4,12 @@
 // open (the server enforces access regardless).
 import { canAccessRoute, type NavRole } from "@/lib/nav";
 
-export interface HomeAction {
+export type HomeAction = {
   href: string;
   label: string;
   /** lucide icon name, resolved by the component. */
   icon: HomeIconName;
-}
+};
 
 export type HomeIconName =
   | "plus"

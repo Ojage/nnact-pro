@@ -38,12 +38,12 @@ const TEXT = "#334155";
 const MUTED = "#64748b";
 const RULE = "#e6e9ef";
 
-export interface EmailCta {
+export type EmailCta = {
   label: string;
   href: string;
-}
+};
 
-export interface EmailShellOptions {
+export type EmailShellOptions = {
   /** Document <title> / preheader seed. Not the sent subject line. */
   subject: string;
   /** Hidden preview text shown after the subject in the inbox list. */
@@ -67,7 +67,7 @@ export interface EmailShellOptions {
   /** Extra footer line, e.g. a street address or phone. */
   footerLine?: string;
   env?: NodeJS.ProcessEnv;
-}
+};
 
 function heroHtml(env?: NodeJS.ProcessEnv): string {
   const src = emailAssetUrl(EMAIL_HERO_URL, env);

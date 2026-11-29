@@ -9,16 +9,16 @@ import { Input } from './input';
 import { Loader2, ChevronDown, X, Search } from 'lucide-react';
 import { cn } from './utils';
 
-export interface AutocompleteOption<T = unknown> {
+export type AutocompleteOption<T = unknown> = {
   id: string;
   label: string;
   value: string;
   data?: T;
   subtitle?: string;
   badge?: string;
-}
+};
 
-export interface AutocompleteInputProps<T = unknown> {
+export type AutocompleteInputProps<T = unknown> = {
   value: string;
   onChange: (value: string, option?: AutocompleteOption<T>) => void;
   onSearch: (query: string) => Promise<AutocompleteOption<T>[]>;
@@ -34,7 +34,7 @@ export interface AutocompleteInputProps<T = unknown> {
   debounceMs?: number;
   emptyMessage?: string;
   loadingMessage?: string;
-}
+};
 
 export function AutocompleteInput<T = unknown>({
   value,

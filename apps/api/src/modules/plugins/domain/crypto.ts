@@ -11,11 +11,11 @@ export { generateWebhookSecret, signWebhook, verifyWebhook } from "@nnact/plugin
 
 const TOKEN_PREFIX = "NNP";
 
-export interface MintedToken {
+export type MintedToken = {
   token: string; // plaintext — return to the caller once, never persist
   tokenHash: string; // store this
   prefix: string; // store for display, e.g. "NNPAbC12345"
-}
+};
 
 /** Mint a new scoped API token. The plaintext is returned once; persist only the hash. */
 export function generateToken(): MintedToken {

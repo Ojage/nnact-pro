@@ -343,10 +343,10 @@ async function postLog(message: string) {
   assert.equal(res.statusCode, 202);
 }
 
-interface StreamEvent {
+type StreamEvent = {
   id: number;
   data: { type: string; line?: { message: string }; [key: string]: unknown } & Record<string, any>;
-}
+};
 
 function openStream(headers: Record<string, string>) {
   return new Promise<{

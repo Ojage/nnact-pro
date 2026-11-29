@@ -9,20 +9,20 @@ import { useTheme } from "@/components/theme-provider";
 import type { BodyDocument } from "@nnact/shared";
 import { NNACT_BLOCK_SPECS } from "./nnact-blocks";
 
-export interface BlockNoteEditorHandle {
+export type BlockNoteEditorHandle = {
   getDocument: () => BodyDocument;
   getWordCount: () => number;
   getCharCount: () => number;
-}
+};
 
-interface Props {
+type Props = {
   initialDocument?: BodyDocument | null;
   onChange?: (doc: BodyDocument) => void;
   editable?: boolean;
   placeholder?: string;
   /** Upload image files to Content Studio media and resolve them to media ids. */
   onUploadImages?: (files: File[]) => Promise<string[]>;
-}
+};
 
 function countWords(text: string): number {
   const trimmed = text.trim();

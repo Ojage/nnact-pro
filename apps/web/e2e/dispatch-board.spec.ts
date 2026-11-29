@@ -4,13 +4,13 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 
 const artifactDir = path.resolve("artifacts");
 
-interface AppointmentFixture {
+type AppointmentFixture = {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-}
+};
 
 function isoAt(hour: number, minute = 0) {
   const date = new Date();

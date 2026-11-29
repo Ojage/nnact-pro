@@ -16,14 +16,14 @@ import {
 } from "@nnact/shared";
 import { z } from "zod";
 
-export interface OperationsClientOptions {
+export type OperationsClientOptions = {
   baseUrl: string;
   secretFile: string;
   fetch?: typeof fetch;
   timeoutMs?: number;
-}
+};
 
-export interface OperationsClient {
+export type OperationsClient = {
   status(): Promise<ControllerStatus>;
   listOperations(): Promise<OperationList>;
   getOperation(id: string): Promise<OperationRecord>;
@@ -34,7 +34,7 @@ export interface OperationsClient {
   restoreCommit(body: RestoreCommitRequest, idempotencyKey: string): Promise<OperationRecord>;
   maintenanceEnter(body: MaintenanceEnterRequest, idempotencyKey: string): Promise<OperationRecord>;
   maintenanceExit(body: MaintenanceExitRequest, idempotencyKey: string): Promise<OperationRecord>;
-}
+};
 
 export class OperationsControllerUnavailableError extends Error {}
 

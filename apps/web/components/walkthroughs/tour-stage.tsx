@@ -26,7 +26,7 @@ import { TourTooltip, type TourTooltipData } from "./tour-tooltip";
 
 export type TourStepState = "found" | "targetless" | "pending" | "missing";
 
-export interface TourStageProps {
+export type TourStageProps = {
   step: WalkthroughStep;
   state: TourStepState;
   rect: SpotlightRect | null;
@@ -41,7 +41,7 @@ export interface TourStageProps {
   onSkip: () => void;
   onClose: () => void;
   primaryLabel?: string;
-}
+};
 
 export function TourStage({
   step,

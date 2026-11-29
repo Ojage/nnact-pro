@@ -5,12 +5,12 @@ import { applyPayment } from "../../domain/invoicing.js";
 import { safeEmitActivity } from "../../../../platform/audit/activities.js";
 import { safeEmitEvent } from "../../../plugins/index.js";
 
-interface CheckoutSessionPayload {
+type CheckoutSessionPayload = {
   id?: string;
   metadata?: { invoiceId?: string; orgId?: string };
   amount_total?: number | null;
   payment_status?: string;
-}
+};
 
 export async function stripeWebhookRoute(app: FastifyInstance) {
   app.addContentTypeParser("application/json", { parseAs: "buffer" }, (_req, body, done) => {

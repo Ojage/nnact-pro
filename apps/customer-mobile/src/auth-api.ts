@@ -55,10 +55,10 @@ function normalizeBody(body: unknown): unknown {
   }
 }
 
-export interface AuthedRequestOptions {
+export type AuthedRequestOptions = {
   idempotencyKey?: string;
   queueOffline?: boolean;
-}
+};
 
 export function toStoredSession(payload: CustomerAuthResponseDTO): StoredCustomerSession {
   const activeOrgId = payload.orgs[0]?.orgId ?? (getDefaultOrgId() || null);
@@ -100,11 +100,11 @@ export async function customerLoginWithPhone(phone: string, password: string): P
   }));
 }
 
-export interface OtpRequestResult {
+export type OtpRequestResult = {
   sent: boolean;
   devCode?: string;
   message?: string;
-}
+};
 
 export async function customerRequestOtp(phone: string): Promise<OtpRequestResult> {
   return request<OtpRequestResult>("/api/customer-auth/otp/request", {

@@ -6,7 +6,7 @@ const STORAGE_KEY = "nnact.customer.outbox.v1";
 const CACHE_PREFIX = "nnact.customer.cache.";
 const MANUAL_RETRY_MESSAGE = "Saved locally. Review this change and retry it manually.";
 
-export interface QueuedWrite {
+export type QueuedWrite = {
   opId: string;
   path: string;
   method: HttpMethod;
@@ -19,23 +19,23 @@ export interface QueuedWrite {
   attempts: number;
   lastError: string | null;
   replayable: boolean;
-}
+};
 
 export type NewQueuedWrite = Omit<QueuedWrite, "createdAt" | "attempts" | "lastError" | "replayable"> & {
   replayable?: boolean;
 };
 
-export interface PendingSummary {
+export type PendingSummary = {
   total: number;
   replayable: number;
   manual: number;
-}
+};
 
-export interface ReplayResult {
+export type ReplayResult = {
   succeeded: string[];
   failed: string[];
   skipped: string[];
-}
+};
 
 export type OutboxSender = (operation: QueuedWrite) => Promise<unknown>;
 

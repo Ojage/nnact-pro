@@ -12,17 +12,17 @@ import { FacebookPublishingAdapter } from "./adapters/facebook.js";
 import { InstagramPublishingAdapter } from "./adapters/instagram.js";
 import { connectionStoreFor } from "./infra/connection-store.js";
 
-export interface RegistryDeps {
+export type RegistryDeps = {
   credentialStore: CredentialStorePort;
   website: WebsiteAdapterDeps;
   fake?: boolean;
-}
+};
 
-export interface ResolvedCredential {
+export type ResolvedCredential = {
   accessToken: string;
   accountId?: string | null;
   meta?: Record<string, unknown>;
-}
+};
 
 export class PublishingProviderRegistry {
   private readonly providers = new Map<string, PublishingProviderPort>();

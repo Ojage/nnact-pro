@@ -31,11 +31,11 @@ export type MessageKind = (typeof MESSAGE_KINDS)[number];
 export const MESSAGE_STATUSES = ["pending", "sent", "failed"] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 
-export interface DeliveryOutcome {
+export type DeliveryOutcome = {
   ok: boolean;
   messageId?: string;
   error?: string;
-}
+};
 
 /**
  * Pure: computes the next stored state after one delivery attempt. Kept apart
@@ -68,7 +68,7 @@ export function canRetryMessage(status: string): boolean {
   return status === "failed";
 }
 
-export interface MessageLogDTO {
+export type MessageLogDTO = {
   id: string;
   kind: MessageKind;
   documentId: string;
@@ -83,7 +83,7 @@ export interface MessageLogDTO {
   sentAt: string | null;
   lastAttemptAt: string | null;
   createdAt: string;
-}
+};
 
 export function messageLogView(row: typeof messageLogs.$inferSelect): MessageLogDTO {
   return {
@@ -104,7 +104,7 @@ export function messageLogView(row: typeof messageLogs.$inferSelect): MessageLog
   };
 }
 
-export interface MessageDelivery {
+export type MessageDelivery = {
   orgId: string;
   kind: MessageKind;
   documentId: string;
@@ -120,7 +120,7 @@ export interface MessageDelivery {
   attachments?: EmailAttachment[];
   /** Injected for tests; defaults to the real SMTP mailer. */
   deliver?: () => Promise<SendResult | null>;
-}
+};
 
 async function attemptDelivery(
   log: typeof messageLogs.$inferSelect,

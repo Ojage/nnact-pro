@@ -99,14 +99,14 @@ export function transportForPurpose(purpose: MessagePurpose): TransportId {
   return match;
 }
 
-export interface ColdTransportConfig {
+export type ColdTransportConfig = {
   host: string;
   port: number;
   secure: boolean;
   user: string;
   pass: string;
   from: string;
-}
+};
 
 /**
  * Reads the separate cold-outreach SMTP configuration. Returns null when the

@@ -3,10 +3,10 @@
 import { errorFromHttpStatus } from "../domain/errors.js";
 import type { NormalizedProviderError } from "@nnact/shared";
 
-export interface HttpResponse {
+export type HttpResponse = {
   status: number;
   body: unknown;
-}
+};
 
 export async function providerFetch(
   url: string,

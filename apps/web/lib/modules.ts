@@ -35,7 +35,7 @@ export type ModuleIconName =
   | "wallet"
   | "wrench";
 
-export interface ModuleEntry {
+export type ModuleEntry = {
   id: string;
   href: string;
   label: string;
@@ -44,30 +44,30 @@ export interface ModuleEntry {
   description: string;
   keywords: string[];
   roles: readonly NavRole[];
-}
+};
 
 export type ModuleFilter = "all" | "favorites" | "recent";
 export type ModuleSort = "relevance" | "name" | "section";
 
-export interface ModuleSearchOptions {
+export type ModuleSearchOptions = {
   query?: string;
   sections?: string[];
   filter?: ModuleFilter;
   sort?: ModuleSort;
   favorites?: string[];
   recent?: string[];
-}
+};
 
-export interface ModuleSearchResult {
+export type ModuleSearchResult = {
   entry: ModuleEntry;
   score: number;
-}
+};
 
-interface ModuleMeta {
+type ModuleMeta = {
   description: string;
   keywords: string[];
   icon: ModuleIconName;
-}
+};
 
 const MODULE_META: Record<string, ModuleMeta> = {
   "/": {

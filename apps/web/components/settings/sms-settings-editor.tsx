@@ -14,7 +14,7 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LimitedTextarea } from "@/components/ui/limited-textarea";
 
-interface FormState {
+type FormState = {
   baseUrl: string;
   legacyBaseUrl: string;
   username: string;
@@ -22,7 +22,7 @@ interface FormState {
   apiKey: string;
   senderId: string;
   isActive: boolean;
-}
+};
 
 function fieldLabel(label: string, tip?: string) {
   return (

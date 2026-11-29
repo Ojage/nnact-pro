@@ -8,12 +8,12 @@ import { cn } from "./utils";
 
 /* ----- Render-prop API (demo style): slots + Slot ----- */
 
-export interface SlotProps {
+export type SlotProps = {
   char: string | null;
   placeholderChar?: string | null;
   isActive: boolean;
   hasFakeCaret: boolean;
-}
+};
 
 function Slot(props: SlotProps) {
   return (

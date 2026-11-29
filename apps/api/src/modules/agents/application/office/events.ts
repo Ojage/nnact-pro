@@ -18,13 +18,13 @@ import { approvalDesk, buildRooms } from "./service.js";
 
 export type OfficeEventType = "agent" | "approvals" | "step" | "log";
 
-export interface StoredEvent {
+export type StoredEvent = {
   id: number;
   orgId: string | null;
   agentId: string;
   type: OfficeEventType;
   payload: Record<string, unknown>;
-}
+};
 
 /** Append to the feed. `agent` events carry no payload: rooms are rebuilt per viewer org. */
 export async function appendEvent(event: {
@@ -90,13 +90,13 @@ export async function materialize(orgId: string, rows: readonly StoredEvent[]): 
   return out.sort((a, b) => a.id - b.id);
 }
 
-export interface Subscriber {
+export type Subscriber = {
   orgId: string;
   userId: string;
   /** Last event id this subscriber has seen. */
   cursor: number;
   send: (id: number, event: AgentOfficeEvent) => void;
-}
+};
 
 export const MAX_STREAMS_PER_USER = 3;
 export const MAX_STREAMS_TOTAL = 200;

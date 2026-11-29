@@ -32,16 +32,16 @@ function smsText(purpose: OtpPurpose, code: string): string {
   return renderSmsTemplate("otp_login", { code, companyName, ttlMinutes });
 }
 
-export interface OtpRequestResult {
+export type OtpRequestResult = {
   sent: boolean;
   /** Only populated in non-production when the delivery channel is unconfigured. */
   devCode?: string;
-}
+};
 
-export interface OtpVerificationResult {
+export type OtpVerificationResult = {
   ok: boolean;
   reason?: "expired" | "too_many_attempts" | "not_found" | "invalid";
-}
+};
 
 function hashCode(code: string): string {
   return createHash("sha256").update(code).digest("hex");

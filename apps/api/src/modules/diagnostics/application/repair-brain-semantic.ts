@@ -14,14 +14,14 @@ const DIM = 256;
 const NGRAM = 3;
 const VECTOR_TTL = 60 * 60 * 24; // 24h
 
-export interface SemanticHit {
+export type SemanticHit = {
   kind: "fault" | "procedure" | "part";
   id: string;
   equipmentModelId: string | null;
   title: string;
   snippet: string;
   score: number;
-}
+};
 
 // ── Embedding primitives ──────────────────────────────────────────────
 
@@ -73,13 +73,13 @@ const vectorKey = (orgId: string) => `rb:emb:${orgId}:items`;
 
 // ── Index building ────────────────────────────────────────────────────
 
-interface IndexItem {
+type IndexItem = {
   kind: "fault" | "procedure" | "part";
   id: string;
   equipmentModelId: string | null;
   title: string;
   text: string;
-}
+};
 
 async function buildIndex(orgId: string): Promise<IndexItem[]> {
   const [faults, procedures, parts] = await Promise.all([

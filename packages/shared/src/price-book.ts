@@ -28,16 +28,16 @@ export const priceAliasesSchema = z.object({
 });
 export type PriceAliases = z.infer<typeof priceAliasesSchema>;
 
-export interface PriceBookCategoryDTO {
+export type PriceBookCategoryDTO = {
   id: string;
   orgId: string;
   name: string;
   freshnessDays: number;
   active: boolean;
   createdAt: string;
-}
+};
 
-export interface PriceBookItemDTO {
+export type PriceBookItemDTO = {
   id: string;
   orgId: string;
   categoryId: string;
@@ -48,9 +48,9 @@ export interface PriceBookItemDTO {
   suggested: boolean;
   active: boolean;
   createdAt: string;
-}
+};
 
-export interface PriceObservationDTO {
+export type PriceObservationDTO = {
   id: string;
   orgId: string;
   itemId: string;
@@ -65,9 +65,9 @@ export interface PriceObservationDTO {
   confidence: number;
   receiptMediaRef: string | null;
   createdAt: string;
-}
+};
 
-export interface PriceBookRateDTO {
+export type PriceBookRateDTO = {
   id: string;
   orgId: string;
   kind: PriceBookRateKind;
@@ -75,18 +75,18 @@ export interface PriceBookRateDTO {
   amountCents: number;
   active: boolean;
   createdAt: string;
-}
+};
 
-export interface PriceRangeDTO {
+export type PriceRangeDTO = {
   lowCents: number | null;
   highCents: number | null;
   weightedCents: number | null;
   confidence: number;
   basis: "none" | "fresh" | "stale" | "sparse";
   observationCount: number;
-}
+};
 
-export interface PricedCandidateDTO {
+export type PricedCandidateDTO = {
   itemId: string | null;
   rateId: string | null;
   kind: QuoteLineKind;
@@ -95,16 +95,16 @@ export interface PricedCandidateDTO {
   range: PriceRangeDTO;
   aliases: PriceAliases;
   observationIds: string[];
-}
+};
 
-export interface QuoteLineSourceDTO {
+export type QuoteLineSourceDTO = {
   candidateId: string;
   source: "price_book_item" | "rate_table";
   observationIds: string[];
   note: string | null;
-}
+};
 
-export interface QuoteProposalLineDTO {
+export type QuoteProposalLineDTO = {
   id: string;
   proposalId: string;
   kind: QuoteLineKind;
@@ -123,9 +123,9 @@ export interface QuoteProposalLineDTO {
   needsManualPrice: boolean;
   stale: boolean;
   createdAt: string;
-}
+};
 
-export interface QuoteProposalDTO {
+export type QuoteProposalDTO = {
   id: string;
   orgId: string;
   jobId: string;
@@ -141,7 +141,7 @@ export interface QuoteProposalDTO {
   reviewedAt: string | null;
   createdAt: string;
   lines: QuoteProposalLineDTO[];
-}
+};
 
 /** Receipt vision output. Prices are copied from the image, never inferred. */
 export const receiptLineSchema = z.object({
@@ -180,7 +180,7 @@ export const quoteProposalDraftSchema = z.object({
 });
 export type QuoteProposalDraft = z.infer<typeof quoteProposalDraftSchema>;
 
-export interface HistoricalImportRow {
+export type HistoricalImportRow = {
   sourceTable: "expenses" | "supplier_bill_lines" | "line_items" | "estimate_option_line_items" | "invoice_line_items" | "part_procurement_records";
   sourceId: string;
   description: string;
@@ -189,9 +189,9 @@ export interface HistoricalImportRow {
   shopName: string | null;
   matchedItemId: string | null;
   suggestedName: string;
-}
+};
 
-export interface HistoricalImportReport {
+export type HistoricalImportReport = {
   dryRun: boolean;
   scanned: number;
   mapped: number;
@@ -201,4 +201,4 @@ export interface HistoricalImportReport {
   zeroOrMissingPrice: number;
   samples: HistoricalImportRow[];
   inserted: number;
-}
+};

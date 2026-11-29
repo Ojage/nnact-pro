@@ -33,7 +33,7 @@ export type DiagnosticSessionStatus =
   | "under_review"
   | "completed";
 
-export interface DiagnosticOverview {
+export type DiagnosticOverview = {
   activeSessions: number;
   blockedSessions: number;
   unsupportedOrUnresolved: number;
@@ -41,9 +41,9 @@ export interface DiagnosticOverview {
   pilotWorkflows: number;
   openCorrections: number;
   safetyCriticalCorrections: number;
-}
+};
 
-export interface DiagnosticWorkflow {
+export type DiagnosticWorkflow = {
   id: string;
   orgId: string;
   name: string;
@@ -58,9 +58,9 @@ export interface DiagnosticWorkflow {
   limitations: string[];
   updatedAt: string;
   createdAt: string;
-}
+};
 
-export interface TraceRoute {
+export type TraceRoute = {
   id: string;
   stepId: string;
   label: string;
@@ -73,9 +73,9 @@ export interface TraceRoute {
   unintendedBranches: number;
   visualAuditStatus: string;
   validationNotes?: string | null;
-}
+};
 
-export interface DiagnosticStep {
+export type DiagnosticStep = {
   id: string;
   workflowId: string;
   stepKey: string;
@@ -104,24 +104,24 @@ export interface DiagnosticStep {
   accessibilityNote?: string | null;
   validationStatus: string;
   routes: TraceRoute[];
-}
+};
 
-export interface EquipmentSummary {
+export type EquipmentSummary = {
   id: string;
   type: string;
   make?: string | null;
   model?: string | null;
   serialNumber?: string | null;
-}
+};
 
-export interface JobSummary {
+export type JobSummary = {
   id: string;
   title: string;
   status: string;
   scheduledAt?: string | null;
-}
+};
 
-export interface DiagnosticSession {
+export type DiagnosticSession = {
   id: string;
   jobId: string;
   equipmentId: string;
@@ -138,9 +138,9 @@ export interface DiagnosticSession {
   startedAt: string;
   completedAt?: string | null;
   updatedAt: string;
-}
+};
 
-export interface DiagnosticMeasurement {
+export type DiagnosticMeasurement = {
   id: string;
   sessionId: string;
   stepId: string;
@@ -150,21 +150,21 @@ export interface DiagnosticMeasurement {
   note?: string | null;
   unableReason?: string | null;
   recordedAt: string;
-}
+};
 
-export interface DiagnosticSessionListItem {
+export type DiagnosticSessionListItem = {
   session: DiagnosticSession;
   equipment: EquipmentSummary;
   workflow: DiagnosticWorkflow | null;
-}
+};
 
-export interface DiagnosticSessionDetail extends DiagnosticSessionListItem {
+export type DiagnosticSessionDetail = DiagnosticSessionListItem & {
   job: JobSummary;
   measurements: DiagnosticMeasurement[];
   steps: DiagnosticStep[];
-}
+};
 
-export interface CoverageFamily {
+export type CoverageFamily = {
   productType: string;
   make: string;
   sessions: number;
@@ -177,9 +177,9 @@ export interface CoverageFamily {
     supportStatus: string;
     lifecycleStatus: string;
   } | null;
-}
+};
 
-export interface CoverageCorrection {
+export type CoverageCorrection = {
   correction: {
     id: string;
     workflowId: string;
@@ -196,9 +196,9 @@ export interface CoverageCorrection {
     id: string;
     name: string;
   };
-}
+};
 
-export interface CoverageResponse {
+export type CoverageResponse = {
   workflows: DiagnosticWorkflow[];
   families: CoverageFamily[];
   quality: {
@@ -212,9 +212,9 @@ export interface CoverageResponse {
     blocked: number;
     escalated: number;
   };
-}
+};
 
-export interface DiagnosticOutput {
+export type DiagnosticOutput = {
   sessionId: string;
   jobId: string;
   technician: {
@@ -250,14 +250,14 @@ export interface DiagnosticOutput {
     recommendation: string;
     limitation?: string | null;
   };
-}
+};
 
-export interface MetaOption {
+export type MetaOption = {
   value: string;
   label: string;
-}
+};
 
-export interface DiagnosticStepTemplate {
+export type DiagnosticStepTemplate = {
   key: string;
   name: string;
   description: string;
@@ -275,9 +275,9 @@ export interface DiagnosticStepTemplate {
   passInterpretation?: string;
   failInterpretation?: string;
   accessibilityNote?: string;
-}
+};
 
-export interface DiagnosticMeta {
+export type DiagnosticMeta = {
   productTypes: MetaOption[];
   routeKinds: MetaOption[];
   meterModes: MetaOption[];
@@ -285,17 +285,17 @@ export interface DiagnosticMeta {
   operatingConditions: MetaOption[];
   units: MetaOption[];
   stepTemplates: DiagnosticStepTemplate[];
-}
+};
 
-export interface ReadinessIssue {
+export type ReadinessIssue = {
   step: string;
   message: string;
-}
+};
 
-export interface ReadinessReport {
+export type ReadinessReport = {
   publishable: boolean;
   issues: ReadinessIssue[];
-}
+};
 
 export const CUSTOM_VALUE = "__custom__";
 

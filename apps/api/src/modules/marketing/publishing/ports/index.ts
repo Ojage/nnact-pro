@@ -9,21 +9,21 @@ import type {
 } from "@nnact/shared";
 
 /** Resolve content-media ids into publishable media items (URLs, mime, alt). */
-export interface MediaProviderPort {
+export type MediaProviderPort = {
   resolveForPublication(orgId: string, mediaIds: string[]): Promise<PublishMediaItem[]>;
   resolveFeatured(orgId: string, contentId: string): Promise<PublishMediaItem[]>;
-}
+};
 
 /** Access to stored OAuth/provider credentials for a connection (encrypted at rest). */
-export interface CredentialStorePort {
+export type CredentialStorePort = {
   get(orgId: string, channel: string): Promise<{ accessToken: string; accountId?: string | null; pageId?: string | null; meta?: Record<string, unknown> } | null>;
   setLastError(orgId: string, channel: string, error: string | null): Promise<void>;
   markExpired(orgId: string, channel: string): Promise<void>;
   markValidated(orgId: string, channel: string, accountName: string | null, accountId: string | null): Promise<void>;
-}
+};
 
 /** Success/failure into durable repositories (publications, attempts). */
-export interface PublicationRepositoryPort {
+export type PublicationRepositoryPort = {
   recordAttempt(input: {
     orgId: string;
     publicationId: string;
@@ -51,19 +51,19 @@ export interface PublicationRepositoryPort {
     attemptNumber: number;
   }): Promise<void>;
   incrementAttemptCount(orgId: string, publicationId: string): Promise<number>;
-}
+};
 
 /** Transactional outbox for publishing jobs (created + journaled atomically). */
-export interface PublicationOutboxPort {
+export type PublicationOutboxPort = {
   enqueue(input: {
     orgId: string;
     publicationId: string;
     eventType: "publish" | "update" | "delete";
     payload: Record<string, unknown>;
   }): Promise<void>;
-}
+};
 
 /** Queue abstraction for scheduling/retrying publication jobs. */
-export interface JobQueuePort {
+export type JobQueuePort = {
   enqueuePublish(orgId: string, publicationId: string, scheduledAt?: Date | null): Promise<void>;
-}
+};

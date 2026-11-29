@@ -9,7 +9,7 @@ import { eq, and } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { db, jobs, photos } from "@nnact/db";
 
-export interface PhotoRecord {
+export type PhotoRecord = {
   id: string;
   orgId: string;
   jobId: string;
@@ -19,12 +19,12 @@ export interface PhotoRecord {
   fileSize: number | null;
   uploadedAt: Date;
   createdAt: Date;
-}
+};
 
-export interface SavePhotoInput {
+export type SavePhotoInput = {
   stream: Readable;
   filenameHint?: string | null;
-}
+};
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",

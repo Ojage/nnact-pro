@@ -6,13 +6,13 @@ const REFRESH_KEY = "nnact.staff.refresh";
 const USER_KEY = "nnact.staff.user";
 const ORG_KEY = "nnact.staff.orgId";
 
-export interface StoredStaffSession {
+export type StoredStaffSession = {
   accessToken: string;
   refreshToken: string;
   user: StaffAuthResponseDTO["user"];
   orgId: string;
   branchPublicId?: string;
-}
+};
 
 export async function loadStaffSession(): Promise<StoredStaffSession | null> {
   const [accessToken, refreshToken, userJson, orgId] = await Promise.all([

@@ -10,14 +10,14 @@ import {
   type ComebackSettings,
 } from "./comeback.js";
 
-export interface BusinessHoursSettings {
+export type BusinessHoursSettings = {
   timezone: string;
   workDays: string[];
   startTime: string;
   endTime: string;
-}
+};
 
-export interface InvoiceVisibilitySettings {
+export type InvoiceVisibilitySettings = {
   showBusinessInfo: boolean;
   showCustomerInfo: boolean;
   showJobInfo: boolean;
@@ -25,9 +25,9 @@ export interface InvoiceVisibilitySettings {
   showLineItemPrices: boolean;
   showPayments: boolean;
   showBalance: boolean;
-}
+};
 
-export interface InvoiceSettings {
+export type InvoiceSettings = {
   dueTerm: InvoiceDueTerm;
   netDays: number;
   format: DocumentFormat;
@@ -35,18 +35,18 @@ export interface InvoiceSettings {
   paymentInstructions: string;
   reminderDays: number[];
   visibility: InvoiceVisibilitySettings;
-}
+};
 
-export interface EstimateVisibilitySettings {
+export type EstimateVisibilitySettings = {
   showBusinessInfo: boolean;
   showCustomerInfo: boolean;
   showJobInfo: boolean;
   showLineItems: boolean;
   showLineItemPrices: boolean;
   showOptionSummary: boolean;
-}
+};
 
-export interface EstimateSettings {
+export type EstimateSettings = {
   expirationDays: number;
   approvalMode: EstimateApprovalMode;
   signatureRequired: boolean;
@@ -70,41 +70,41 @@ export interface EstimateSettings {
    */
   defaultExclusions: string;
   visibility: EstimateVisibilitySettings;
-}
+};
 
-export interface PaymentSettings {
+export type PaymentSettings = {
   onlinePaymentsEnabled: boolean;
   allowManualCash: boolean;
   allowManualCheck: boolean;
   allowManualCard: boolean;
   allowPartialPayments: boolean;
   tipsEnabled: boolean;
-}
+};
 
-export interface TaxProfile {
+export type TaxProfile = {
   id: string;
   name: string;
   /** Tax rate in basis points (0–10000, i.e. 0%–100%). */
   rateBps: number;
   isDefault: boolean;
-}
+};
 
 export type DiscountType = "fixed" | "percent";
 
-export interface SavedDiscount {
+export type SavedDiscount = {
   id: string;
   name: string;
   type: DiscountType;
   /** Fixed discounts: cents. Percent discounts: basis points (0–10000). */
   value: number;
-}
+};
 
 /**
  * Immutable pricing breakdown captured when a document total is computed.
  * Stored on invoices, estimates, and estimate options so later settings
  * changes never rewrite issued numbers.
  */
-export interface PricingSnapshot {
+export type PricingSnapshot = {
   /** Sum of line totals before adjustments (cents). */
   subtotal: number;
   /** Discount amount applied (cents). */
@@ -120,9 +120,9 @@ export interface PricingSnapshot {
   discountId: string | null;
   discountLabel: string;
   discountType: DiscountType | null;
-}
+};
 
-export interface TaxSettings {
+export type TaxSettings = {
   taxEnabled: boolean;
   taxLabel: string;
   defaultTaxRateBps: number;
@@ -130,9 +130,9 @@ export interface TaxSettings {
   discountsEnabled: boolean;
   defaultDiscountLabel: string;
   discounts: SavedDiscount[];
-}
+};
 
-export interface MessageSettings {
+export type MessageSettings = {
   invoiceEmailSubject: string;
   invoiceEmailBody: string;
   estimateEmailSubject: string;
@@ -140,9 +140,9 @@ export interface MessageSettings {
   reviewRequestBody: string;
   portalLinkSubject: string;
   portalLinkBody: string;
-}
+};
 
-export interface NumberingSettings {
+export type NumberingSettings = {
   invoicePrefix: string;
   invoiceNextNumber: number;
   estimatePrefix: string;
@@ -159,17 +159,17 @@ export interface NumberingSettings {
   reimbursementNextNumber: number;
   comebackPrefix: string;
   comebackNextNumber: number;
-}
+};
 
-export interface PortalSettings {
+export type PortalSettings = {
   enabled: boolean;
   showSponsorSlot: boolean;
   allowEstimateApproval: boolean;
   allowInvoicePayment: boolean;
   allowServiceHistory: boolean;
-}
+};
 
-export interface BusinessSettings {
+export type BusinessSettings = {
   /** ISO 4217 currency used for estimates, invoices, payments, and emails. */
   currency: CurrencyCode;
   businessHours: BusinessHoursSettings;
@@ -182,7 +182,7 @@ export interface BusinessSettings {
   numbering: NumberingSettings;
   portal: PortalSettings;
   comeback: ComebackSettings;
-}
+};
 
 export const DEFAULT_BUSINESS_SETTINGS: BusinessSettings = {
   currency: DEFAULT_CURRENCY,

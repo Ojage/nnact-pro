@@ -10,7 +10,7 @@ import { Minus, Plus } from "lucide-react";
 import * as React from "react";
 import { cn } from "./utils";
 
-interface NumberInputProps {
+type NumberInputProps = {
   value?: number;
   min?: number;
   max?: number;
@@ -23,7 +23,7 @@ interface NumberInputProps {
   name?: string;
   required?: boolean;
   "aria-label"?: string;
-}
+};
 
 export function NumberInput({
   value = 0,

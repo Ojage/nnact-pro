@@ -182,13 +182,13 @@ export async function listAttempts(orgId: string, publicationId: string) {
 }
 
 // ── Outbox reader for the worker ──
-export interface OutboxRow {
+export type OutboxRow = {
   id: string;
   orgId: string;
   publicationId: string;
   eventType: string;
   status: string;
-}
+};
 
 export async function claimDueOutbox(batch = 50): Promise<OutboxRow[]> {
   const rows = await db

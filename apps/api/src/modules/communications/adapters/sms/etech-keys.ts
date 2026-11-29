@@ -17,17 +17,17 @@ import { normalizeEtechKeysBaseUrl as normalizeBaseUrl } from "./etech-keys-conf
 
 const DEFAULT_TIMEOUT_MS = 15_000;
 
-interface SmsApiResponse {
+type SmsApiResponse = {
   success?: boolean;
   id?: string;
   credits_used?: number;
   error?: string;
-}
+};
 
-export interface SendSmsResult {
+export type SendSmsResult = {
   id: string;
   creditsUsed: number;
-}
+};
 
 export class EtechKeysService implements ISmsSender {
   private bearerToken: string | null = null;

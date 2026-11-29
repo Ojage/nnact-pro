@@ -7,9 +7,9 @@ import { db, contentItems, contentMedia } from "@nnact/db";
 import type { PublishMediaItem } from "@nnact/shared";
 import type { MediaProviderPort } from "../ports/index.js";
 
-export interface MediaProviderDeps {
+export type MediaProviderDeps = {
   publicApiBaseUrl: string;
-}
+};
 
 export class DbMediaProvider implements MediaProviderPort {
   constructor(private readonly deps: MediaProviderDeps) {}

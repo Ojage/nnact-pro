@@ -1,22 +1,22 @@
-export interface OptionLike {
+export type OptionLike = {
   id: string;
   label: string;
   total: number;
   pricing?: { total?: number } | null;
   lines: Array<{ description: string; quantity: number; unitPrice: number; unit?: string | null }>;
-}
+};
 
-export interface EstimateScopeInput {
+export type EstimateScopeInput = {
   options: OptionLike[];
   scope?: string | null;
   jobDescription?: string | null;
-}
+};
 
-export interface EstimateChecks {
+export type EstimateChecks = {
   identicalOptions: boolean;
   identicalOptionMessage: string;
   scopeGaps: string[];
-}
+};
 
 /**
  * Scope keywords that should map to priced line items.  The check is

@@ -1,9 +1,9 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-export interface UiState {
+export type UiState = {
   /** Number of in-flight network requests (drives the global progress bar). */
   pendingRequests: number;
-}
+};
 
 const initialState: UiState = {
   pendingRequests: 0,

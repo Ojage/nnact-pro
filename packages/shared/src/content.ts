@@ -88,31 +88,31 @@ export const CONTENT_PUBLISH_ROLES = ["owner"] as const;
 export const CONTENT_SCHEDULE_ROLES = ["owner", "dispatcher"] as const;
 export const CONTENT_INTEGRATION_ROLES = ["owner"] as const;
 
-export interface ContentSeoMetadata {
+export type ContentSeoMetadata = {
   seoTitle?: string | null;
   seoDescription?: string | null;
   canonicalUrl?: string | null;
   openGraphTitle?: string | null;
   openGraphDescription?: string | null;
   openGraphMediaId?: string | null;
-}
+};
 
 /**
  * A resolved public media asset referenced by a structured body document.
  * Only media approved for marketing is ever surfaced here; operational photos
  * never leak into public responses.
  */
-export interface ResolvedMedia {
+export type ResolvedMedia = {
   url: string;
   alt?: string | null;
   caption?: string | null;
   contentType: string;
-}
+};
 
 /** mediaId -> resolved asset map, covering every media reference in `bodyDocument`. */
 export type BodyDocumentMediaMap = Record<string, ResolvedMedia>;
 
-export interface ContentItemDTO {
+export type ContentItemDTO = {
   id: string;
   orgId: string;
   type: ContentType;
@@ -145,9 +145,9 @@ export interface ContentItemDTO {
   sourceJobId?: string | null;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface ContentVersionDTO {
+export type ContentVersionDTO = {
   id: string;
   contentId: string;
   version: number;
@@ -156,9 +156,9 @@ export interface ContentVersionDTO {
   body: string;
   editorId?: string | null;
   createdAt: string;
-}
+};
 
-export interface ChannelVariantDTO {
+export type ChannelVariantDTO = {
   id: string;
   contentId: string;
   channel: PublishingChannel;
@@ -171,9 +171,9 @@ export interface ChannelVariantDTO {
   hashtags: string[];
   status: ChannelPublicationStatus;
   lastGeneratedAt?: string | null;
-}
+};
 
-export interface ChannelPublicationDTO {
+export type ChannelPublicationDTO = {
   id: string;
   contentId: string;
   channel: PublishingChannel;
@@ -187,9 +187,9 @@ export interface ChannelPublicationDTO {
   attemptCount: number;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface PublicationAttemptDTO {
+export type PublicationAttemptDTO = {
   id: string;
   publicationId: string;
   attemptNumber: number;
@@ -200,9 +200,9 @@ export interface PublicationAttemptDTO {
   errorMessage?: string | null;
   retryable: boolean;
   providerRequestId?: string | null;
-}
+};
 
-export interface PublishingConnectionDTO {
+export type PublishingConnectionDTO = {
   id: string;
   orgId: string;
   channel: PublishingChannel;
@@ -214,15 +214,15 @@ export interface PublishingConnectionDTO {
   metadata?: Record<string, unknown>;
   createdAt: string;
   updatedAt: string;
-}
+};
 
-export interface ContentCategoryDTO {
+export type ContentCategoryDTO = {
   id: string;
   orgId: string;
   name: string;
   slug: string;
   description?: string | null;
-}
+};
 
 /**
  * The post kinds the automation planner can actually emit.
@@ -253,7 +253,7 @@ export type SpecificMediaUseFor = AiBriefContentType;
 export const MEDIA_SOURCES = ["manual", "ai_generated"] as const;
 export type MediaSource = (typeof MEDIA_SOURCES)[number];
 
-export interface ContentMediaDTO {
+export type ContentMediaDTO = {
   id: string;
   orgId: string;
   storageKey: string;
@@ -276,10 +276,10 @@ export interface ContentMediaDTO {
   /** How many automated posts have used this asset. Drives least-used-first. */
   aiUsageCount: number;
   aiLastUsedAt?: string | null;
-}
+};
 
 /** Query for the gallery grid. Every field is optional and they combine with AND. */
-export interface ContentMediaQuery {
+export type ContentMediaQuery = {
   /** `null` means "any label", `ANY` means "explicitly unlabelled or general". */
   useFor?: MediaUseFor | null;
   tags?: string[];
@@ -289,10 +289,10 @@ export interface ContentMediaQuery {
   archived?: boolean;
   limit?: number;
   offset?: number;
-}
+};
 
 /** One row of the gallery filter bar, so the UI need not hardcode the taxonomy. */
-export interface ContentMediaFacetsDTO {
+export type ContentMediaFacetsDTO = {
   total: number;
   byUseFor: Record<string, number>;
   bySource: Record<string, number>;
@@ -300,9 +300,9 @@ export interface ContentMediaFacetsDTO {
   unlabelled: number;
   /** How many assets the caller's *current* filter matches, for "showing N of M". */
   filtered?: number;
-}
+};
 
-export interface PublicContentItemDTO {
+export type PublicContentItemDTO = {
   id: string;
   type: ContentType;
   title: string;
@@ -321,9 +321,9 @@ export interface PublicContentItemDTO {
   author?: { id: string; name: string } | null;
   featuredImage?: { url: string; alt?: string | null } | null;
   seo: ContentSeoMetadata;
-}
+};
 
-export interface ProviderCapabilities {
+export type ProviderCapabilities = {
   channel: PublishingChannel;
   supportsText: boolean;
   supportsLink: boolean;
@@ -335,7 +335,7 @@ export interface ProviderCapabilities {
   supportsCarousel: boolean;
   maxTextLength: number;
   maxImages: number;
-}
+};
 
 export const PROVIDER_CAPABILITIES: Record<PublishingChannel, ProviderCapabilities> = {
   WEBSITE: {

@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 
-interface CatalogEntry {
+type CatalogEntry = {
   id: string;
   slug: string;
   name: string;
@@ -22,7 +22,7 @@ interface CatalogEntry {
   installed: boolean;
   installId: string | null;
   enabled: boolean;
-}
+};
 
 // Tailored placeholder so notifier installs know exactly what URL to paste.
 const WEBHOOK_PLACEHOLDER: Record<string, string> = {
@@ -31,7 +31,7 @@ const WEBHOOK_PLACEHOLDER: Record<string, string> = {
   ntfy: "https://ntfy.sh/your-topic",
 };
 
-interface DeliveryEvent {
+type DeliveryEvent = {
   id: string;
   installId: string;
   kind: string;
@@ -39,7 +39,7 @@ interface DeliveryEvent {
   responseStatus: number | null;
   error: string | null;
   createdAt: string;
-}
+};
 
 const STATUS_VARIANT: Record<string, "completed" | "canceled" | "draft" | "sent"> = {
   delivered: "completed",

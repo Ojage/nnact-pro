@@ -8,11 +8,11 @@ import { searchFeatureCommands } from "@/lib/feature-search";
 import type { FeatureCommand } from "@/lib/feature-search";
 import type { NavRole } from "@/lib/nav";
 
-interface DropdownRect {
+type DropdownRect = {
   top: number;
   left: number;
   width: number;
-}
+};
 
 export function SidebarSearch() {
   const router = useRouter();

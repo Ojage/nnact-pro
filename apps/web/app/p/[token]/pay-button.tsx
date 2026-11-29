@@ -4,12 +4,12 @@ import { useState } from "react";
 import { api } from "@/lib/api";
 import { formatMoney } from "@nnact/shared";
 
-interface PayButtonProps {
+type PayButtonProps = {
   token: string;
   invoiceId: string;
   number: string;
   remaining: number;
-}
+};
 
 export function PayButton({ token, invoiceId, number, remaining }: PayButtonProps) {
   const [state, setState] = useState<"idle" | "working" | "error">("idle");

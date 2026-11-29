@@ -1,6 +1,6 @@
 import type { CurrencyCode } from "./currency.js";
 
-export interface CustomerPortalOrgDTO {
+export type CustomerPortalOrgDTO = {
   id: string;
   name: string;
   logoUrl?: string | null;
@@ -8,9 +8,9 @@ export interface CustomerPortalOrgDTO {
   publicPhone?: string | null;
   publicAddress?: string | null;
   currency: CurrencyCode;
-}
+};
 
-export interface CustomerPortalProfileDTO {
+export type CustomerPortalProfileDTO = {
   account: { id: string; name: string; email: string; phone?: string | null };
   customer: {
     id: string;
@@ -21,9 +21,9 @@ export interface CustomerPortalProfileDTO {
     address?: string | null;
   };
   org: CustomerPortalOrgDTO;
-}
+};
 
-export interface CustomerAppointmentDTO {
+export type CustomerAppointmentDTO = {
   id: string;
   jobId: string;
   jobNumber?: string | null;
@@ -36,12 +36,12 @@ export interface CustomerAppointmentDTO {
   upcoming: boolean;
   rescheduleRequestPending: boolean;
   cancelRequestPending: boolean;
-}
+};
 
 export type CustomerAppointmentRequestType = "reschedule" | "cancel";
 export type CustomerAppointmentRequestStatus = "pending" | "approved" | "declined";
 
-export interface CustomerAppointmentRequestDTO {
+export type CustomerAppointmentRequestDTO = {
   id: string;
   appointmentId: string;
   jobId: string;
@@ -50,26 +50,26 @@ export interface CustomerAppointmentRequestDTO {
   requestedStartsAt?: string | null;
   reason?: string | null;
   createdAt: string;
-}
+};
 
-export interface CustomerEstimateOptionLineDTO {
+export type CustomerEstimateOptionLineDTO = {
   id: string;
   description: string;
   quantity: number;
   unitPrice: number;
   unit?: string | null;
-}
+};
 
-export interface CustomerEstimateOptionDTO {
+export type CustomerEstimateOptionDTO = {
   id: string;
   label: string;
   total: number;
   recommended: boolean;
   position: number;
   lineItems: CustomerEstimateOptionLineDTO[];
-}
+};
 
-export interface CustomerEstimateSummaryDTO {
+export type CustomerEstimateSummaryDTO = {
   id: string;
   number: string;
   jobId: string;
@@ -81,32 +81,32 @@ export interface CustomerEstimateSummaryDTO {
   acceptedAt?: string | null;
   selectedOptionLabel?: string | null;
   pdfAvailable: boolean;
-}
+};
 
-export interface CustomerEstimateDetailDTO extends CustomerEstimateSummaryDTO {
+export type CustomerEstimateDetailDTO = CustomerEstimateSummaryDTO & {
   scope?: string | null;
   recommendations?: string | null;
   exclusions?: string | null;
   options: CustomerEstimateOptionDTO[];
-}
+};
 
-export interface CustomerInvoiceLineItemDTO {
+export type CustomerInvoiceLineItemDTO = {
   id: string;
   description: string;
   quantity: number;
   unitPrice: number;
   unit?: string | null;
-}
+};
 
-export interface CustomerPaymentDTO {
+export type CustomerPaymentDTO = {
   id: string;
   amount: number;
   method: string;
   reference?: string | null;
   paidAt: string;
-}
+};
 
-export interface CustomerInvoiceSummaryDTO {
+export type CustomerInvoiceSummaryDTO = {
   id: string;
   number: string;
   jobId: string;
@@ -118,29 +118,29 @@ export interface CustomerInvoiceSummaryDTO {
   dueAt?: string | null;
   createdAt: string;
   pdfAvailable: boolean;
-}
+};
 
-export interface CustomerInvoiceDetailDTO extends CustomerInvoiceSummaryDTO {
+export type CustomerInvoiceDetailDTO = CustomerInvoiceSummaryDTO & {
   lineItems: CustomerInvoiceLineItemDTO[];
   payments: CustomerPaymentDTO[];
-}
+};
 
-export interface CustomerJobTimelineEntryDTO {
+export type CustomerJobTimelineEntryDTO = {
   status: string;
   changedAt: string;
   reason?: string | null;
-}
+};
 
-export interface CustomerJobPhotoDTO {
+export type CustomerJobPhotoDTO = {
   id: string;
   fileName?: string | null;
   contentType: string;
   category: string;
   uploadedAt: string;
   fileUrl: string;
-}
+};
 
-export interface CustomerJobSummaryDTO {
+export type CustomerJobSummaryDTO = {
   id: string;
   number?: string | null;
   title: string;
@@ -151,9 +151,9 @@ export interface CustomerJobSummaryDTO {
   completedAt?: string | null;
   total: number;
   createdAt: string;
-}
+};
 
-export interface CustomerJobDetailDTO extends CustomerJobSummaryDTO {
+export type CustomerJobDetailDTO = CustomerJobSummaryDTO & {
   description?: string | null;
   preferredDate?: string | null;
   preferredTime?: string | null;
@@ -165,9 +165,9 @@ export interface CustomerJobDetailDTO extends CustomerJobSummaryDTO {
   equipment: CustomerEquipmentDTO[];
   canReview: boolean;
   review?: CustomerReviewDTO | null;
-}
+};
 
-export interface CustomerEquipmentDTO {
+export type CustomerEquipmentDTO = {
   id: string;
   type: string;
   make?: string | null;
@@ -183,9 +183,9 @@ export interface CustomerEquipmentDTO {
   propertyId?: string | null;
   propertyAddress?: string | null;
   notes?: string | null;
-}
+};
 
-export interface CustomerPropertyDTO {
+export type CustomerPropertyDTO = {
   id: string;
   address: string;
   lat?: string | null;
@@ -193,9 +193,9 @@ export interface CustomerPropertyDTO {
   equipmentCount: number;
   jobCount: number;
   createdAt: string;
-}
+};
 
-export interface CustomerNotificationDTO {
+export type CustomerNotificationDTO = {
   id: string;
   kind: string;
   title: string;
@@ -203,9 +203,9 @@ export interface CustomerNotificationDTO {
   link?: string | null;
   createdAt: string;
   read: boolean;
-}
+};
 
-export interface CustomerReviewDTO {
+export type CustomerReviewDTO = {
   id: string;
   jobId: string;
   jobTitle?: string | null;
@@ -213,11 +213,11 @@ export interface CustomerReviewDTO {
   comment?: string | null;
   reply?: string | null;
   createdAt: string;
-}
+};
 
 export type CustomerSupportRequestStatus = "open" | "answered" | "closed";
 
-export interface CustomerSupportRequestDTO {
+export type CustomerSupportRequestDTO = {
   id: string;
   kind: string;
   subject: string;
@@ -226,9 +226,9 @@ export interface CustomerSupportRequestDTO {
   response?: string | null;
   respondedAt?: string | null;
   createdAt: string;
-}
+};
 
-export interface CustomerDocumentDTO {
+export type CustomerDocumentDTO = {
   id: string;
   kind: "invoice" | "estimate" | "photo";
   documentId: string;
@@ -238,9 +238,9 @@ export interface CustomerDocumentDTO {
   sizeBytes?: number | null;
   createdAt: string;
   downloadUrl: string;
-}
+};
 
-export interface CustomerServicePlanVisitDTO {
+export type CustomerServicePlanVisitDTO = {
   id: string;
   title: string;
   status: string;
@@ -252,9 +252,9 @@ export interface CustomerServicePlanVisitDTO {
   workPerformed?: string | null;
   problemsFound: string[];
   recommendations?: string | null;
-}
+};
 
-export interface CustomerServicePlanDetailDTO {
+export type CustomerServicePlanDetailDTO = {
   id: string;
   agreementNumber: string;
   planName: string;
@@ -271,17 +271,17 @@ export interface CustomerServicePlanDetailDTO {
   nextVisit?: CustomerServicePlanVisitDTO | null;
   visits: CustomerServicePlanVisitDTO[];
   renewalRequestPending: boolean;
-}
+};
 
-export interface CustomerPreferencesDTO {
+export type CustomerPreferencesDTO = {
   emailUpdates: boolean;
   smsUpdates: boolean;
   marketingOptIn: boolean;
   language: string;
   updatedAt?: string | null;
-}
+};
 
-export interface CustomerCommunicationDTO {
+export type CustomerCommunicationDTO = {
   id: string;
   kind: string;
   subject: string;
@@ -289,9 +289,9 @@ export interface CustomerCommunicationDTO {
   recipient: string;
   sentAt?: string | null;
   createdAt: string;
-}
+};
 
-export interface CustomerDashboardStatsDTO {
+export type CustomerDashboardStatsDTO = {
   outstandingBalance: number;
   unpaidInvoices: number;
   pendingEstimates: number;
@@ -301,9 +301,9 @@ export interface CustomerDashboardStatsDTO {
   propertyCount: number;
   unreadNotifications: number;
   lifetimeSpend: number;
-}
+};
 
-export interface CustomerDashboardDTO {
+export type CustomerDashboardDTO = {
   org: CustomerPortalOrgDTO;
   customer: CustomerPortalProfileDTO["customer"];
   stats: CustomerDashboardStatsDTO;
@@ -313,4 +313,4 @@ export interface CustomerDashboardDTO {
   activePlans: CustomerServicePlanDetailDTO[];
   recentNotifications: CustomerNotificationDTO[];
   recentJobs: CustomerJobSummaryDTO[];
-}
+};

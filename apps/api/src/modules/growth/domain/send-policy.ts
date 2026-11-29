@@ -26,16 +26,16 @@ export type SuppressionReason =
   | "PREVIOUS_CUSTOMER_DO_NOT_CONTACT"
   | "OTHER";
 
-export interface SuppressionEntry {
+export type SuppressionEntry = {
   scope: SuppressionScope;
   value: string;
   reason: SuppressionReason;
   createdAt: Date | string;
-}
+};
 
 export type SenderVerificationState = "PENDING" | "VERIFIED" | "FAILED" | "REVOKED";
 
-export interface SenderIdentity {
+export type SenderIdentity = {
   id: string;
   /** Display name shown in the From header, e.g. "Dana Reeves". */
   displayName: string;
@@ -48,7 +48,7 @@ export interface SenderIdentity {
   coldApproved: boolean;
   approvedBy: string | null;
   approvedAt: Date | string | null;
-}
+};
 
 export class SendPolicyError extends Error {
   readonly code: string;
@@ -144,14 +144,14 @@ export function normalizeCompany(value: string | null | undefined): string | nul
   return collapsed.length > 0 ? collapsed : null;
 }
 
-export interface SuppressionTarget {
+export type SuppressionTarget = {
   email?: string | null;
   domain?: string | null;
   phone?: string | null;
   company?: string | null;
   /** Country calling code (e.g. "27") used to expand national phone numbers. */
   countryCallingCode?: string | null;
-}
+};
 
 /**
  * Returns the first suppression entry matching the target, or null. EMAIL,
@@ -277,7 +277,7 @@ export function followUpStopPhrase(reason: FollowUpStopReason): string {
   return FOLLOW_UP_STOP_PHRASES[reason];
 }
 
-export interface FollowUpState {
+export type FollowUpState = {
   hasReplied: boolean;
   hasOptedOut: boolean;
   hasHardBounced: boolean;
@@ -286,7 +286,7 @@ export interface FollowUpState {
   converted: boolean;
   maxFollowUps: number;
   followUpsSent: number;
-}
+};
 
 /**
  * Returns the reason a follow-up must not be sent, or null when it is allowed.

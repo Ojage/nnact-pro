@@ -17,20 +17,20 @@
 export type BodyDocument = BodyBlock[];
 
 // Minimal structural types for the canonical document. Every field is plain JSON.
-export interface InlineText {
+export type InlineText = {
   type: "text";
   text: string;
   styles?: Record<string, boolean>;
-}
+};
 
 export type InlineContent = string | InlineText[] | (string | InlineText)[] | null | undefined;
 
-export interface BodyBlock {
+export type BodyBlock = {
   type: string;
   props?: Record<string, unknown>;
   content?: InlineContent;
   children?: BodyBlock[];
-}
+};
 
 // ── NNACT custom block types ────────────────────────────────────────────────
 // These are the stable, versioned type strings used in `props`/`type` on custom
@@ -48,64 +48,64 @@ export const NNACT_BLOCK_TYPES = [
 ] as const;
 export type NnactBlockType = (typeof NNACT_BLOCK_TYPES)[number];
 
-export interface NnactMaintenanceTipProps {
+export type NnactMaintenanceTipProps = {
   title?: string | null;
   body: string;
   variant?: string | null;
-}
-export interface NnactSafetyNoticeProps {
+};
+export type NnactSafetyNoticeProps = {
   severity?: "INFO" | "CAUTION" | "WARNING";
   title?: string | null;
   body?: string | null;
-}
-export interface NnactServiceCtaProps {
+};
+export type NnactServiceCtaProps = {
   title?: string | null;
   description?: string | null;
   ctaLabel?: string | null;
   ctaUrl?: string | null;
   serviceType?: string | null;
-}
-export interface NnactYoutubeProps {
+};
+export type NnactYoutubeProps = {
   url: string;
   videoId?: string | null;
   caption?: string | null;
-}
-export interface NnactMediaRef {
+};
+export type NnactMediaRef = {
   mediaId: string;
   altText?: string | null;
   caption?: string | null;
-}
-export interface NnactImageGalleryProps {
+};
+export type NnactImageGalleryProps = {
   images: NnactMediaRef[];
   layout?: string | null;
-}
-export interface NnactBeforeAfterProps {
+};
+export type NnactBeforeAfterProps = {
   before: NnactMediaRef | null;
   after: NnactMediaRef | null;
   caption?: string | null;
-}
-export interface NnactProjectHighlightProps {
+};
+export type NnactProjectHighlightProps = {
   title?: string | null;
   serviceType?: string | null;
   summary?: string | null;
   location?: string | null;
   media?: NnactMediaRef | null;
   link?: string | null;
-}
-export interface NnactTestimonialProps {
+};
+export type NnactTestimonialProps = {
   quote: string;
   customerDisplayName?: string | null;
   company?: string | null;
   serviceType?: string | null;
-}
+};
 
 /** Inline uploaded image; `url` is the ContentMedia id (UUID). Resolved
  * server-side against approved-for-marketing media only. */
-export interface NnactUploadedImageProps {
+export type NnactUploadedImageProps = {
   url: string;
   altText?: string | null;
   caption?: string | null;
-}
+};
 
 // ── Media reference helpers ────────────────────────────────────────────────
 // Authoring blocks may store uploaded media either as a `{ mediaId }` object
@@ -353,12 +353,12 @@ function appendBlockPlain(block: BodyBlock, lines: string[], depth: number): voi
  * embedded here (the resolver provides safe public URLs); callers pass a
  * `resolveMedia` fn that returns an absolute, authorizeable URL string.
  */
-export interface HtmlRenderOptions {
+export type HtmlRenderOptions = {
   /** Map a mediaId to a safe public URL. Required to render image blocks. */
   resolveMedia?: (mediaId: string) => string | null;
   /** The site origin for canonical links. */
   siteUrl?: string;
-}
+};
 
 export function bodyDocumentToHtml(document: BodyDocument, opts: HtmlRenderOptions = {}): string {
   const parts: string[] = [];
@@ -691,11 +691,11 @@ function appendBlockMarkdown(block: BodyBlock, lines: string[], depth: number): 
   (block.children ?? []).forEach((c) => appendBlockMarkdown(c, lines, depth + 1));
 }
 
-export interface ChannelPayload {
+export type ChannelPayload = {
   text: string;
   excerpt?: string | null;
   mediaCount: number;
-}
+};
 
 /**
  * Transform the master document into an appropriate payload for a social / text

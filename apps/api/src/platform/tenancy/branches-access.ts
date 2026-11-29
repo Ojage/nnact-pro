@@ -1,11 +1,11 @@
 import { asc, and, eq } from "drizzle-orm";
 import { branchMemberships, branches, db, users } from "@nnact/db";
 
-export interface BranchDTO {
+export type BranchDTO = {
   id: string;
   name: string;
   isDefault: boolean;
-}
+};
 
 export async function branchesForUser(orgId: string, userId: string, role: string): Promise<BranchDTO[]> {
   const [user] = await db

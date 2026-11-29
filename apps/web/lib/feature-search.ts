@@ -2,7 +2,7 @@ import { pickBestScore } from "@/lib/fuzzy";
 import { rolesForRoute, type NavRole } from "@/lib/nav";
 
 /** A discoverable "thing you can do in NNACT" — a page, a list, or a common ability. */
-export interface FeatureCommand {
+export type FeatureCommand = {
   id: string;
   title: string;
   group: string;
@@ -12,7 +12,7 @@ export interface FeatureCommand {
   keywords: string[];
   /** Explicit role allow-list; when absent, the target route's role rules decide. */
   roles?: readonly NavRole[];
-}
+};
 
 export const FEATURE_COMMANDS: FeatureCommand[] = [
   // ── Pages from navigation ──────────────────────────────────────────

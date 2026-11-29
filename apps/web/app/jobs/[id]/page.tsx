@@ -39,13 +39,13 @@ import {
   useUrlTab,
 } from "@/components/console";
 
-interface Appointment {
+type Appointment = {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-}
+};
 
 const TABS = [
   { id: "overview", label: "Overview" },

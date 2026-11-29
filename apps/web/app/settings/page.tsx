@@ -49,7 +49,7 @@ const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
   { label: "Customer experience", tabs: ["messages", "numbering", "portal", "sms"] },
 ];
 
-interface User {
+type User = {
   id: string;
   name: string;
   email: string;
@@ -58,7 +58,7 @@ interface User {
   title: string | null;
   about: string | null;
   profilePictureUrl: string | null;
-}
+};
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>("company");
@@ -1663,10 +1663,10 @@ function TeamTab() {
   );
 }
 
-interface SettingsProps {
+type SettingsProps = {
   settings: BusinessSettingsDTO;
   updateSettings: (settings: BusinessSettingsDTO) => void;
-}
+};
 
 function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab, "team" | "branches"> }) {
   if (tab === "invoice" || tab === "estimate") {

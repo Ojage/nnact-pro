@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { useRouter } from "next/navigation";
 import { currentUser, logout } from "@/lib/api";
 
-export interface SessionUser {
+export type SessionUser = {
   id: string;
   name: string;
   email: string;
@@ -14,16 +14,16 @@ export interface SessionUser {
   profilePictureUrl?: string | null;
   title?: string | null;
   about?: string | null;
-}
+};
 
-export interface SessionUserSession {
+export type SessionUserSession = {
   user: SessionUser | null;
   loading: boolean;
   signingOut: boolean;
   signOut: () => Promise<void>;
   setUser: (user: SessionUser | null) => void;
   refreshUser: () => Promise<void>;
-}
+};
 
 export const SessionContext = createContext<SessionUserSession | null>(null);
 

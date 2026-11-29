@@ -5,14 +5,14 @@
 import type { ConnectionValidationResult, ContentValidationIssue, ProviderCapabilities, PublishRequest, PublishResult, PublishingErrorCode, PublishingProviderPort } from "@nnact/shared";
 import { PROVIDER_CAPABILITIES } from "@nnact/shared";
 
-export interface WebsiteAdapterDeps {
+export type WebsiteAdapterDeps = {
   /**
    * Public marketing/blog origin. Either a literal origin or a resolver, so a
    * misconfigured origin is only reported when the Website channel is actually
    * used rather than whenever the server registers its routes.
    */
   websiteBaseUrl: string | (() => string);
-}
+};
 
 export class WebsitePublishingAdapter implements PublishingProviderPort {
   readonly channel = "WEBSITE" as const;

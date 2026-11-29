@@ -38,11 +38,11 @@ export async function staffLoginWithPhone(phone: string, password: string): Prom
   return await toStoredSession(payload);
 }
 
-export interface OtpRequestResult {
+export type OtpRequestResult = {
   sent: boolean;
   devCode?: string;
   message?: string;
-}
+};
 
 export async function staffRequestOtp(phone: string): Promise<OtpRequestResult> {
   return request<OtpRequestResult>("/api/auth/otp/request", {

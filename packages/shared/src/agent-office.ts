@@ -222,12 +222,12 @@ export function parseAgentOfficeEvent(data: string): AgentOfficeEvent | null {
   }
 }
 
-export interface AgentStatusInput {
+export type AgentStatusInput = {
   enabled: boolean;
   heartbeat: { status: AgentHeartbeatStatus; lastSeenAt: string | Date } | null;
   now: number | Date;
   offlineAfterMs?: number;
-}
+};
 
 /**
  * Paused wins over everything (the owner turned it off). Otherwise a missing

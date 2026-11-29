@@ -5,7 +5,7 @@ import { CURRENCY_CATALOG, DEFAULT_CURRENCY, formatMoney } from "./currency.js";
 export type FieldDocumentKind = "estimate" | "invoice" | "receipt" | "work_order" | "service_plan";
 type DocumentMoney = number;
 
-export interface FieldDocumentBranding {
+export type FieldDocumentBranding = {
   companyName: string;
   logoUrl?: string;
   brandColor?: string;
@@ -16,45 +16,45 @@ export interface FieldDocumentBranding {
   /** e.g. "TPPRR/RC/BUA/2024/B/09" — printed under the logo, above address/contact. */
   registrationNumber?: string | null;
   removeOpenFieldProAttribution?: boolean;
-}
+};
 
-export interface FieldDocumentLineItem {
+export type FieldDocumentLineItem = {
   description: string;
   quantity: number;
   unitPriceCents: DocumentMoney;
   /** e.g. "No.", "LS", "hrs", "m" — printed in the Unit column. */
   unit?: string | null;
-}
+};
 
-export interface FieldDocumentOption {
+export type FieldDocumentOption = {
   id: string;
   label: string;
   selected?: boolean;
   lineItems: FieldDocumentLineItem[];
   pricing?: DocumentPricing;
-}
+};
 
 /** Durable pricing breakdown captured when the document total was computed. */
-export interface DocumentPricing {
+export type DocumentPricing = {
   subtotalCents: number;
   discountCents: number;
   taxCents: number;
   totalCents: number;
   taxLabel?: string;
   discountLabel?: string;
-}
+};
 
 /** Fully programmatic sign-off block — never hardcoded per document. */
-export interface DocumentSignatory {
+export type DocumentSignatory = {
   name?: string | null;
   /** Defaults to "Authorized Signatory" */
   title?: string | null;
   signatureImageUrl?: string | null;
   stampImageUrl?: string | null;
-}
+};
 
 /** A verified appliance/equipment linked to the work, shown on the estimate. */
-export interface DocumentEquipment {
+export type DocumentEquipment = {
   type?: string | null;
   make?: string | null;
   model?: string | null;
@@ -62,9 +62,9 @@ export interface DocumentEquipment {
   capacity?: string | null;
   location?: string | null;
   notes?: string | null;
-}
+};
 
-export interface FieldDocumentData {
+export type FieldDocumentData = {
   kind: FieldDocumentKind;
   number: string;
   status?: string;
@@ -116,7 +116,7 @@ export interface FieldDocumentData {
     /** Show the big "TOTAL: <amount>" line + amount-in-words. */
     showAmountInWords?: boolean;
   };
-}
+};
 
 export function fieldDocumentTitle(kind: FieldDocumentKind): string {
   switch (kind) {
@@ -642,47 +642,47 @@ function escapeHtml(value: string): string {
 // Shared by the web preview (HTML) and the API (PDF generation + email
 // attachment) so a customer document never differs between the two surfaces.
 
-export interface DocumentCustomerLike {
+export type DocumentCustomerLike = {
   name: string;
   email?: string | null;
   phone?: string | null;
   address?: string | null;
   company?: string | null;
-}
+};
 
-export interface DocumentEquipmentLike {
+export type DocumentEquipmentLike = {
   type?: string | null;
   make?: string | null;
   model?: string | null;
   serialNumber?: string | null;
   capacity?: string | null;
   location?: string | null;
-}
+};
 
-export interface DocumentJobLike {
+export type DocumentJobLike = {
   title: string;
   description?: string | null;
   number?: string | null;
   serviceAddress?: string | null;
-}
+};
 
-export interface DocumentLineItemLike {
+export type DocumentLineItemLike = {
   description: string;
   quantity: number;
   unitPrice: number;
   unit?: string | null;
-}
+};
 
-export interface DocumentInvoiceLike {
+export type DocumentInvoiceLike = {
   number: string;
   status: string;
   dueAt?: string | Date | null;
   createdAt?: string | Date | null;
   payments?: { amount: number }[];
   pricing?: DocumentPricingInput | null;
-}
+};
 
-export interface DocumentEstimateLike {
+export type DocumentEstimateLike = {
   id: string;
   number?: string;
   accepted: boolean;
@@ -705,9 +705,9 @@ export interface DocumentEstimateLike {
   revision?: number | null;
   acceptedMethod?: "signature" | "electronic" | "office_approve" | "office_accept" | null;
   options?: Array<{ id: string; label: string; lineItems: DocumentLineItemLike[]; pricing?: DocumentPricingInput | null }>;
-}
+};
 
-export interface DocumentOrgLike {
+export type DocumentOrgLike = {
   name?: string | null;
   logoUrl?: string | null;
   brandColor?: string | null;
@@ -724,7 +724,7 @@ export interface DocumentOrgLike {
   documentTerms?: string[] | null;
   removeOpenFieldProAttribution?: boolean;
   businessSettings?: BusinessSettings | null;
-}
+};
 
 function orgDocumentSignatory(org?: DocumentOrgLike | null, explicit?: DocumentSignatory | null): DocumentSignatory | undefined {
   if (explicit) return explicit;

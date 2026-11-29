@@ -31,7 +31,7 @@ import { normalizeEmail } from "../domain/send-policy.js";
 
 export type DeliverabilityEventKind = "HARD_BOUNCE" | "COMPLAINT";
 
-export interface NormalizedDeliverabilityEvent {
+export type NormalizedDeliverabilityEvent = {
   provider: string;
   externalId: string;
   kind: DeliverabilityEventKind;
@@ -43,7 +43,7 @@ export interface NormalizedDeliverabilityEvent {
   campaignId?: string | null;
   /** Soft bounces are retried by the ESP and must NOT suppress. */
   isPermanent: boolean;
-}
+};
 
 export type DeliverabilityProcessResult =
   | { status: "duplicate" }

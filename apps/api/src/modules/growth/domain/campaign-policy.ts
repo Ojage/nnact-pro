@@ -94,13 +94,13 @@ export function purposeToMessagePurpose(purpose: CampaignPurpose): MessagePurpos
   }
 }
 
-export interface CampaignLike {
+export type CampaignLike = {
   id: string;
   purpose: CampaignPurpose;
   status: CampaignStatus;
   approvedAt?: Date | string | null;
   approvedBy?: string | null;
-}
+};
 
 /**
  * Throws unless the campaign is approved and its purpose may legally use the
@@ -159,7 +159,7 @@ export function outboundIdempotencyKey(
   return `${campaignId}:${recipientId}:${stepNumber}`;
 }
 
-export interface RecipientState {
+export type RecipientState = {
   id: string;
   followUpsSent: number;
   repliedAt?: Date | string | null;
@@ -168,7 +168,7 @@ export interface RecipientState {
   meetingBookedAt?: Date | string | null;
   manuallyStoppedAt?: Date | string | null;
   convertedAt?: Date | string | null;
-}
+};
 
 export function recipientFollowUpState(
   recipient: RecipientState,

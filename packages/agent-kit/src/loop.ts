@@ -5,16 +5,16 @@ import type { AgentLease, AgentLeaseStore } from "./lease.js";
 import { createNoopAgentRunLogger, type AgentRunLogger, type AgentRunLogFields } from "./logger.js";
 import { toErrorMessage } from "./util.js";
 
-export interface AgentWorkResult {
+export type AgentWorkResult = {
   model?: string | null;
   promptVersion?: string | null;
   inputTokens?: number | null;
   outputTokens?: number | null;
   costCents?: number | null;
   output?: Record<string, unknown>;
-}
+};
 
-export interface AgentWorkContext {
+export type AgentWorkContext = {
   lease: AgentLease;
   agentId: AgentId;
   orgId: string;
@@ -23,17 +23,17 @@ export interface AgentWorkContext {
   attempt: number;
   maxAttempts: number;
   signal: AbortSignal;
-}
+};
 
 export type AgentLoopErrorPhase = "tick" | "work" | "renew" | "logger";
 
-export interface AgentLoopErrorContext {
+export type AgentLoopErrorContext = {
   agentId: AgentId;
   phase: AgentLoopErrorPhase;
   leaseKey?: string;
-}
+};
 
-export interface AgentLoopOptions {
+export type AgentLoopOptions = {
   agentId: AgentId;
   store: AgentLeaseStore;
   work: (context: AgentWorkContext) => Promise<AgentWorkResult | undefined>;
@@ -49,9 +49,9 @@ export interface AgentLoopOptions {
   renewTtlMs?: number;
   now?: () => Date;
   onError?: (error: unknown, context: AgentLoopErrorContext) => void;
-}
+};
 
-export interface AgentLoopTickResult {
+export type AgentLoopTickResult = {
   due: number;
   acquired: number;
   completed: number;
@@ -59,14 +59,14 @@ export interface AgentLoopTickResult {
   deadLettered: number;
   denied: number;
   failed: number;
-}
+};
 
-export interface AgentLoop {
+export type AgentLoop = {
   readonly running: boolean;
   start(): void;
   stop(): void;
   tick(): Promise<AgentLoopTickResult>;
-}
+};
 
 function emptyTick(): AgentLoopTickResult {
   return { due: 0, acquired: 0, completed: 0, retried: 0, deadLettered: 0, denied: 0, failed: 0 };

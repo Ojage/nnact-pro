@@ -41,14 +41,14 @@ import { cn } from './utils';
 
 export type DownloadFormat = 'PDF' | 'Excel' | 'XBRL' | 'CSV' | 'XML' | 'JSON';
 
-export interface DownloadReportButtonProps {
+export type DownloadReportButtonProps = {
   onDownload: (format: DownloadFormat) => void | Promise<void>;
   formats?: DownloadFormat[];
   size?: 'sm' | 'default';
   label?: string;
   disabled?: boolean;
   className?: string;
-}
+};
 
 // ============================================================================
 // Format metadata — icon, label, description shown in the dropdown item
