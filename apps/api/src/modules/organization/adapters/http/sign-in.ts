@@ -7,18 +7,22 @@ import {
   hashPassword,
   verifyPassword,
   isStaffClaims,
-  type StaffJwtClaims,
 } from "../../../../platform/auth/credentials.js";
 import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
 import { publicRegistrationEnabled } from "../../../../platform/config/runtime-security.js";
 import { clearSessionCookie, setSessionCookie } from "../../../../platform/auth/session-cookie.js";
 import {
-  ACCESS_TOKEN_TTL_SECONDS,
-  issueRefreshToken,
   revokeAllRefreshTokens,
   revokeRefreshToken,
   rotateRefreshToken,
 } from "../../../../platform/auth/refresh-tokens.js";
+import {
+  WEB_STAFF_SESSION_SECONDS,
+  chosenSandbox,
+  publicUser,
+  signStaffAccessToken,
+  staffAuthResponse,
+} from "../../../../platform/auth/staff-session.js";
 import { normalizePhone } from "../../../communications/index.js";
 import { requestOtp, verifyOtp } from "../../../communications/index.js";
 import { isSmsConfigured } from "../../../communications/index.js";
@@ -129,92 +133,6 @@ const passwordResetVerifyRateLimit = createFixedWindowRateLimit({
     return `password-reset-verify:${requestIpKey(request)}:${identity}`;
   },
 });
-
-const WEB_STAFF_SESSION_SECONDS = 12 * 60 * 60;
-
-function signStaffAccessToken(
-  app: FastifyInstance,
-  user: {
-    id: string;
-    orgId: string;
-    role: string;
-    name: string;
-    email: string;
-    mustChangePassword?: boolean;
-  },
-  expiresInSeconds: number = ACCESS_TOKEN_TTL_SECONDS,
-) {
-  return app.jwt.sign(
-    {
-      aud: "staff",
-      userId: user.id,
-      orgId: user.orgId,
-      role: user.role,
-      name: user.name,
-      email: user.email,
-      mustChangePassword: Boolean(user.mustChangePassword),
-    } satisfies StaffJwtClaims,
-    { expiresIn: expiresInSeconds },
-  );
-}
-
-function publicUser(user: {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-  orgId: string;
-  mustChangePassword?: boolean;
-  title?: string | null;
-  about?: string | null;
-  profilePictureUrl?: string | null;
-}) {
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    role: user.role,
-    orgId: user.orgId,
-    mustChangePassword: Boolean(user.mustChangePassword),
-    title: user.title ?? null,
-    about: user.about ?? null,
-    profilePictureUrl: user.profilePictureUrl ?? null,
-  };
-}
-
-async function staffAuthResponse(
-  app: FastifyInstance,
-  reply: FastifyReply,
-  user: {
-    id: string;
-    orgId: string;
-    role: string;
-    name: string;
-    email: string;
-    mustChangePassword?: boolean;
-  },
-  req: FastifyRequest,
-  setCookie: boolean,
-) {
-  const sessionSeconds = setCookie ? WEB_STAFF_SESSION_SECONDS : ACCESS_TOKEN_TTL_SECONDS;
-  const accessToken = signStaffAccessToken(app, user, sessionSeconds);
-  const refresh = await issueRefreshToken({
-    subjectType: "staff",
-    subjectId: user.id,
-    userAgent: req.headers["user-agent"] ?? null,
-    ipAddress: requestIpKey(req),
-  });
-  if (setCookie) setSessionCookie(reply, accessToken);
-  return {
-    token: accessToken,
-    accessToken,
-    refreshToken: refresh.token,
-    expiresIn: sessionSeconds,
-    user: publicUser(user),
-    orgId: user.orgId,
-    mustChangePassword: Boolean(user.mustChangePassword),
-  };
-}
 
 export async function authRoutes(app: FastifyInstance) {
   app.post("/register", { preHandler: registerRateLimit }, async (req, reply) => {
@@ -475,30 +393,28 @@ export async function authRoutes(app: FastifyInstance) {
     const [user] = await db.select().from(users).where(eq(users.id, rotated.subjectId)).limit(1);
     if (!user?.active || !user.passwordHash) return reply.code(401).send({ error: "account inactive" });
 
-    const accessToken = signStaffAccessToken(app, {
+    const person = {
       id: user.id,
       orgId: user.orgId,
       role: user.role,
       name: user.name,
       email: user.email,
       mustChangePassword: user.mustChangePassword,
-    }, WEB_STAFF_SESSION_SECONDS);
+    };
+    const sandbox = await chosenSandbox(person);
+    const accessToken = signStaffAccessToken(app, person, WEB_STAFF_SESSION_SECONDS, sandbox);
     setSessionCookie(reply, accessToken);
+    const environment = sandbox ? "sandbox" : "production";
     return {
       token: accessToken,
       accessToken,
       refreshToken: rotated.refreshToken,
       expiresIn: WEB_STAFF_SESSION_SECONDS,
-      user: publicUser({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        orgId: user.orgId,
-        mustChangePassword: user.mustChangePassword,
-      }),
-      orgId: user.orgId,
+      user: publicUser(person, environment, sandbox?.sandboxOrgId ?? user.orgId),
+      orgId: sandbox?.sandboxOrgId ?? user.orgId,
+      homeOrgId: user.orgId,
       mustChangePassword: Boolean(user.mustChangePassword),
+      environment,
     };
   });
 
@@ -537,6 +453,7 @@ export async function authRoutes(app: FastifyInstance) {
       .where(eq(users.id, claims.userId))
       .limit(1);
     if (!row) return reply.code(401).send({ error: "unauthorized" });
-    return publicUser(row);
+    const environment = claims.env === "sandbox" ? "sandbox" : "production";
+    return { ...publicUser(row, environment), homeOrgId: claims.homeOrgId ?? row.orgId };
   });
 }
