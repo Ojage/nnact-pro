@@ -14,6 +14,7 @@ import { passwordChangeRequiredGuard } from "./platform/auth/password-change-gua
 import { diagnosticAuthoringGuard } from "./modules/diagnostics/application/diagnostic-authoring-guard.js";
 import { repairBrainAuthorizationGuard } from "./modules/diagnostics/application/repair-brain-authorization.js";
 import { operationalAuthorizationGuard } from "./platform/auth/authorization.js";
+import { environmentSessionHook } from "./platform/environment/session-guard.js";
 import { closeDocumentPdfBrowser } from "./modules/documents/adapters/pdf/render-document-pdf.js";
 import { resolveCorsOrigin, resolveJwtSecret } from "./platform/config/runtime-security.js";
 import { registerRequestIdHook, registerResilienceHooks } from "./platform/http/resilience.js";
@@ -203,6 +204,7 @@ export function buildServer(
   });
   app.addHook("onResponse", async (request) => releaseMutation(request));
   app.addHook("onRequestAbort", async (request) => releaseMutation(request));
+  app.addHook("preHandler", environmentSessionHook);
   app.addHook("preHandler", operationalAuthorizationGuard);
   app.addHook("preHandler", passwordChangeRequiredGuard);
   app.addHook("preHandler", diagnosticAuthoringGuard);

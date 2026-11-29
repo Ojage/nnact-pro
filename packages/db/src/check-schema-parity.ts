@@ -15,6 +15,7 @@ import * as agentOfficeSchema from "./agent-office.js";
 import * as branchesSchema from "./branches.js";
 import * as syncSchema from "./sync.js";
 import * as auditSchema from "./audit.js";
+import * as environmentsSchema from "./environments.js";
 
 const url = process.env.DATABASE_URL?.trim();
 if (!url) throw new Error("DATABASE_URL is required for schema parity checks");
@@ -26,7 +27,7 @@ try {
     where table_schema = 'public'
   `;
   const actualColumns = new Map(actual.map((row) => [`${row.table_name}.${row.column_name}`, row.udt_name]));
-  const schema = { ...coreSchema, ...servicePlanSchema, ...diagnosticSchema, ...financeSchema, ...growthSchema, ...customerPortalSchema, ...agentSchema, ...priceBookSchema, ...dispatchSchema, ...agentOfficeSchema, ...branchesSchema, ...syncSchema, ...auditSchema };
+  const schema = { ...coreSchema, ...servicePlanSchema, ...diagnosticSchema, ...financeSchema, ...growthSchema, ...customerPortalSchema, ...agentSchema, ...priceBookSchema, ...dispatchSchema, ...agentOfficeSchema, ...branchesSchema, ...syncSchema, ...auditSchema, ...environmentsSchema };
   const tables = Object.values(schema).filter((value): value is PgTable => is(value, PgTable));
   const problems: string[] = [];
 

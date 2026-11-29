@@ -89,6 +89,10 @@ export const orgs = pgTable("orgs", {
   publicAddress: text("public_address"),
   removeOpenFieldProAttribution: boolean("remove_openfieldpro_attribution").default(false).notNull(),
   businessSettings: jsonb("business_settings").$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
+  /** 'production' or 'sandbox'. A sandbox org is linked to its production org (migration 0067). */
+  environment: text("environment").$type<"production" | "sandbox">().default("production").notNull(),
+  /** Set only on a sandbox org: the production org it belongs to. */
+  productionOrgId: uuid("production_org_id"),
   updatedAt: updatedAt(),
   createdAt: ts(),
 });
@@ -115,6 +119,12 @@ export const users = pgTable(
     branchAccess: text("branch_access").$type<"all" | "specific">().default("all").notNull(),
     active: boolean("active").default(true).notNull(),
     mustChangePassword: boolean("must_change_password").default(false).notNull(),
+    /** Set only on a sandbox shadow user: the real person it stands for. */
+    productionUserId: uuid("production_user_id"),
+    /** The environment this person last chose; each person chooses independently. */
+    preferredEnvironment: text("preferred_environment").$type<"production" | "sandbox">().default("production").notNull(),
+    /** Whether the owner let this person use the sandbox. Owners always may. */
+    sandboxAccess: boolean("sandbox_access").default(false).notNull(),
     /** Per-user guided-walkthrough progress, keyed by walkthrough id. */
     walkthroughProgress: jsonb("walkthrough_progress")
       .$type<WalkthroughProgressMap>()

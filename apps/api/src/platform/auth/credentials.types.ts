@@ -8,6 +8,11 @@ export interface StaffJwtClaims {
   name?: string;
   email?: string;
   mustChangePassword?: boolean;
+  /** Present only on a sandbox session: orgId/userId are then the sandbox org and shadow user. */
+  env?: "sandbox";
+  /** Sandbox sessions: the person's production organization and user. */
+  homeOrgId?: string;
+  homeUserId?: string;
 }
 
 export interface CustomerJwtClaims {
