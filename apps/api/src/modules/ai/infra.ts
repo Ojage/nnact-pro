@@ -25,7 +25,7 @@ import type {
   AiUsageAnalyticsDTO,
   AiUsageDailyDTO,
 } from "@nnact/shared";
-import { decryptSecret, encryptSecret } from "../publishing/infra/encryption.js";
+import { decryptSecret, encryptSecret } from "../marketing/index.js";
 import { slotKey } from "./domain.js";
 import type { SlotSchedule } from "./domain.js";
 import type {

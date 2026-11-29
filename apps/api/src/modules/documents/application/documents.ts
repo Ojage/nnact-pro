@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "./job-visibility.js";
+import { visibleJobsWhere } from "../../jobs/index.js";
 // Durable PDF documents. HTML is assembled in @nnact/shared (same as web preview),
 // rendered to PDF with Puppeteer, then stored immutably in the documents table.
 import { createHash } from "node:crypto";
@@ -21,10 +21,10 @@ import {
 } from "@nnact/db";
 import { formatDocumentCents, invoiceDocumentData, estimateDocumentData, fieldDocumentTitle, type FieldDocumentData, type DocumentEstimateLike } from "@nnact/shared";
 import { mergeBusinessSettings } from "@nnact/shared";
-import { getOrgLogo, getOrgSignature, getOrgStamp } from "./uploads.js";
-import { renderFieldDocumentPdf } from "./render-document-pdf.js";
+import { getOrgLogo, getOrgSignature, getOrgStamp } from "../../jobs/index.js";
+import { renderFieldDocumentPdf } from "../adapters/pdf/render-document-pdf.js";
 
-export { renderFieldDocumentPdf } from "./render-document-pdf.js";
+export { renderFieldDocumentPdf } from "../adapters/pdf/render-document-pdf.js";
 
 export function documentSha256(buffer: Buffer): string {
   return createHash("sha256").update(buffer).digest("hex");

@@ -12,12 +12,14 @@ import {
   quoteProposals,
 } from "@nnact/db";
 import { receiptExtractionSchema, type PriceObservationStatus } from "@nnact/shared";
-import { verifiedClaims } from "../operational-authorization.js";
-import { resolveOrgId } from "./org.js";
-import { getFinanceReceipt, receiptPublicUrl, saveFinanceReceipt } from "../finance-files.js";
-import { DbAutomationSettingsStore, DbProviderConfigStore } from "../ai/infra.js";
-import { AiProviderRegistry } from "../ai/registry.js";
-import { importHistoricalPrices } from "../price-book/historical.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { canAccessJob } from "../../../../platform/tenancy/job-access.js";
+import { resolveBranchScope } from "../../../../platform/tenancy/branch-scope.js";
+import { getFinanceReceipt, receiptPublicUrl, saveFinanceReceipt } from "../../../finance/index.js";
+import { DbAutomationSettingsStore, DbProviderConfigStore } from "../../../ai/index.js";
+import { AiProviderRegistry } from "../../../ai/index.js";
+import { importHistoricalPrices } from "../../application/historical.js";
 import {
   categoryDTO,
   itemDTO,
@@ -25,9 +27,9 @@ import {
   pricedCandidates,
   proposalDTO,
   rateDTO,
-} from "../price-book/service.js";
-import { matchItemByName } from "../price-book/pricing.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../application/service.js";
+import { matchItemByName } from "../../domain/pricing.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const uuid = z.string().uuid();
 const categoryBody = z.object({
@@ -316,7 +318,12 @@ export async function priceBookRoutes(app: FastifyInstance) {
   app.post("/jobs/:jobId/purchases", async (req, reply) => {
     const claims = await requireRole(req, reply, ["owner", "dispatcher", "secretary", "technician"]);
     if (!claims) return;
+    const scope = await resolveBranchScope(req, reply);
+    if (!scope || reply.sent) return;
     const { jobId } = req.params as { jobId: string };
+    if (!(await canAccessJob(claims.orgId, jobId, claims.role, claims.userId, scope))) {
+      return reply.code(403).send({ error: "job not accessible to this user" });
+    }
     let fields: Record<string, string> = {};
     let fileId: string | null = null;
     if (req.isMultipart()) {

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { jobPatchBody } from "../src/routes/jobs.js";
+import { jobPatchBody } from "../src/modules/jobs/adapters/http/jobs.js";
 
 test("status-only job patches do not synthesize a zero labor cost", () => {
   const parsed = jobPatchBody.parse({ status: "in_progress" });

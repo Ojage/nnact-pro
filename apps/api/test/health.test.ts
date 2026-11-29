@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import type { SQL } from "drizzle-orm";
 import { buildServer } from "../src/server.js";
-import { defaultHealthProbes } from "../src/health.js";
+import { defaultHealthProbes } from "../src/platform/operations/health.js";
 
 const passingProbes = {
   postgres: async () => {},

@@ -9,9 +9,9 @@ import {
   listDocumentHub,
   regenerateDocument,
   type StoredDocument,
-} from "../documents.js";
-import { safeEmitActivity } from "../activities.js";
-import { resolveOrgId } from "./org.js";
+} from "../../application/documents.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 
 function sendPdf(reply: FastifyReply, buffer: Buffer, filename: string) {
   return reply

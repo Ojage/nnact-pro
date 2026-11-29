@@ -11,9 +11,9 @@
 // Resend connection.
 
 import { createTransport } from "nodemailer";
-import { resolveSmtpConfig } from "../mailer.js";
-import { resolveColdTransportConfig, type TransportId } from "./transport-policy.js";
-import type { SenderIdentity } from "./send-policy.js";
+import { resolveSmtpConfig } from "../../communications/index.js";
+import { resolveColdTransportConfig, type TransportId } from "../domain/transport-policy.js";
+import type { SenderIdentity } from "../domain/send-policy.js";
 
 export interface SendGrowthEmailInput {
   orgId: string;

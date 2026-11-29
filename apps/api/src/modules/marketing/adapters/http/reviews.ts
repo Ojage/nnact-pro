@@ -1,9 +1,10 @@
-import { visibleJobsWhere } from "../job-visibility.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { eq, and, desc, sql } from "drizzle-orm";
-import { db, reviews, jobs } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
+import { eq, desc, sql } from "drizzle-orm";
+import { db, reviews } from "@nnact/db";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { canAccessJob } from "../../../../platform/tenancy/job-access.js";
+import { resolveBranchScope } from "../../../../platform/tenancy/branch-scope.js";
 
 const createBody = z.object({
   jobId: z.string().uuid(),
@@ -24,10 +25,13 @@ export async function reviewRoutes(app: FastifyInstance) {
 
   app.post("/", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const scope = await resolveBranchScope(req, reply);
+    if (!scope || reply.sent) return;
     const parsed = createBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
-    const [job] = await db.select().from(jobs).where(visibleJobsWhere(and(eq(jobs.orgId, orgId), eq(jobs.id, parsed.data.jobId))));
-    if (!job) return reply.code(404).send({ error: "job not found" });
+    if (!(await canAccessJob(orgId, parsed.data.jobId, scope.role, scope.userId, scope))) {
+      return reply.code(404).send({ error: "job not found" });
+    }
     const [row] = await db.insert(reviews).values({ orgId, ...parsed.data }).returning();
     return reply.code(201).send(row);
   });

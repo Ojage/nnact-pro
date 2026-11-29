@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { checkHealth, defaultHealthProbes, healthProbeTimeoutMs, type HealthProbe, type HealthProbes } from "../health.js";
-import { verifiedClaims } from "../operational-authorization.js";
+import { verifiedClaims } from "../../auth/authorization.js";
 
 export interface HealthRouteOptions {
   probes?: HealthProbes;

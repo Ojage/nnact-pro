@@ -28,7 +28,8 @@ const WORKER_NAMES: Partial<Record<AgentId, string>> = {
 
 const DEFAULT_AGENT_IDS = Object.values(AGENT_ID).filter((agentId) => WORKER_NAMES[agentId]);
 
-const repoRoot = resolve(fileURLToPath(new URL("../../../../", import.meta.url)));
+// CONSTRAINT: relative to this file (apps/api/src/modules/agents/adapters/process/); update if it moves.
+const repoRoot = resolve(fileURLToPath(new URL("../../../../../../../", import.meta.url)));
 const children = new Map<AgentId, ChildProcess>();
 
 function pipeOutput(stream: NodeJS.ReadableStream | null, logger: SupervisorLogger | undefined, agentId: AgentId, level: "info" | "error") {

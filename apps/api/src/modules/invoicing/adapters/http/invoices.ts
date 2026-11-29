@@ -1,7 +1,7 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
-import { eq, and, asc, desc, ne, sql } from "drizzle-orm";
+import { eq, and, asc, desc, inArray, ne, sql } from "drizzle-orm";
 import { db, invoices, invoiceLineItems, payments, jobs, lineItems, orgs } from "@nnact/db";
 import { mergeBusinessSettings } from "@nnact/shared";
 import {
@@ -12,16 +12,18 @@ import {
   invoiceSnapshotTotal,
   resolvePaymentRules,
   updateInvoiceStatus,
-} from "../invoicing.js";
-import { validateInvoiceCreation } from "../invoice-creation.js";
-import { buildPricingSnapshot } from "../pricing.js";
-import { createFixedWindowRateLimit, requestIpKey } from "../rate-limit.js";
-import { resolvePublicWebUrl } from "../runtime-security.js";
-import { resolveOrgId } from "./org.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeEmitEvent } from "../plugins/bus.js";
-import { isApproverRole, verifiedClaims } from "../operational-authorization.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../domain/invoicing.js";
+import { validateInvoiceCreation } from "../../domain/invoice-creation.js";
+import { buildPricingSnapshot } from "../../domain/pricing.js";
+import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
+import { resolvePublicWebUrl } from "../../../../platform/config/runtime-security.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeEmitEvent } from "../../../plugins/index.js";
+import { isApproverRole, verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { branchJobWhere, jobsInBranchSubquery, resolveBranchScope, type BranchScope } from "../../../../platform/tenancy/branch-scope.js";
+import { scopedInvoice } from "../../../../platform/tenancy/branch-linked.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const createBody = z.object({ jobId: z.string().uuid(), dueAt: z.string().datetime().optional(), discountId: z.string().trim().min(1).max(80).optional() });
 const statusBody = z.object({ status: z.enum(["sent", "void"]) });
@@ -47,16 +49,13 @@ const checkoutRateLimit = createFixedWindowRateLimit({
   },
 });
 
-async function editableInvoice(orgId: string, invoiceId: string) {
-  const [inv] = await db
-    .select({ id: invoices.id, status: invoices.status })
-    .from(invoices)
-    .where(and(eq(invoices.orgId, orgId), eq(invoices.id, invoiceId)));
+async function editableInvoice(orgId: string, invoiceId: string, scope: BranchScope) {
+  const inv = await scopedInvoice(orgId, invoiceId, scope);
   if (!inv || inv.status !== "draft") return null;
   return inv;
 }
 
-async function recomputeInvoiceTotalTx(tx: Pick<typeof db, "select" | "update">, orgId: string, invoiceId: string) {
+async function recomputeInvoiceTotalTx(tx: Pick<typeof db, "select" | "update">, orgId: string, invoiceId: string, scope: BranchScope) {
   const lines = await tx
     .select()
     .from(invoiceLineItems)
@@ -64,7 +63,11 @@ async function recomputeInvoiceTotalTx(tx: Pick<typeof db, "select" | "update">,
   const [invoiceRow] = await tx
     .select({ pricing: invoices.pricing })
     .from(invoices)
-    .where(and(eq(invoices.orgId, orgId), eq(invoices.id, invoiceId)));
+    .where(and(
+      eq(invoices.orgId, orgId),
+      eq(invoices.id, invoiceId),
+      inArray(invoices.jobId, jobsInBranchSubquery(scope)),
+    ));
   const [org] = await tx
     .select({ businessSettings: orgs.businessSettings })
     .from(orgs)
@@ -78,23 +81,34 @@ async function recomputeInvoiceTotalTx(tx: Pick<typeof db, "select" | "update">,
   await tx
     .update(invoices)
     .set({ total: pricing.total, pricing, updatedAt: new Date() })
-    .where(and(eq(invoices.orgId, orgId), eq(invoices.id, invoiceId)));
+    .where(and(
+      eq(invoices.orgId, orgId),
+      eq(invoices.id, invoiceId),
+      inArray(invoices.jobId, jobsInBranchSubquery(scope)),
+    ));
   return pricing.total;
 }
 
 export async function invoiceRoutes(app: FastifyInstance) {
-  app.get("/", async (req) => {
+  app.get("/", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { skip, take } = req.query as { skip?: string; take?: string };
     const s = skip ? parseInt(skip, 10) : 0;
     const t = take ? parseInt(take, 10) : 50;
-    return db.select().from(invoices).where(eq(invoices.orgId, orgId)).orderBy(desc(invoices.createdAt)).limit(t).offset(s);
+    return db.select().from(invoices)
+      .where(and(eq(invoices.orgId, orgId), inArray(invoices.jobId, jobsInBranchSubquery(branchScope))))
+      .orderBy(desc(invoices.createdAt)).limit(t).offset(s);
   });
 
   app.get("/:id", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id } = req.params as { id: string };
-    const [inv] = await db.select().from(invoices).where(and(eq(invoices.orgId, orgId), eq(invoices.id, id)));
+    const [inv] = await db.select().from(invoices)
+      .where(and(eq(invoices.orgId, orgId), eq(invoices.id, id), inArray(invoices.jobId, jobsInBranchSubquery(branchScope))));
     if (!inv) return reply.code(404).send({ error: "not found" });
     // Invoice-owned snapshot lines: the customer document never drifts with later job edits.
     const items = await db
@@ -108,12 +122,14 @@ export async function invoiceRoutes(app: FastifyInstance) {
 
   app.post("/", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const parsed = createBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
 
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`invoice-job:${parsed.data.jobId}`}))`);
-      const [job] = await tx.select().from(jobs).where(visibleJobsWhere(and(eq(jobs.orgId, orgId), eq(jobs.id, parsed.data.jobId))));
+      const [job] = await tx.select().from(jobs).where(visibleJobsWhere(and(branchJobWhere(branchScope), eq(jobs.id, parsed.data.jobId))));
       if (!job) return { kind: "not-found" as const };
 
       const [existing] = await tx
@@ -182,6 +198,8 @@ export async function invoiceRoutes(app: FastifyInstance) {
 
   app.patch("/:id", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id } = req.params as { id: string };
     const parsed = statusBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
@@ -189,7 +207,11 @@ export async function invoiceRoutes(app: FastifyInstance) {
     const [existing] = await db
       .select()
       .from(invoices)
-      .where(and(eq(invoices.orgId, orgId), eq(invoices.id, id)));
+      .where(and(
+        eq(invoices.orgId, orgId),
+        eq(invoices.id, id),
+        inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+      ));
     if (!existing) return reply.code(404).send({ error: "not found" });
 
     let status;
@@ -202,7 +224,11 @@ export async function invoiceRoutes(app: FastifyInstance) {
     await db
       .update(invoices)
       .set({ status, updatedAt: new Date() })
-      .where(and(eq(invoices.orgId, orgId), eq(invoices.id, id)));
+      .where(and(
+        eq(invoices.orgId, orgId),
+        eq(invoices.id, id),
+        inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+      ));
     safeEmitActivity(orgId, "invoice.status_changed", `Invoice ${existing.number} marked ${status}`, {
       jobId: existing.jobId,
     });
@@ -219,42 +245,67 @@ export async function invoiceRoutes(app: FastifyInstance) {
   // leaves the draft state, so the customer document never drifts.
   app.post("/:id/lines", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id } = req.params as { id: string };
     const parsed = lineBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
-    if (!(await editableInvoice(orgId, id))) {
+    if (!(await editableInvoice(orgId, id, branchScope))) {
       return reply.code(409).send({ error: "invoice lines can only be edited while the invoice is a draft" });
     }
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`invoice-payment:${id}`}))`);
+      const [scoped] = await tx
+        .select({ id: invoices.id })
+        .from(invoices)
+        .where(and(
+          eq(invoices.orgId, orgId),
+          eq(invoices.id, id),
+          inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+        ))
+        .limit(1);
+      if (!scoped) return null;
       const [{ count }] = await tx
         .select({ count: sql<number>`count(*)::int` })
         .from(invoiceLineItems)
         .where(eq(invoiceLineItems.invoiceId, id));
       const [line] = await tx.insert(invoiceLineItems).values({ orgId, invoiceId: id, ...parsed.data, position: count }).returning();
-      const total = await recomputeInvoiceTotalTx(tx, orgId, id);
+      const total = await recomputeInvoiceTotalTx(tx, orgId, id, branchScope);
       return { line, total };
     });
+    if (!result) return reply.code(404).send({ error: "not found" });
     return reply.code(201).send({ lineItem: result.line, total: result.total });
   });
 
   app.patch("/:id/lines/:lineId", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id, lineId } = req.params as { id: string; lineId: string };
     const parsed = linePatchBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
-    if (!(await editableInvoice(orgId, id))) {
+    if (!(await editableInvoice(orgId, id, branchScope))) {
       return reply.code(409).send({ error: "invoice lines can only be edited while the invoice is a draft" });
     }
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`invoice-payment:${id}`}))`);
+      const [scoped] = await tx
+        .select({ id: invoices.id })
+        .from(invoices)
+        .where(and(
+          eq(invoices.orgId, orgId),
+          eq(invoices.id, id),
+          inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+        ))
+        .limit(1);
+      if (!scoped) return null;
       const [line] = await tx
         .update(invoiceLineItems)
         .set({ ...parsed.data, updatedAt: new Date() })
         .where(and(eq(invoiceLineItems.orgId, orgId), eq(invoiceLineItems.invoiceId, id), eq(invoiceLineItems.id, lineId)))
         .returning();
       if (!line) return null;
-      const total = await recomputeInvoiceTotalTx(tx, orgId, id);
+      const total = await recomputeInvoiceTotalTx(tx, orgId, id, branchScope);
       return { line, total };
     });
     if (!result) return reply.code(404).send({ error: "line item not found" });
@@ -263,18 +314,30 @@ export async function invoiceRoutes(app: FastifyInstance) {
 
   app.delete("/:id/lines/:lineId", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id, lineId } = req.params as { id: string; lineId: string };
-    if (!(await editableInvoice(orgId, id))) {
+    if (!(await editableInvoice(orgId, id, branchScope))) {
       return reply.code(409).send({ error: "invoice lines can only be edited while the invoice is a draft" });
     }
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`invoice-payment:${id}`}))`);
+      const [scoped] = await tx
+        .select({ id: invoices.id })
+        .from(invoices)
+        .where(and(
+          eq(invoices.orgId, orgId),
+          eq(invoices.id, id),
+          inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+        ))
+        .limit(1);
+      if (!scoped) return null;
       const [line] = await tx
         .delete(invoiceLineItems)
         .where(and(eq(invoiceLineItems.orgId, orgId), eq(invoiceLineItems.invoiceId, id), eq(invoiceLineItems.id, lineId)))
         .returning();
       if (!line) return null;
-      const total = await recomputeInvoiceTotalTx(tx, orgId, id);
+      const total = await recomputeInvoiceTotalTx(tx, orgId, id, branchScope);
       return { total };
     });
     if (!result) return reply.code(404).send({ error: "line item not found" });
@@ -286,13 +349,19 @@ export async function invoiceRoutes(app: FastifyInstance) {
     const claims = await verifiedClaims(req, reply);
     if (!claims || reply.sent) return;
     if (!isApproverRole(claims.role)) return reply.code(403).send({ error: "invoice payments require an approver role" });
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id } = req.params as { id: string };
     const parsed = payBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
 
     const result = await db.transaction(async (tx) => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`invoice-payment:${id}`}))`);
-      const [inv] = await tx.select().from(invoices).where(and(eq(invoices.orgId, orgId), eq(invoices.id, id)));
+      const [inv] = await tx.select().from(invoices).where(and(
+        eq(invoices.orgId, orgId),
+        eq(invoices.id, id),
+        inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+      ));
       if (!inv) return { kind: "not-found" as const };
       const prior = await tx.select().from(payments).where(and(eq(payments.orgId, orgId), eq(payments.invoiceId, id)));
       const priorPaid = prior.reduce((sum, payment) => sum + payment.amount, 0);
@@ -311,7 +380,11 @@ export async function invoiceRoutes(app: FastifyInstance) {
         method: parsed.data.method,
         reference: parsed.data.reference,
       });
-      await tx.update(invoices).set({ status: applied.status }).where(and(eq(invoices.orgId, orgId), eq(invoices.id, id)));
+      await tx.update(invoices).set({ status: applied.status }).where(and(
+        eq(invoices.orgId, orgId),
+        eq(invoices.id, id),
+        inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+      ));
       return { kind: "paid" as const, inv, applied };
     });
 
@@ -348,7 +421,15 @@ export async function invoiceRoutes(app: FastifyInstance) {
 
   app.post("/:id/checkout", { preHandler: checkoutRateLimit }, async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const branchScope = await resolveBranchScope(req, reply);
+    if (!branchScope || reply.sent) return;
     const { id } = req.params as { id: string };
+    const [inv] = await db.select().from(invoices).where(and(
+      eq(invoices.orgId, orgId),
+      eq(invoices.id, id),
+      inArray(invoices.jobId, jobsInBranchSubquery(branchScope)),
+    ));
+    if (!inv) return reply.code(404).send({ error: "not found" });
     const key = process.env.STRIPE_SECRET_KEY;
     const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
     if (!key || !webhookSecret) {
@@ -358,8 +439,6 @@ export async function invoiceRoutes(app: FastifyInstance) {
       });
     }
 
-    const [inv] = await db.select().from(invoices).where(and(eq(invoices.orgId, orgId), eq(invoices.id, id)));
-    if (!inv) return reply.code(404).send({ error: "not found" });
     if (inv.status === "paid" || inv.status === "void") {
       return reply.code(409).send({ error: `cannot create checkout for a ${inv.status} invoice` });
     }

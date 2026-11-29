@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { isStaffClaims } from "./auth.js";
+import { isStaffClaims } from "./credentials.js";
 
 const EXEMPT_PREFIXES = [
   "/api/auth/change-password",

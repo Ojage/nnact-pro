@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { sessionTokenFromCookie } from "./session-cookie.js";
+import { sessionTokenFromCookie } from "../../../../platform/auth/session-cookie.js";
 
 export const CUSTOMER_SESSION_COOKIE_NAME = "NNPcustomerSession";
 

@@ -11,7 +11,7 @@ import {
   emailAssetUrl,
   EMAIL_LOGO_URL,
   EMAIL_HERO_URL,
-} from "../src/emails/layout.js";
+} from "../src/modules/communications/adapters/email/layout.js";
 import {
   renderDocumentMessageHtml,
   renderInvoiceEmailHtml,
@@ -23,7 +23,7 @@ import {
   renderReviewRequestEmailHtml,
   renderPromoEmailHtml,
   renderReopenEmailHtml,
-} from "../src/emails/templates.js";
+} from "../src/modules/communications/adapters/email/templates.js";
 
 const TEST_ENV = { PUBLIC_WEB_URL: "https://pro.nnact.com" } as NodeJS.ProcessEnv;
 

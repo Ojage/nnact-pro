@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { TransportPolicyError } from "../src/growth/transport-policy.js";
-import { assertCampaignSendable } from "../src/growth/campaign-policy.js";
-import { isOrgGrowthSendingPaused } from "../src/growth/pause.js";
+import { TransportPolicyError } from "../src/modules/growth/domain/transport-policy.js";
+import { assertCampaignSendable } from "../src/modules/growth/domain/campaign-policy.js";
+import { isOrgGrowthSendingPaused } from "../src/modules/growth/application/pause.js";
 
 const RESEND_ONLY = {
   SMTP_HOST: "smtp.resend.com",

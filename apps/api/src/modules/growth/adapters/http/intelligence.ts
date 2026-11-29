@@ -27,19 +27,19 @@ import {
   GROWTH_COMPETITOR_REVIEW_STATUS,
   GROWTH_KNOWLEDGE_CATEGORY,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import {
   requireGrowthOwner,
   requireGrowthRead,
   requireGrowthWrite,
-} from "../growth/access.js";
-import { runAutopilotCycle } from "../growth/autopilot-cycle.js";
-import { runAutopilotSimulation } from "../growth/autopilot-sim.js";
-import { getGrowthDeploymentReadiness, growthDeploymentReady } from "../growth/env-readiness.js";
+} from "../../application/access.js";
+import { runAutopilotCycle } from "../../application/autopilot-cycle.js";
+import { runAutopilotSimulation } from "../../application/autopilot-sim.js";
+import { getGrowthDeploymentReadiness, growthDeploymentReady } from "../../application/env-readiness.js";
 import {
   buildComparisonSummary,
   suggestCompetitorsFromWebsite,
-} from "../growth/competitors-intel.js";
+} from "../../domain/competitors-intel.js";
 import {
   autopilotSettingsDto,
   ensureAutopilotSettings,
@@ -47,12 +47,12 @@ import {
   factToDto,
   persistFactProposals,
   recordFactRevision,
-} from "../growth/intelligence-store.js";
-import { ingestDocumentText, ingestWebsite } from "../growth/knowledge-ingest.js";
-import { knowledgeFactKey } from "../growth/knowledge.js";
-import { growthStructuredText } from "../growth/ai-text.js";
-import { classifyInboundReply, REPLY_DRAFT_SYSTEM } from "../growth/reply-assist.js";
-import { filterQuotableFacts } from "../growth/knowledge.js";
+} from "../../application/intelligence-store.js";
+import { ingestDocumentText, ingestWebsite } from "../../domain/knowledge-ingest.js";
+import { knowledgeFactKey } from "../../domain/knowledge.js";
+import { growthStructuredText } from "../../domain/ai-text.js";
+import { classifyInboundReply, REPLY_DRAFT_SYSTEM } from "../../domain/reply-assist.js";
+import { filterQuotableFacts } from "../../domain/knowledge.js";
 
 const uuid = z.string().uuid();
 const trimmed = z.string().trim().min(1);

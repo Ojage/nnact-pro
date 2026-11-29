@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activityQueryParams } from "../src/routes/activities.ts";
+import { activityQueryParams } from "../src/platform/audit/http/activity-routes.ts";
 
 test("organization activity feed is bounded by default", () => {
   assert.deepEqual(activityQueryParams.parse({}), { limit: 50 });

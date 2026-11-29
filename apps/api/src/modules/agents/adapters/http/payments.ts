@@ -21,10 +21,10 @@ import {
   type DueInvoice,
   type PaymentReminderDTO,
 } from "@nnact/shared";
-import { appendEvent } from "../agent-office/events.js";
-import type { StaffJwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { sendSmsTemplate } from "../sms/templates.js";
+import { appendEvent } from "../../application/office/events.js";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { sendSmsTemplate } from "../../../communications/index.js";
 
 const AGENT = "payments-agent";
 const UUID = z.string().uuid();

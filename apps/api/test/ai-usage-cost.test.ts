@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { costCentsForImage, costCentsForTextResult, costCentsForVision } from "../src/ai/usage.js";
+import { costCentsForImage, costCentsForTextResult, costCentsForVision } from "../src/modules/ai/usage.js";
 
 test("cost is never zero, so budget guardrails cannot read a call as free", () => {
   // Every provider call used to record costCents: 0 outside the article write,

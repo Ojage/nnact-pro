@@ -1,16 +1,16 @@
 import type { FastifyInstance } from "fastify";
 import multipart from "@fastify/multipart";
 import { z } from "zod";
-import { eq, and, ne, sql, count } from "drizzle-orm";
-import { db, users } from "@nnact/db";
+import { asc, eq, and, inArray, ne, sql, count } from "drizzle-orm";
+import { branchMemberships, branches, db, users } from "@nnact/db";
 import { buildTeamMemberDefaultPassword } from "@nnact/shared";
-import { hashPassword } from "../auth.js";
-import { normalizePhone } from "../sms/phone.js";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { guardTeamChange, guardTeamCreate, type TeamChange, type UserRole } from "../team-safeguards.js";
-import { saveUserAvatar, deleteUserAvatar } from "../uploads.js";
-import type { JwtClaims } from "../auth.js";
+import { hashPassword } from "../../../../platform/auth/credentials.js";
+import { normalizePhone } from "../../../communications/index.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { guardTeamChange, guardTeamCreate, type TeamChange, type UserRole } from "../../domain/team-safeguards.js";
+import { saveUserAvatar, deleteUserAvatar } from "../../../jobs/index.js";
+import type { JwtClaims } from "../../../../platform/auth/credentials.js";
 import type { CreateTeamMemberResponseDTO, UserDTO } from "@nnact/shared";
 
 const patchUserSchema = z.object({
@@ -29,6 +29,13 @@ const createUserSchema = z.object({
   email: z.string().trim().email().max(320),
   role: z.enum(["dispatcher", "secretary", "technician"]),
 });
+
+const branchAccessSchema = z.object({
+  branchAccess: z.enum(["all", "specific"]),
+  branchIds: z.array(z.string().trim().min(1).max(64)).max(500).optional(),
+});
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toUserDto(row: {
   id: string;
@@ -81,6 +88,99 @@ export async function userRoutes(app: FastifyInstance) {
       .where(and(eq(users.orgId, orgId), eq(users.active, true)))
       .orderBy(users.name);
     return rows.map(toUserDto);
+  });
+
+  app.get("/:id/branch-access", async (req, reply) => {
+    const claims = await verifiedClaims(req, reply);
+    if (!claims || reply.sent) return;
+    if (claims.role !== "owner") return reply.code(403).send({ error: "Only owners can view branch access." });
+    const { id } = req.params as { id: string };
+    if (!UUID.test(id)) return reply.code(400).send({ error: "invalid user id" });
+
+    const [target] = await db
+      .select({ role: users.role, branchAccess: users.branchAccess })
+      .from(users)
+      .where(and(eq(users.id, id), eq(users.orgId, claims.orgId)))
+      .limit(1);
+    if (!target) return reply.code(404).send({ error: "not found" });
+
+    const branchIds = await db
+      .select({ id: branches.publicId })
+      .from(branches)
+      .innerJoin(branchMemberships, eq(branchMemberships.branchId, branches.id))
+      .where(and(eq(branches.orgId, claims.orgId), eq(branchMemberships.userId, id)))
+      .orderBy(asc(branches.name));
+    return {
+      userId: id,
+      branchAccess: target.role === "owner" ? "all" : target.branchAccess,
+      branchIds: target.role === "owner" ? [] : branchIds.map((branch) => branch.id),
+    };
+  });
+
+  app.patch("/:id/branch-access", async (req, reply) => {
+    const claims = await verifiedClaims(req, reply);
+    if (!claims || reply.sent) return;
+    if (claims.role !== "owner") return reply.code(403).send({ error: "Only owners can change branch access." });
+    const { id } = req.params as { id: string };
+    if (!UUID.test(id)) return reply.code(400).send({ error: "invalid user id" });
+
+    const parsed = branchAccessSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    const { branchAccess } = parsed.data;
+    if (branchAccess === "specific" && parsed.data.branchIds === undefined) {
+      return reply.code(400).send({ error: "branchIds is required for specific access" });
+    }
+    if (branchAccess === "all" && parsed.data.branchIds?.length) {
+      return reply.code(400).send({ error: "branchIds must be empty for all access" });
+    }
+    const requestedBranchIds = Array.from(new Set(parsed.data.branchIds ?? []));
+
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${claims.orgId} || ':branch-access:' || ${id}))`);
+      const [target] = await tx
+        .select({ role: users.role })
+        .from(users)
+        .where(and(eq(users.id, id), eq(users.orgId, claims.orgId)))
+        .limit(1);
+      if (!target) return { status: 404 as const, body: { error: "not found" } };
+      if (target.role === "owner" && branchAccess === "specific") {
+        return { status: 400 as const, body: { error: "Owners always have access to all branches." } };
+      }
+
+      let allowedBranches: { id: string; publicId: string }[] = [];
+      if (branchAccess === "specific" && requestedBranchIds.length > 0) {
+        allowedBranches = await tx
+          .select({ id: branches.id, publicId: branches.publicId })
+          .from(branches)
+          .where(and(eq(branches.orgId, claims.orgId), inArray(branches.publicId, requestedBranchIds)));
+        const found = new Set(allowedBranches.map((branch) => branch.publicId));
+        const missing = requestedBranchIds.filter((branchId) => !found.has(branchId));
+        if (missing.length) {
+          return {
+            status: 400 as const,
+            body: { error: `unknown branch: ${missing.slice(0, 3).join(", ")}` },
+          };
+        }
+      }
+
+      await tx.delete(branchMemberships).where(eq(branchMemberships.userId, id));
+      if (allowedBranches.length) {
+        await tx.insert(branchMemberships).values(
+          allowedBranches.map((branch) => ({ userId: id, branchId: branch.id })),
+        );
+      }
+      await tx.update(users).set({ branchAccess }).where(and(eq(users.id, id), eq(users.orgId, claims.orgId)));
+      return {
+        status: 200 as const,
+        body: {
+          userId: id,
+          branchAccess,
+          branchIds: allowedBranches.map((branch) => branch.publicId),
+        },
+      };
+    });
+
+    return reply.code(result.status).send(result.body);
   });
 
   app.post("/", async (req, reply) => {

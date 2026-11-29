@@ -2,8 +2,10 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { eq, and, desc } from "drizzle-orm";
 import { db, activities } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
+import { resolveOrgId } from "../../tenancy/org-context.js";
 import { safeEmitActivity } from "../activities.js";
+import { canAccessJob } from "../../tenancy/job-access.js";
+import { resolveBranchScope } from "../../tenancy/branch-scope.js";
 
 // A bare request is the organization-scoped recent feed used by the customer
 // directory. The mandatory cap prevents an unbounded organization timeline.
@@ -53,10 +55,16 @@ export async function activityRoutes(app: FastifyInstance) {
     const orgId = await resolveOrgId(req);
     const parsed = createBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    const scope = await resolveBranchScope(req, reply);
+    if (!scope || reply.sent) return;
+    if (parsed.data.jobId && !(await canAccessJob(orgId, parsed.data.jobId, scope.role, scope.userId, scope))) {
+      return reply.code(403).send({ error: "job not accessible to this user" });
+    }
 
     await safeEmitActivity(orgId, parsed.data.kind, parsed.data.summary, {
       customerId: parsed.data.customerId,
       jobId: parsed.data.jobId,
+      scope,
     });
     return reply.code(201).send({ ok: true });
   });

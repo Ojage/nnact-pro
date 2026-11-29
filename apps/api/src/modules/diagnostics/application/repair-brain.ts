@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "./job-visibility.js";
+import { visibleJobsWhere } from "../../jobs/index.js";
 /**
  * NNACT Institutional Repair Brain — business logic.
  */

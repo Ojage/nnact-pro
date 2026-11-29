@@ -4,7 +4,7 @@
 import { and, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { appointments, db, jobs, repairOutcomes, serviceVisits, technicianProfiles, technicianSkills, users } from "@nnact/db";
 import type { DispatchEligibleJob, DispatchRankingInput, DispatchRankingTechnician } from "@nnact/shared";
-import { buildDispatchJobFingerprint } from "./ranking.js";
+import { buildDispatchJobFingerprint } from "../domain/ranking.js";
 
 /** A visit with no end time is assumed to take this long. */
 const DEFAULT_VISIT_MS = 2 * 3_600_000;

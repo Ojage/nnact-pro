@@ -2,9 +2,9 @@ import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { db, growthExpleeImportRuns, growthProspects } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { requireGrowthOwner, requireGrowthRead } from "../growth/access.js";
-import { fetchExpleeProspects } from "../growth/explee-import.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { requireGrowthOwner, requireGrowthRead } from "../../application/access.js";
+import { fetchExpleeProspects } from "../../domain/explee-import.js";
 
 export async function growthImportRoutes(app: FastifyInstance) {
   app.get("/import/explee/preview", async (req, reply) => {

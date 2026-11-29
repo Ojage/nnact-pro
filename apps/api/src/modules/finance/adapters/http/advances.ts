@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { sql, eq, and, inArray, desc, lt } from "drizzle-orm";
@@ -19,17 +19,17 @@ import type {
   AdvanceSettlementDTO,
 } from "@nnact/shared";
 import { ADVANCE_STATUS, REIMBURSEMENT_STATUS } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole, officeWriter, withFinanceNumber } from "../finance-utils.js";
-import { validateOrgIds } from "../finance-validate.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeNotifyUser } from "../notify-user.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole, officeWriter, withFinanceNumber } from "../../application/finance-utils.js";
+import { validateOrgIds } from "../../application/finance-validate.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeNotifyUser } from "../../../communications/index.js";
 import {
   notifyAdvanceRequestedToOffice,
   notifyReimbursementSubmittedToOffice,
-} from "../notify-office.js";
-import { saveFinanceReceipt, receiptPublicUrl } from "../finance-files.js";
+} from "../../../communications/index.js";
+import { saveFinanceReceipt, receiptPublicUrl } from "../storage/finance-files.js";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Cash advances

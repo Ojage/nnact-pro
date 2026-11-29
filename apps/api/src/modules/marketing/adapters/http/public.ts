@@ -1,4 +1,5 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
+import { defaultBranchIdForOrg } from "../../../../platform/tenancy/branch-scope.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
@@ -11,16 +12,16 @@ import {
   type NewsletterSubscribeDTO,
   type NewsletterUnsubscribeDTO,
 } from "@nnact/shared";
-import { createFixedWindowRateLimit, requestIpKey } from "../rate-limit.js";
-import { getOrgLogo, getOrgSignature, getOrgStamp, getUserAvatar } from "../uploads.js";
-import { resolveDefaultOrgId } from "../runtime-security.js";
-import { hashPortalToken } from "../portal-links.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeEmitEvent } from "../plugins/bus.js";
-import { safeNotifyUser } from "../notify-user.js";
-import { resolveCategorySender, sendEmail } from "../mailer.js";
-import { renderBookingConfirmationEmailHtml, renderNewsletterWelcomeEmailHtml } from "../emails/templates.js";
-import { bookingConfigForOrg, marketingProfileForOrg } from "../public-marketing.js";
+import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
+import { getOrgLogo, getOrgSignature, getOrgStamp, getUserAvatar } from "../../../jobs/index.js";
+import { resolveDefaultOrgId } from "../../../../platform/config/runtime-security.js";
+import { hashPortalToken } from "../../../customer-portal/index.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeEmitEvent } from "../../../plugins/index.js";
+import { safeNotifyUser } from "../../../communications/index.js";
+import { resolveCategorySender, sendEmail } from "../../../communications/index.js";
+import { renderBookingConfirmationEmailHtml, renderNewsletterWelcomeEmailHtml } from "../../../communications/index.js";
+import { bookingConfigForOrg, marketingProfileForOrg } from "../../application/public-marketing.js";
 
 const bookBody = z.object({
   name: z.string().trim().min(1).max(200),
@@ -428,6 +429,7 @@ async function submitPublicBooking(
       .insert(jobs)
       .values({
         orgId,
+        branchId: await defaultBranchIdForOrg(orgId),
         customerId: customer.id,
         propertyId,
         title,

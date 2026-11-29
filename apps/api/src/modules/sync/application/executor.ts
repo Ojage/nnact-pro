@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { z } from "zod";
 
@@ -10,10 +10,10 @@ import type {
   SyncErrorKind,
 } from "@nnact/shared";
 import type { JobStatus } from "@nnact/shared";
-import type { UserRole } from "../operational-authorization.js";
-import { nextJobStatus } from "../job-lifecycle.js";
-import { createJobInOrg } from "../job-creation.js";
-import { patchOf } from "../zod-patch.js";
+import type { UserRole } from "../../../platform/auth/authorization.js";
+import { nextJobStatus } from "../../jobs/index.js";
+import { createJobInOrg } from "../../jobs/index.js";
+import { patchOf } from "../../../platform/validation/zod-patch.js";
 
 type Db = NodePgDatabase<typeof dbSchema>;
 type Tx = any;
@@ -21,10 +21,20 @@ type Tx = any;
 export interface SyncActor {
   role: UserRole;
   userId: string;
+  branchId?: string;
 }
 
 function err(opId: string, kind: SyncErrorKind, message: string): SyncResultDTO {
   return { opId, ok: false, error: { kind, message } };
+}
+
+async function executeRows(tx: Tx, query: SQL): Promise<Array<Record<string, unknown>>> {
+  const result = await tx.execute(query);
+  if (Array.isArray(result)) return result;
+  if (result && typeof result === "object" && "rows" in result && Array.isArray(result.rows)) {
+    return result.rows;
+  }
+  return [];
 }
 
 function conflict(opId: string, currentVersion: number): SyncResultDTO {
@@ -131,11 +141,56 @@ const TABLES: Record<SyncOpTable, any> = {
   payments: dbSchema.payments,
 };
 
+const JOB_LINKED_TABLES = new Set(["line_items", "appointments", "estimates", "invoices"]);
+
+function jobLinkedBranchPredicate(
+  tableName: string,
+  table: any,
+  orgId: string,
+  branchId?: string,
+): SQL | undefined {
+  if (!branchId || !JOB_LINKED_TABLES.has(tableName)) return undefined;
+  return sql`EXISTS (SELECT 1 FROM jobs j WHERE j.id = ${table.jobId} AND j.org_id = ${orgId} AND j.branch_id = ${branchId})`;
+}
+
 async function rowBelongsToOrg(tx: Tx, tableName: string, id: string, orgId: string) {
-  const { rows } = await tx.execute(
+  const rows = await executeRows(
+    tx,
     sql`SELECT id FROM ${sql.identifier(tableName)} WHERE id = ${id} AND org_id = ${orgId} LIMIT 1`,
   );
   return rows.length > 0;
+}
+
+async function rowInScope(
+  tx: Tx,
+  tableName: string,
+  id: string,
+  orgId: string,
+  branchId?: string,
+) {
+  if (!branchId) return rowBelongsToOrg(tx, tableName, id, orgId);
+  if (tableName === "jobs") {
+    const rows = await executeRows(
+      tx,
+      sql`SELECT id FROM jobs WHERE id = ${id} AND org_id = ${orgId} AND branch_id = ${branchId} LIMIT 1`,
+    );
+    return rows.length > 0;
+  }
+  if (JOB_LINKED_TABLES.has(tableName)) {
+    const rows = await executeRows(
+      tx,
+      sql`SELECT t.id FROM ${sql.identifier(tableName)} t INNER JOIN jobs j ON j.id = t.job_id WHERE t.id = ${id} AND t.org_id = ${orgId} AND j.branch_id = ${branchId} LIMIT 1`,
+    );
+    return rows.length > 0;
+  }
+  if (tableName === "payments") {
+    const rows = await executeRows(
+      tx,
+      sql`SELECT p.id FROM payments p INNER JOIN invoices i ON i.id = p.invoice_id INNER JOIN jobs j ON j.id = i.job_id WHERE p.id = ${id} AND p.org_id = ${orgId} AND j.branch_id = ${branchId} LIMIT 1`,
+    );
+    return rows.length > 0;
+  }
+  return rowBelongsToOrg(tx, tableName, id, orgId);
 }
 
 async function validateReferences(
@@ -143,6 +198,7 @@ async function validateReferences(
   orgId: string,
   table: SyncOpTable,
   data: Record<string, unknown>,
+  branchId?: string,
 ) {
   const checks: Array<[string, string, unknown]> = [];
   if (table === "jobs" && data.customerId) checks.push(["customers", "customerId", data.customerId]);
@@ -154,7 +210,7 @@ async function validateReferences(
   if (table === "payments" && data.invoiceId) checks.push(["invoices", "invoiceId", data.invoiceId]);
 
   for (const [referenceTable, field, value] of checks) {
-    if (typeof value !== "string" || !(await rowBelongsToOrg(tx, referenceTable, value, orgId))) {
+    if (typeof value !== "string" || !(await rowInScope(tx, referenceTable, value, orgId, branchId))) {
       throw new Error(`reference validation failed for ${field}`);
     }
   }
@@ -169,7 +225,8 @@ async function technicianCanApply(
   if (actor.role !== "technician") return null;
 
   if (op.table === "jobs") {
-    const { rows } = await tx.execute(
+    const rows = await executeRows(
+      tx,
       sql`SELECT assigned_to, status FROM jobs WHERE id = ${op.entityId} AND org_id = ${orgId} LIMIT 1`,
     );
     const current = rows[0] as { assigned_to?: string | null; status?: string } | undefined;
@@ -185,13 +242,15 @@ async function technicianCanApply(
   if (op.table === "line_items") {
     let jobId = op.type === "create" ? op.payload.jobId : undefined;
     if (typeof jobId !== "string") {
-      const { rows } = await tx.execute(
+      const rows = await executeRows(
+        tx,
         sql`SELECT job_id FROM line_items WHERE id = ${op.entityId} AND org_id = ${orgId} LIMIT 1`,
       );
       jobId = (rows[0] as { job_id?: string } | undefined)?.job_id;
     }
     if (typeof jobId !== "string") return "line item job not found in this organization";
-    const { rows } = await tx.execute(
+    const rows = await executeRows(
+      tx,
       sql`SELECT assigned_to FROM jobs WHERE id = ${jobId} AND org_id = ${orgId} LIMIT 1`,
     );
     const assignedTo = (rows[0] as { assigned_to?: string | null } | undefined)?.assigned_to;
@@ -214,6 +273,7 @@ async function createJobWithNumber(
 ): Promise<void> {
   await createJobInOrg(tx, {
     orgId,
+    branchId: actor.branchId,
     actorUserId: actor.userId,
     id: entityId,
     values: payload as Parameters<typeof createJobInOrg>[1]["values"],
@@ -255,6 +315,10 @@ async function applyOne(
   if (!table) return err(op.opId, "validation", `unknown table: ${op.table}`);
   const database = tx as Tx;
 
+  if (op.type !== "create" && actor.branchId && !(await rowInScope(database, op.table, op.entityId, orgId, actor.branchId))) {
+    return err(op.opId, "validation", "not found in this branch");
+  }
+
   const technicianDenial = await technicianCanApply(database, orgId, actor, op);
   if (technicianDenial) return err(op.opId, "validation", technicianDenial);
 
@@ -263,7 +327,7 @@ async function applyOne(
     if (!parsed.success) {
       return err(op.opId, "validation", `payload parse: ${parsed.error.issues[0]?.message ?? "invalid"}`);
     }
-    await validateReferences(database, orgId, op.table, parsed.data as Record<string, unknown>);
+    await validateReferences(database, orgId, op.table, parsed.data as Record<string, unknown>, actor.branchId);
     if (op.table === "jobs") {
       await createJobWithNumber(database, orgId, op.entityId, actor, parsed.data as Record<string, unknown>);
       return { opId: op.opId, ok: true };
@@ -282,7 +346,8 @@ async function applyOne(
     return err(op.opId, "validation", "baseVersion required for update/delete");
   }
 
-  const { rows } = await database.execute(
+  const rows = await executeRows(
+    database,
     sql`SELECT version, status FROM ${sql.identifier(op.table)} WHERE id = ${op.entityId} AND org_id = ${orgId} LIMIT 1`,
   );
 
@@ -300,7 +365,7 @@ async function applyOne(
     if (!parsed.success) {
       return err(op.opId, "validation", `payload parse: ${parsed.error.issues[0]?.message ?? "invalid"}`);
     }
-    await validateReferences(database, orgId, op.table, parsed.data as Record<string, unknown>);
+    await validateReferences(database, orgId, op.table, parsed.data as Record<string, unknown>, actor.branchId);
 
     // Lifecycle: enforce the transition matrix for every role (not just
     // technicians) so the offline sync path cannot bypass the state machine.
@@ -311,19 +376,21 @@ async function applyOne(
       }
     }
 
+    const conditions = [
+      eq(table.id, op.entityId),
+      eq(table.orgId, orgId),
+      eq(table.version, op.baseVersion),
+    ];
+    const branchCondition = jobLinkedBranchPredicate(op.table, table, orgId, actor.branchId);
+    if (branchCondition) conditions.push(branchCondition);
     const returned = await database
       .update(table)
       .set(parsed.data as Record<string, unknown>)
-      .where(
-        and(
-          eq(table.id, op.entityId),
-          eq(table.orgId, orgId),
-          eq(table.version, op.baseVersion),
-        ),
-      )
+      .where(and(...conditions))
       .returning({ version: table.version });
     if (!Array.isArray(returned) || returned.length === 0) {
-      const { rows: latestRows } = await database.execute(
+      const latestRows = await executeRows(
+        database,
         sql`SELECT version FROM ${sql.identifier(op.table)} WHERE id = ${op.entityId} AND org_id = ${orgId} LIMIT 1`,
       );
       const latest = latestRows[0] as { version?: number } | undefined;
@@ -349,15 +416,16 @@ async function applyOne(
     return { opId: op.opId, ok: true };
   }
 
+  const conditions = [
+    eq(table.id, op.entityId),
+    eq(table.orgId, orgId),
+    eq(table.version, op.baseVersion),
+  ];
+  const branchCondition = jobLinkedBranchPredicate(op.table, table, orgId, actor.branchId);
+  if (branchCondition) conditions.push(branchCondition);
   const returned = await database
     .delete(table)
-    .where(
-      and(
-        eq(table.id, op.entityId),
-        eq(table.orgId, orgId),
-        eq(table.version, op.baseVersion),
-      ),
-    )
+    .where(and(...conditions))
     .returning({ version: table.version });
   if (!Array.isArray(returned) || returned.length === 0) {
     const { rows: latestRows } = await database.execute(

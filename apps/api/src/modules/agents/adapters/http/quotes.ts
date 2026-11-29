@@ -12,9 +12,9 @@ import {
   type AgentJwtClaims,
   type AgentScope,
 } from "@nnact/shared";
-import { verifiedClaims } from "../operational-authorization.js";
-import { createEstimateInOrg } from "../estimate-creation.js";
-import { pricedCandidates, priceSelections, proposalDTO, totalsFromLines } from "../price-book/service.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { createEstimateInOrg } from "../../../estimates/index.js";
+import { pricedCandidates, priceSelections, proposalDTO, totalsFromLines } from "../../../price-book/index.js";
 
 const uuid = z.string().uuid();
 

@@ -25,7 +25,7 @@ import {
   portalLinkEncryptionKey,
   portalLinkExpiry,
   portalLinkStatus,
-} from "../portal-links.js";
+} from "../../domain/portal-links.js";
 import {
   assertEstimateBelongsToCustomer,
   assertPortalLinkActive,
@@ -33,16 +33,16 @@ import {
   requirePortalScope,
   resolveActivePortalLink,
   touchPortalLink,
-} from "../portal-session.js";
-import { createFixedWindowRateLimit, requestIpKey } from "../rate-limit.js";
-import { resolveJwtSecret, resolvePublicCustomerUrl } from "../runtime-security.js";
-import { resolveOrgId } from "./org.js";
-import { safeEmitActivity } from "../activities.js";
-import { renderMessageTemplate } from "../message-templates.js";
-import { resolveCategorySender, resolveSmtpConfig, sendEmail } from "../mailer.js";
-import { renderPortalLinkEmailHtml } from "../emails/templates.js";
-import { nextEstimateLifecycle } from "./estimates.js";
-import { createDepositInvoiceTx } from "../estimate-approval.js";
+} from "../../application/portal-session.js";
+import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
+import { resolveJwtSecret, resolvePublicCustomerUrl } from "../../../../platform/config/runtime-security.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { renderMessageTemplate } from "../../../communications/index.js";
+import { resolveCategorySender, resolveSmtpConfig, sendEmail } from "../../../communications/index.js";
+import { renderPortalLinkEmailHtml } from "../../../communications/index.js";
+import { nextEstimateLifecycle } from "../../../estimates/index.js";
+import { createDepositInvoiceTx } from "../../../estimates/index.js";
 
 const createLinkBody = z.object({
   customerId: z.string().uuid(),
@@ -86,7 +86,11 @@ const portalCheckoutRateLimit = createFixedWindowRateLimit({
   },
 });
 
-function assertEstimateApprovalAllowed(input: {
+/**
+ * WHY: the portal is stricter than staff approval: only a `sent` estimate can
+ * be approved there, and the messages are written for customers.
+ */
+function assertPortalEstimateApprovalAllowed(input: {
   status: string;
   expiresAt: Date | null;
   signatureRequired: boolean;
@@ -367,7 +371,7 @@ export async function portalRoutes(app: FastifyInstance) {
           nextEstimateLifecycle(estimate.status, estimate.selectedOptionId, option.id);
           return { kind: "approved" as const, estimate };
         }
-        assertEstimateApprovalAllowed({
+        assertPortalEstimateApprovalAllowed({
           status: estimate.status,
           expiresAt: estimate.expiresAt,
           signatureRequired: active!.settings.estimate.signatureRequired,

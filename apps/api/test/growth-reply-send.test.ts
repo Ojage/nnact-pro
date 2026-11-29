@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { replyIdempotencyKey } from "../src/growth/reply-send.js";
-import { TRANSPORT_PERMITTED_PURPOSES, transportForPurpose, transportPermitsPurpose } from "../src/growth/transport-policy.js";
-import { purposeToMessagePurpose } from "../src/growth/campaign-policy.js";
+import { replyIdempotencyKey } from "../src/modules/growth/application/reply-send.js";
+import { TRANSPORT_PERMITTED_PURPOSES, transportForPurpose, transportPermitsPurpose } from "../src/modules/growth/domain/transport-policy.js";
+import { purposeToMessagePurpose } from "../src/modules/growth/domain/campaign-policy.js";
 
 test("the same body on the same thread is the same idempotency key", () => {
   const a = replyIdempotencyKey("thread-1", "Thanks, that works for us.");

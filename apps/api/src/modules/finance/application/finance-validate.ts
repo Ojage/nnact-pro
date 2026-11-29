@@ -1,10 +1,12 @@
-import { visibleJobsWhere } from "./job-visibility.js";
+import { visibleJobsWhere } from "../../jobs/index.js";
 // Finance domain referential-integrity checks. Every user-supplied FK is
 // validated against the org before insert/update so finance records can never
 // reference rows from another tenant (IDOR/tenant-isolation guard).
 
 import { eq, and, inArray } from "drizzle-orm";
 import { db, expenseCategories, costCenters, jobs, equipment, users } from "@nnact/db";
+import { canAccessJob } from "../../../platform/tenancy/job-access.js";
+import type { BranchScope } from "../../../platform/tenancy/branch-scope.js";
 
 interface RefIds {
   categoryId?: string | null;
@@ -23,7 +25,11 @@ interface ValidationErr {
   error: string;
 }
 
-export async function validateOrgIds(orgId: string, refs: RefIds): Promise<ValidationOk | ValidationErr> {
+export async function validateOrgIds(
+  orgId: string,
+  refs: RefIds,
+  scope?: BranchScope,
+): Promise<ValidationOk | ValidationErr> {
   if (refs.categoryId) {
     const [cat] = await db
       .select({ id: expenseCategories.id })
@@ -44,6 +50,9 @@ export async function validateOrgIds(orgId: string, refs: RefIds): Promise<Valid
       .from(jobs)
       .where(visibleJobsWhere(and(eq(jobs.orgId, orgId), eq(jobs.id, refs.jobId))));
     if (!job) return { ok: false, error: "jobId does not exist in this org" };
+    if (scope && !(await canAccessJob(orgId, refs.jobId, scope.role, scope.userId, scope))) {
+      return { ok: false, error: "jobId does not exist in this branch" };
+    }
   }
   if (refs.equipmentId) {
     const [eqRow] = await db

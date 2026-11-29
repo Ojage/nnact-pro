@@ -5,9 +5,9 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { AI_PROVIDERS, AI_SLOTS, AI_RUN_STATES } from "@nnact/shared";
 import type { AiProviderId } from "@nnact/shared";
-import { verifiedClaims } from "../operational-authorization.js";
-import { resolveOrgId } from "../routes/org.js";
-import { createAutomationEngine } from "./engine.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { createAutomationEngine } from "../../engine.js";
 
 const providerParam = z.object({ provider: z.string() });
 const providerBody = z.object({

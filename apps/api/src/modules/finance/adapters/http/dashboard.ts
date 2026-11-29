@@ -18,12 +18,12 @@ import {
 } from "@nnact/db";
 import type { FinanceDashboardDTO, JobCostingDTO, ExpenseDTO, SupplierBillDTO } from "@nnact/shared";
 import { mergeBusinessSettings } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole, officeWriter } from "../finance-utils.js";
-import { monthKey, periodRange, hydrateBudgets } from "./finance-budgets.js";
-import { hydrate as hydrateExpenses } from "./finance-expenses.js";
-import { hydrate as hydrateBills } from "./finance-bills.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole, officeWriter } from "../../application/finance-utils.js";
+import { monthKey, periodRange, hydrateBudgets } from "./budgets.js";
+import { hydrate as hydrateExpenses } from "./expenses.js";
+import { hydrate as hydrateBills } from "./bills.js";
 
 export async function jobCosting(orgId: string, jobId?: string): Promise<JobCostingDTO[]> {
   const jobConds = [eq(jobs.orgId, orgId)];

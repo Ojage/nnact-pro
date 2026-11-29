@@ -14,7 +14,7 @@ const CAMPAIGN = "33333333-3333-4333-8333-333333333333";
 
 const runCampaignSend = mock.fn();
 
-mock.module("../src/growth/outbound.js", {
+mock.module("../src/modules/growth/application/outbound.js", {
   // namedExports rather than exports: the latter is only honoured by the Node 24
   // module-mocks API, and CI runs Node 22 where it silently mocks nothing.
   namedExports: {
@@ -24,7 +24,7 @@ mock.module("../src/growth/outbound.js", {
   },
 });
 
-const { growthCampaignRoutes } = await import("../src/routes/growth-campaigns.js");
+const { growthCampaignRoutes } = await import("../src/modules/growth/adapters/http/campaigns.js");
 
 function staffToken(app: ReturnType<typeof Fastify>) {
   return app.jwt.sign({

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { agentHeartbeats, agentLogLines, agentRunSteps, agentRuns, db } from "@nnact/db";
 import { AGENT_HEARTBEAT_STATUSES, AGENT_LOG_LEVELS, AGENT_RUN_STATES, type AgentId } from "@nnact/shared";
 import { appendEvent } from "./events.js";
-import { redactLine, redactText } from "./redact.js";
+import { redactLine, redactText } from "../../domain/redact.js";
 import { logDTO, stepDTO } from "./service.js";
 
 const label = z.string().trim().min(1).max(120);

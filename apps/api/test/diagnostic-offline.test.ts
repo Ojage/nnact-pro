@@ -4,7 +4,7 @@ import {
   diagnosticOfflineBatchSchema,
   diagnosticOfflineJobStatusOp,
   diagnosticOfflineSessionCreateOp,
-} from "../src/routes/diagnostic-offline.js";
+} from "../src/modules/diagnostics/adapters/http/diagnostic-offline.js";
 
 const validCreate = {
   opId: "op-create-1",

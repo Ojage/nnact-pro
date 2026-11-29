@@ -3,9 +3,9 @@ import { z } from "zod";
 import { and, count, eq, gte } from "drizzle-orm";
 import { db, agentMedia, conversations, messages } from "@nnact/db";
 import { normalizePhone } from "@nnact/shared";
-import { detectLanguage, detectSafetyFlags, notifySafetyFlag } from "../agent/intake.js";
-import { storeAgentMedia } from "../agent/media-storage.js";
-import { downloadWhatsappMedia, getWhatsappConfig, verifyWhatsappSignature } from "../agent/whatsapp.js";
+import { detectLanguage, detectSafetyFlags, notifySafetyFlag } from "../../application/intake.js";
+import { storeAgentMedia } from "../storage/media-storage.js";
+import { downloadWhatsappMedia, getWhatsappConfig, verifyWhatsappSignature } from "../whatsapp/whatsapp.js";
 import type { AgentMessageMediaRef } from "@nnact/db";
 
 const orgParam = z.string().uuid();

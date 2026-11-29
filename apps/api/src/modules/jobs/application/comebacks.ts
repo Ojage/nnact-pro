@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "./job-visibility.js";
+import { visibleJobsWhere } from "../adapters/db/job-visibility.js";
 // Comeback module shared helpers: org policy access, concurrency-safe case
 // numbering, comeback-job number allocation, and small DTO assembly. Money is
 // integer cents; all role logic goes through `isOfficeRole`/`verifiedClaims`.
@@ -7,8 +7,8 @@ import { sql, eq, max } from "drizzle-orm";
 import { db, orgs, jobs } from "@nnact/db";
 import type { BusinessSettings, ComebackSettings } from "@nnact/shared";
 import { mergeBusinessSettings, DEFAULT_COMEBACK_SETTINGS } from "@nnact/shared";
-import { isOfficeRole } from "./finance-utils.js";
-import { jobNumber } from "./job-lifecycle.js";
+import { isOfficeRole } from "../../finance/index.js";
+import { jobNumber } from "../domain/job-status.js";
 
 export type CbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 

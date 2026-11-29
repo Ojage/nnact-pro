@@ -5,8 +5,8 @@ import type { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, contentItems, contentTags, contentCategories, contentItemTags, contentMedia, users } from "@nnact/db";
 import type { BodyDocument, BodyDocumentMediaMap, ContentItemDTO, PublicContentItemDTO } from "@nnact/shared";
-import { getPublicMediaFile } from "../content-media.js";
-import { mediaIdsFromDocument } from "../publishing/application/content-transform.js";
+import { getPublicMediaFile } from "../storage/content-media.js";
+import { mediaIdsFromDocument } from "../../publishing/application/content-transform.js";
 
 function publicApiBase() {
   return (process.env.PUBLIC_API_URL ?? process.env.PUBLIC_WEB_URL ?? "http://localhost:3003").replace(/\/$/, "");

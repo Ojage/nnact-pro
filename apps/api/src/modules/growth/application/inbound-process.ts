@@ -9,11 +9,11 @@ import {
   growthInboxThreads,
   growthSuppressions,
 } from "@nnact/db";
-import { classifyInboundReply } from "./reply-assist.js";
-import { normalizeEmail } from "./send-policy.js";
+import { classifyInboundReply } from "../domain/reply-assist.js";
+import { normalizeEmail } from "../domain/send-policy.js";
 import { resolveInboundContext } from "./conversations.js";
-import type { NormalizedInboundEmail } from "./inbound-webhook.js";
-import { sha256Hex } from "./inbound-webhook.js";
+import type { NormalizedInboundEmail } from "../domain/inbound-webhook.js";
+import { sha256Hex } from "../domain/inbound-webhook.js";
 
 export type InboundProcessResult =
   | { status: "duplicate" }

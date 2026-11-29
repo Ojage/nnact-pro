@@ -84,7 +84,7 @@ async function uploadsProbe() {
 
 function migrationParityProbe(execute: HealthSqlExecutor): HealthProbe {
   return async () => {
-    const journal = JSON.parse(await readFile(new URL("../../../packages/db/drizzle/meta/_journal.json", import.meta.url), "utf8")) as {
+    const journal = JSON.parse(await readFile(new URL("../../../../../packages/db/drizzle/meta/_journal.json", import.meta.url), "utf8")) as {
       entries: Array<{ when: number }>;
     };
     const expected = new Set(journal.entries.map(({ when }) => String(when)));

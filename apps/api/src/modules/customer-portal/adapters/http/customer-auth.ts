@@ -1,25 +1,25 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { and, eq, ilike, or, sql } from "drizzle-orm";
 import { db, orgs, customers, customerAccounts, customerAccountLinks, jobs, estimates, invoices } from "@nnact/db";
 import { validatePasswordStrength } from "@nnact/shared";
-import { hashPassword, verifyPassword, isCustomerClaims, type CustomerJwtClaims } from "../auth.js";
-import { createFixedWindowRateLimit, requestIpKey } from "../rate-limit.js";
-import { resolveDefaultOrgId } from "../runtime-security.js";
-import { ACCESS_TOKEN_TTL_SECONDS, issueRefreshToken, revokeAllRefreshTokens, revokeRefreshToken, rotateRefreshToken } from "../refresh-tokens.js";
-import { clearCustomerSessionCookie, setCustomerSessionCookie } from "../customer-session-cookie.js";
-import { buildPortalSession } from "../portal-session.js";
-import { activePortalLinkForCustomer } from "../customer-auth-context.js";
-import { normalizePhone } from "../sms/phone.js";
-import { requestOtp, verifyOtp } from "../sms/otp.js";
-import { isSmsConfigured } from "../sms/sms.js";
+import { hashPassword, verifyPassword, isCustomerClaims, type CustomerJwtClaims } from "../../../../platform/auth/credentials.js";
+import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
+import { resolveDefaultOrgId } from "../../../../platform/config/runtime-security.js";
+import { ACCESS_TOKEN_TTL_SECONDS, issueRefreshToken, revokeAllRefreshTokens, revokeRefreshToken, rotateRefreshToken } from "../../../../platform/auth/refresh-tokens.js";
+import { clearCustomerSessionCookie, setCustomerSessionCookie } from "./customer-session-cookie.js";
+import { buildPortalSession } from "../../application/portal-session.js";
+import { activePortalLinkForCustomer } from "../../application/customer-auth-context.js";
+import { normalizePhone } from "../../../communications/index.js";
+import { requestOtp, verifyOtp } from "../../../communications/index.js";
+import { isSmsConfigured } from "../../../communications/index.js";
 import {
   portalApproveEstimateForActiveLink,
   portalCheckoutForActiveLink,
   portalDeclineEstimateForActiveLink,
   resolveCustomerActiveLink,
-} from "../customer-portal-mutations.js";
+} from "../../application/portal-mutations.js";
 
 const checkoutBody = z.object({ invoiceId: z.string().uuid() });
 const estimateDecisionBody = z.object({

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { assertTransition, canTransition } from "../src/publishing/domain/state-machine.js";
-import { assertContentTransition, canTransitionContent } from "../src/publishing/application/content-status.js";
+import { assertTransition, canTransition } from "../src/modules/marketing/publishing/domain/state-machine.js";
+import { assertContentTransition, canTransitionContent } from "../src/modules/marketing/publishing/application/content-status.js";
 
 test("publication state machine allows the happy-path publishing flow", () => {
   assert.equal(canTransition("DRAFT", "READY"), true);

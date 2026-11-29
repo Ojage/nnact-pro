@@ -27,21 +27,21 @@ import {
   GROWTH_SUPPRESSION_REASON,
   GROWTH_SUPPRESSION_SCOPE,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import {
   canManageSenderIdentities,
   requireGrowthRead,
   requireGrowthWrite,
-} from "../growth/access.js";
-import { detectDuplicates, hasHardDuplicate } from "../growth/duplicates.js";
-import { loadDuplicateCandidates } from "../growth/prospect-duplicates.js";
+} from "../../application/access.js";
+import { detectDuplicates, hasHardDuplicate } from "../../domain/duplicates.js";
+import { loadDuplicateCandidates } from "../../application/prospect-duplicates.js";
 import {
   normalizeCompany,
   normalizeDomain,
   normalizeEmail,
   normalizePhone,
-} from "../growth/send-policy.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../domain/send-policy.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const uuid = z.string().uuid();
 const trimmed = z.string().trim().min(1);

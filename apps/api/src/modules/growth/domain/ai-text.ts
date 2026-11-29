@@ -1,8 +1,8 @@
 // Growth intelligence text generation — reuses the shared AI provider registry.
 
 import type { AiProviderId } from "@nnact/shared";
-import { AiProviderRegistry } from "../ai/registry.js";
-import { DbAutomationSettingsStore, DbProviderConfigStore } from "../ai/infra.js";
+import { AiProviderRegistry } from "../../ai/index.js";
+import { DbAutomationSettingsStore, DbProviderConfigStore } from "../../ai/index.js";
 
 export interface StructuredTextResult {
   content: string;

@@ -23,7 +23,7 @@ import {
   type WalkthroughProgressMap,
   type WalkthroughProgressRecord,
 } from "@nnact/shared";
-import type { StaffJwtClaims } from "../auth.js";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
 
 const progressRecordSchema = z.object({
   state: z.enum(WALKTHROUGH_PROGRESS_STATES),

@@ -6,8 +6,8 @@ import {
   documentFilename,
   documentSha256,
   renderFieldDocumentPdf,
-} from "../src/documents.js";
-import { closeDocumentPdfBrowser } from "../src/render-document-pdf.js";
+} from "../src/modules/documents/application/documents.js";
+import { closeDocumentPdfBrowser } from "../src/modules/documents/adapters/pdf/render-document-pdf.js";
 
 function sampleInvoiceData(): FieldDocumentData {
   return {

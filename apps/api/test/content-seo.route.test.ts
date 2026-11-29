@@ -50,11 +50,11 @@ const ITEM = {
   updatedAt: new Date("2026-01-01T00:00:00.000Z").toISOString(),
 };
 
-mock.module("../src/routes/org.js", {
+mock.module("../src/platform/tenancy/org-context.js", {
   namedExports: { resolveOrgId: async () => ORG },
 });
 
-mock.module("../src/publishing/infra/content-repo.js", {
+mock.module("../src/modules/marketing/publishing/infra/content-repo.js", {
   namedExports: {
     listContent: async () => ({ items: [], total: 0 }),
     getContentItem: async () => ITEM,
@@ -82,20 +82,20 @@ mock.module("../src/publishing/infra/content-repo.js", {
   },
 });
 
-mock.module("../src/publishing/infra/publication-repo.js", {
+mock.module("../src/modules/marketing/publishing/infra/publication-repo.js", {
   namedExports: {
-    ...(await import("../src/publishing/infra/publication-repo.js")),
+    ...(await import("../src/modules/marketing/publishing/infra/publication-repo.js")),
     listPublications: async () => ({ items: [], total: 0 }),
     getPublication: async () => null,
     listAttempts: async () => [],
   },
 });
 
-mock.module("../src/publishing/infra/audit.js", {
+mock.module("../src/modules/marketing/publishing/infra/audit.js", {
   namedExports: { contentAudit: async () => undefined },
 });
 
-const { contentRoutes } = await import("../src/routes/content.js");
+const { contentRoutes } = await import("../src/modules/marketing/adapters/http/content.js");
 
 async function buildApp() {
   const app = Fastify();

@@ -3,7 +3,7 @@ import test from "node:test";
 import {
   appointmentWindowsOverlap,
   resolveAppointmentWindow,
-} from "../src/routes/appointment-validation.js";
+} from "../src/modules/jobs/domain/appointment-window.js";
 
 const current = {
   startsAt: new Date("2026-07-11T14:00:00.000Z"),

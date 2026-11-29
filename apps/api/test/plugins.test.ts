@@ -10,7 +10,7 @@ import {
   generateWebhookSecret,
   signWebhook,
   verifyWebhook,
-} from "../src/plugins/crypto.ts";
+} from "../src/modules/plugins/domain/crypto.ts";
 
 test("generateToken returns plaintext, its hash, and a display prefix", () => {
   const t = generateToken();

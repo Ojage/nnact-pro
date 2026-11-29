@@ -1,16 +1,16 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { eq, and, ne, gte, inArray, sql } from "drizzle-orm";
 import { db, jobs, invoices, reviews, lineItems, payments, estimates, appointments, users } from "@nnact/db";
-import { jobCost, jobMargin } from "../totals.js";
+import { jobCost, jobMargin } from "../../../jobs/index.js";
 import {
   arAgingReport,
   estimateConversionReport,
   jobOnTime,
   revenueTrendReport,
   toCsv,
-} from "../reports.js";
-import { resolveOrgId } from "./org.js";
+} from "../../domain/report-math.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 
 // Friendly two-decimal dollars for CSV cells so spreadsheets treat them as numbers.
 function money(cents: number): string {

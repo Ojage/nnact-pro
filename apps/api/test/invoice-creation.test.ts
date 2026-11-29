@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { validateInvoiceCreation } from "../src/invoice-creation.js";
+import { validateInvoiceCreation } from "../src/modules/invoicing/domain/invoice-creation.js";
 
 test("zero-value jobs cannot produce invoices", () => {
   assert.deepEqual(validateInvoiceCreation(0), {

@@ -2,18 +2,21 @@
 // signed-in user may work in. The organization comes from the verified
 // session, never from the request; branch ids are readable project ids.
 import type { FastifyInstance } from "fastify";
-import { and, asc, eq } from "drizzle-orm";
-import { branchMemberships, branches, db, orgs, users } from "@nnact/db";
-import type { StaffJwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
+import { z } from "zod";
+import { and, eq, sql } from "drizzle-orm";
+import { branches, db, orgs } from "@nnact/db";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { branchesForUser } from "../../../../platform/tenancy/branches-access.js";
+
+import type { BranchDTO } from "../../../../platform/tenancy/branches-access.js";
+export type { BranchDTO } from "../../../../platform/tenancy/branches-access.js";
+export { branchesForUser } from "../../../../platform/tenancy/branches-access.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export interface BranchDTO {
-  id: string;
-  name: string;
-  isDefault: boolean;
-}
+const createBranchSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+});
 
 export interface MyBranchesDTO {
   org: { id: string; name: string; shortName: string; publicId: string };
@@ -25,31 +28,40 @@ export interface MyBranchesDTO {
   canAddBranch: false;
 }
 
-/** Branches a user may use: all of the org's for owners and 'all' users, else their memberships. */
-export async function branchesForUser(orgId: string, userId: string, role: string): Promise<BranchDTO[]> {
-  const [user] = await db
-    .select({ branchAccess: users.branchAccess })
-    .from(users)
-    .where(and(eq(users.id, userId), eq(users.orgId, orgId)))
-    .limit(1);
-  const everything = role === "owner" || !user || user.branchAccess !== "specific";
-  const rows = everything
-    ? await db
-        .select({ id: branches.publicId, name: branches.name, isDefault: branches.isDefault })
-        .from(branches)
-        .where(eq(branches.orgId, orgId))
-        .orderBy(asc(branches.name))
-    : await db
-        .select({ id: branches.publicId, name: branches.name, isDefault: branches.isDefault })
-        .from(branches)
-        .innerJoin(branchMemberships, eq(branchMemberships.branchId, branches.id))
-        .where(and(eq(branches.orgId, orgId), eq(branchMemberships.userId, userId)))
-        .orderBy(asc(branches.name));
-  // The default branch first, then by name.
-  return rows.sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
-}
-
 export async function branchRoutes(app: FastifyInstance) {
+  app.post("/branches", async (req, reply) => {
+    const claims = (await verifiedClaims(req, reply)) as StaffJwtClaims | null;
+    if (!claims || reply.sent) return;
+    if (!UUID.test(claims.orgId)) return reply.code(401).send({ error: "sign in to create a branch" });
+
+    const parsed = createBranchSchema.safeParse(req.body);
+    if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
+    const name = parsed.data.name;
+
+    const result = await db.transaction(async (tx) => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${claims.orgId} || ':branch:' || lower(${name})))`);
+      const [existing] = await tx
+        .select({ id: branches.publicId, name: branches.name, isDefault: branches.isDefault })
+        .from(branches)
+        .where(and(eq(branches.orgId, claims.orgId), sql`lower(${branches.name}) = lower(${name})`))
+        .limit(1);
+      if (existing) return { created: false as const, branch: existing };
+
+      const [created] = await tx
+        .insert(branches)
+        .values({
+          orgId: claims.orgId,
+          name,
+          publicId: sql<string>`nnact_new_branch_public_id(${name})`,
+          isDefault: false,
+        })
+        .returning({ id: branches.publicId, name: branches.name, isDefault: branches.isDefault });
+      return { created: true as const, branch: created };
+    });
+
+    return reply.code(result.created ? 201 : 200).send(result.branch);
+  });
+
   app.get("/branches/me", async (req, reply) => {
     const claims = (await verifiedClaims(req, reply)) as StaffJwtClaims | null;
     if (!claims || reply.sent) return;

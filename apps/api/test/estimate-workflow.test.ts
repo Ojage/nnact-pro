@@ -4,7 +4,7 @@ import {
   assertEstimateApprovalAllowed,
   estimateOptionTotal,
   nextEstimateLifecycle,
-} from "../src/routes/estimates.js";
+} from "../src/modules/estimates/domain/estimate-lifecycle.js";
 
 test("option totals are recomputed from document-owned lines", () => {
   assert.equal(estimateOptionTotal([

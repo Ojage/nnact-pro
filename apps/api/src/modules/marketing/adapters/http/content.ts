@@ -8,10 +8,10 @@ import { and, eq } from "drizzle-orm";
 import { db, channelPublications, contentItems } from "@nnact/db";
 import { CONTENT_TYPES, CONTENT_VISIBILITY, MEDIA_USE_FOR } from "@nnact/shared";
 import type { ContentMediaQuery } from "@nnact/shared";
-import type { JwtClaims, StaffJwtClaims } from "../auth.js";
-import { isStaffClaims } from "../auth.js";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
+import type { JwtClaims, StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { isStaffClaims } from "../../../../platform/auth/credentials.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import {
   listContent,
   getContentItem,
@@ -30,18 +30,18 @@ import {
   getVariants,
   upsertVariant,
   slugify,
-} from "../publishing/infra/content-repo.js";
-import { listPublications, getPublication, listAttempts } from "../publishing/infra/publication-repo.js";
-import { PublishContentUseCase } from "../publishing/application/publish.js";
-import { RetryPublicationUseCase } from "../publishing/application/retry.js";
-import { UnpublishContentUseCase } from "../publishing/application/unpublish.js";
-import { ContentTransformService } from "../publishing/application/content-transform.js";
-import { defaultRegistry } from "../publishing/registry.js";
-import { DbMediaProvider } from "../publishing/infra/media.js";
-import { assertContentTransition } from "../publishing/application/content-status.js";
-import { contentAudit } from "../publishing/infra/audit.js";
-import { saveContentMedia } from "../content-media.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../publishing/infra/content-repo.js";
+import { listPublications, getPublication, listAttempts } from "../../publishing/infra/publication-repo.js";
+import { PublishContentUseCase } from "../../publishing/application/publish.js";
+import { RetryPublicationUseCase } from "../../publishing/application/retry.js";
+import { UnpublishContentUseCase } from "../../publishing/application/unpublish.js";
+import { ContentTransformService } from "../../publishing/application/content-transform.js";
+import { defaultRegistry } from "../../publishing/registry.js";
+import { DbMediaProvider } from "../../publishing/infra/media.js";
+import { assertContentTransition } from "../../publishing/application/content-status.js";
+import { contentAudit } from "../../publishing/infra/audit.js";
+import { saveContentMedia } from "../storage/content-media.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 function publicApiBase() {
   return process.env.PUBLIC_API_URL ?? process.env.PUBLIC_WEB_URL ?? "http://localhost:3003";

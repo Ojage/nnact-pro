@@ -14,8 +14,8 @@
 // writes, so a prefix entry alone would leave prospects readable by technicians.
 
 import type { FastifyReply } from "fastify";
-import { verifiedClaims } from "../operational-authorization.js";
-import type { JwtClaims } from "../auth.js";
+import { verifiedClaims } from "../../../platform/auth/authorization.js";
+import type { JwtClaims } from "../../../platform/auth/credentials.js";
 
 export function canReadGrowth(role: string): boolean {
   return role === "owner" || role === "dispatcher" || role === "secretary";

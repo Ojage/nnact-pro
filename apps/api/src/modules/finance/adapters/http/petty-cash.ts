@@ -4,11 +4,11 @@ import { eq, and, desc, inArray } from "drizzle-orm";
 import { db, pettyCashFunds, pettyCashTransactions, users } from "@nnact/db";
 import type { PettyCashFundDTO, PettyCashTransactionDTO, PettyCashKind } from "@nnact/shared";
 import { PETTY_CASH_KIND } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole, officeWriter } from "../finance-utils.js";
-import { validateOrgIds } from "../finance-validate.js";
-import { safeEmitActivity } from "../activities.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole, officeWriter } from "../../application/finance-utils.js";
+import { validateOrgIds } from "../../application/finance-validate.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
 
 const createFund = z.object({
   name: z.string().trim().min(1).max(120),

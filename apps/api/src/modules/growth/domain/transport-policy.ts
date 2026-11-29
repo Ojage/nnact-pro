@@ -20,7 +20,7 @@
 // module therefore fails closed: with no cold transport configured, cold sends
 // are refused rather than silently falling back to Resend.
 
-import { resolveSmtpConfig, type SmtpConfig } from "../mailer.js";
+import { resolveSmtpConfig, type SmtpConfig } from "../../communications/index.js";
 
 /**
  * `reply` is a response to someone who wrote to us, so it is permitted on the

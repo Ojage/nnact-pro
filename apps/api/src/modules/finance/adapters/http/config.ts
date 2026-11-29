@@ -3,9 +3,9 @@ import { z } from "zod";
 import { eq, and, inArray } from "drizzle-orm";
 import { db, expenseCategories, costCenters } from "@nnact/db";
 import type { ExpenseCategoryDTO, CostCenterDTO } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole } from "../finance-utils.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole } from "../../application/finance-utils.js";
 
 const categoryBody = z.object({
   name: z.string().trim().min(1).max(80),

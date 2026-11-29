@@ -8,7 +8,7 @@
 // integration must never break the user-visible action that triggered it.
 import { and, eq } from "drizzle-orm";
 import { db, plugins, pluginInstalls, pluginEvents } from "@nnact/db";
-import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "./delivery.js";
+import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "../domain/delivery.js";
 
 // Canonical event vocabulary lives in the SDK so emitter and receivers share one
 // contract; re-exported for internal callers.

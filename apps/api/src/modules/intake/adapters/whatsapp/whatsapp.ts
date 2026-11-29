@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db, whatsappConfigs } from "@nnact/db";
-import { decryptSecret } from "../publishing/infra/encryption.js";
-import { getJson, postJson, TransportError, extractErrorDetail } from "../ai/transport.js";
+import { decryptSecret } from "../../../marketing/index.js";
+import { getJson, postJson, TransportError, extractErrorDetail } from "../../../ai/index.js";
 
 export interface WhatsAppConfig {
   orgId: string;

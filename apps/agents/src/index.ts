@@ -6,7 +6,7 @@ import { and, eq, isNull, lt } from "drizzle-orm";
 import { createAgentLoop, createStructuredAgentLogger, type AgentLoop, type AgentWorkContext } from "@nnact/agent-kit";
 import { db, agentMedia, orgs } from "@nnact/db";
 import { AGENT_ID, type AgentId } from "@nnact/shared";
-import { deleteAgentMedia } from "../../api/src/agent/media-storage.js";
+import { deleteAgentMedia } from "../../api/src/modules/intake/adapters/storage/media-storage.js";
 import { compareAssignments, processDispatchJob } from "./agents/dispatch/handler.js";
 import { processIntakeMessage } from "./agents/intake/handler.js";
 import { processQuoteJob } from "./agents/quoting/handler.js";

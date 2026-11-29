@@ -2,8 +2,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { and, desc, eq, ilike } from "drizzle-orm";
 import { db, catalogCategories, catalogItems } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { patchOf } from "../zod-patch.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const categoryBody = z.object({
   name: z.string().min(1),

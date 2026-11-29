@@ -11,8 +11,8 @@ import {
 } from "@nnact/shared";
 import { detectSafety } from "../../lib/helpers.js";
 import { registry, textProviderOrder } from "../../lib/ai.js";
-import { readAgentMedia } from "../../../../api/src/agent/media-storage.js";
-import { getWhatsappConfig, sendWhatsappText } from "../../../../api/src/agent/whatsapp.js";
+import { readAgentMedia } from "../../../../api/src/modules/intake/adapters/storage/media-storage.js";
+import { getWhatsappConfig, sendWhatsappText } from "../../../../api/src/modules/intake/adapters/whatsapp/whatsapp.js";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";
 import { EXTRACTION_SYSTEM, PROMPT_VERSION, extractionPrompt } from "./prompt.js";

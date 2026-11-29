@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
@@ -32,13 +32,13 @@ import {
   customerNotificationReads,
 } from "@nnact/db";
 import { formatMoney, mergeBusinessSettings, validatePasswordStrength, type CurrencyCode } from "@nnact/shared";
-import { hashPassword, verifyPassword, isCustomerClaims, type CustomerJwtClaims } from "../auth.js";
-import { createFixedWindowRateLimit, requestIpKey } from "../rate-limit.js";
-import { revokeAllRefreshTokens } from "../refresh-tokens.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeNotifyUser } from "../notify-user.js";
-import { ensureEstimateDocument, ensureInvoiceDocument } from "../documents.js";
-import { getPhotoFile } from "../uploads.js";
+import { hashPassword, verifyPassword, isCustomerClaims, type CustomerJwtClaims } from "../../../../platform/auth/credentials.js";
+import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
+import { revokeAllRefreshTokens } from "../../../../platform/auth/refresh-tokens.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeNotifyUser } from "../../../communications/index.js";
+import { ensureEstimateDocument, ensureInvoiceDocument } from "../../../documents/index.js";
+import { getPhotoFile } from "../../../jobs/index.js";
 
 const propertyBody = z.object({
   address: z.string().trim().min(3).max(300),

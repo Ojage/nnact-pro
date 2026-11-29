@@ -1,7 +1,7 @@
 // Runnable check (no DB, no network): node --import tsx --test test/mailer.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveCategorySender, resolveSmtpConfig, sendEmail, type SmtpConfig } from "../src/mailer.ts";
+import { resolveCategorySender, resolveSmtpConfig, sendEmail, type SmtpConfig } from "../src/modules/communications/adapters/email/mailer.ts";
 
 const CONFIG: SmtpConfig = { host: "smtp.example.test", port: 587, secure: false, user: "noreply@example.test", pass: "s3cret", from: "NNACT Pro <noreply@example.test>" };
 

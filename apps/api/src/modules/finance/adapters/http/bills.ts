@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { sql, eq, and, lt, asc, desc, inArray } from "drizzle-orm";
@@ -15,12 +15,12 @@ import {
 } from "@nnact/db";
 import type { SupplierBillDTO, BillStatus, BillFrequency, SupplierBillLineDTO, BillPaymentDTO, RecurringBillDTO, FinancePaymentMethod } from "@nnact/shared";
 import { BILL_STATUS, BILL_FREQUENCY, FINANCE_PAYMENT_METHODS } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole, officeWriter, withFinanceNumber } from "../finance-utils.js";
-import { validateOrgIds } from "../finance-validate.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeNotifyUser } from "../notify-user.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole, officeWriter, withFinanceNumber } from "../../application/finance-utils.js";
+import { validateOrgIds } from "../../application/finance-validate.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeNotifyUser } from "../../../communications/index.js";
 
 const lineSchema = z.object({
   description: z.string().trim().min(1).max(500),

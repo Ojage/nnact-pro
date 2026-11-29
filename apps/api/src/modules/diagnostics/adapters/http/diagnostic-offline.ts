@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
@@ -24,9 +24,9 @@ import {
   deriveStatusAfterMeasurement,
   shouldSuspendWorkflow,
   type DiagnosticSessionStatus,
-} from "../diagnostics.js";
-import { resolveOrgId } from "./org.js";
-import { createComebackCaseCore } from "./comebacks.js";
+} from "../../domain/diagnostics.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { createComebackCaseCore } from "../../../jobs/index.js";
 
 const measurementOp = z.object({
   opId: z.string().min(1).max(100),

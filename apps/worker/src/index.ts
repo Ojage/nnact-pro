@@ -4,18 +4,18 @@
 // upgrade path is BullMQ + Redis (already in the infra) when volume demands it.
 import { and, eq, lte, gte } from "drizzle-orm";
 import { createServer } from "node:http";
-import { db, recurringJobs, jobs, appointments } from "@nnact/db";
+import { db, recurringJobs, jobs, appointments, branches } from "@nnact/db";
 import { catchUp } from "@nnact/shared";
 import {
   WorkerDrainTracker,
   maintenanceReaderFromEnvironment,
-} from "../../api/src/maintenance.ts";
-import { retryDueDeliveries } from "../../api/src/plugins/retry.ts";
+} from "../../api/src/platform/operations/maintenance.ts";
+import { retryDueDeliveries } from "../../api/src/modules/plugins/application/retry.ts";
 import { notify } from "./notify.ts";
-import { PublicationWorker } from "../../api/src/publishing/application/worker.ts";
-import { defaultRegistry } from "../../api/src/publishing/registry.ts";
-import { DbMediaProvider } from "../../api/src/publishing/infra/media.ts";
-import { createAutomationEngine } from "../../api/src/ai/engine.ts";
+import { PublicationWorker } from "../../api/src/modules/marketing/publishing/application/worker.ts";
+import { defaultRegistry } from "../../api/src/modules/marketing/publishing/registry.ts";
+import { DbMediaProvider } from "../../api/src/modules/marketing/publishing/infra/media.ts";
+import { createAutomationEngine } from "../../api/src/modules/ai/engine.ts";
 import { aiContentAutomation } from "@nnact/db";
 
 const INTERVAL = Number(process.env.WORKER_INTERVAL_MS ?? 60_000);
@@ -29,9 +29,16 @@ async function materializeRecurring(now: Date) {
     .where(and(eq(recurringJobs.active, true), lte(recurringJobs.nextRunAt, now)));
   for (const tpl of due) {
     const { due: count, next } = catchUp(tpl.nextRunAt, tpl.intervalDays, now);
+    const [branch] = await db
+      .select({ id: branches.id })
+      .from(branches)
+      .where(and(eq(branches.orgId, tpl.orgId), eq(branches.isDefault, true)))
+      .limit(1);
+    if (!branch) continue;
     for (let i = 0; i < count; i++) {
       await db.insert(jobs).values({
         orgId: tpl.orgId,
+        branchId: branch.id,
         customerId: tpl.customerId,
         title: tpl.title,
         status: "lead",

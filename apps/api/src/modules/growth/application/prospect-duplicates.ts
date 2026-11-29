@@ -1,12 +1,12 @@
 import { and, eq, ilike, isNull, or } from "drizzle-orm";
 import { db, growthContactDetails, growthProspects } from "@nnact/db";
-import type { DuplicateCandidate } from "./duplicates.js";
+import type { DuplicateCandidate } from "../domain/duplicates.js";
 import {
   normalizeCompany,
   normalizeDomain,
   normalizeEmail,
   normalizePhone,
-} from "./send-policy.js";
+} from "../domain/send-policy.js";
 
 /** Loads candidate records for duplicate detection within an org. */
 export async function loadDuplicateCandidates(

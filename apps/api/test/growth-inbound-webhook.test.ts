@@ -5,7 +5,7 @@ import {
   signInboundPayload,
   verifyGrowthInboundSignature,
   InboundWebhookError,
-} from "../src/growth/inbound-webhook.js";
+} from "../src/modules/growth/domain/inbound-webhook.js";
 
 test("signature verification rejects tampered bodies", () => {
   const secret = "test-secret";

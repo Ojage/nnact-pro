@@ -12,7 +12,7 @@ import {
   estimates,
   jobs,
 } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 
 const completeSchema = z.object({
   disposition: z.string().min(1),

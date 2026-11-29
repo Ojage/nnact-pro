@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import test from "node:test";
-import { deleteOrgLogo, getOrgLogo, saveOrgLogo } from "../src/uploads.js";
+import { deleteOrgLogo, getOrgLogo, saveOrgLogo } from "../src/modules/jobs/adapters/db/job-media.js";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
 

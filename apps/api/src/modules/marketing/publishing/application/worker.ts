@@ -257,8 +257,8 @@ export class PublicationWorker {
   private async notifyFailure(orgId: string, contentId: string, channel: PublishingChannel, message: string): Promise<void> {
     // Best-effort in-app notification to office staff.
     try {
-      const { safeNotifyUser } = await import("../../notify-user.js");
-      const { listOfficeStaffUserIds } = await import("../../notify-office.js");
+      const { safeNotifyUser } = await import("../../../communications/index.js");
+      const { listOfficeStaffUserIds } = await import("../../../communications/index.js");
       const members = await listOfficeStaffUserIds(orgId);
       await Promise.all(
         members.map((id) =>

@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
@@ -20,8 +20,8 @@ import {
   shouldSuspendWorkflow,
   validatePublishableStep,
   type DiagnosticSessionStatus,
-} from "../diagnostics.js";
-import { resolveOrgId } from "./org.js";
+} from "../../domain/diagnostics.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import {
   CUSTOM_VALUE,
   METER_MODES,
@@ -31,8 +31,8 @@ import {
   ROUTE_KINDS,
   STEP_TEMPLATES,
   UNITS,
-} from "../diagnostic-meta.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../domain/diagnostic-meta.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 export const workflowProductTypes = PRODUCT_TYPES;
 export const workflowRouteKinds = ROUTE_KINDS;

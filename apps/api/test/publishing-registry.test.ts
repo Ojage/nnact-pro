@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { PublishRequest } from "@nnact/shared";
-import { defaultRegistry, publicSiteUrl } from "../src/publishing/registry.js";
+import { defaultRegistry, publicSiteUrl } from "../src/modules/marketing/publishing/registry.js";
 
 function request(): PublishRequest {
   return {

@@ -9,10 +9,10 @@ import {
   growthKnowledgeIngestRuns,
   growthSectors,
 } from "@nnact/db";
-import { DEFAULT_GROWTH_SECTORS } from "./sectors-default.js";
-import { shouldSkipRefresh } from "./knowledge.js";
-import type { ExtractedFactProposal } from "./knowledge-ingest.js";
-import { isColdSendingEnabled } from "./transport-policy.js";
+import { DEFAULT_GROWTH_SECTORS } from "../domain/sectors-default.js";
+import { shouldSkipRefresh } from "../domain/knowledge.js";
+import type { ExtractedFactProposal } from "../domain/knowledge-ingest.js";
+import { isColdSendingEnabled } from "../domain/transport-policy.js";
 
 export async function ensureAutopilotSettings(orgId: string) {
   const [existing] = await db

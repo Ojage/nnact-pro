@@ -13,10 +13,10 @@ import {
   messageLogView,
   retryMessage,
   type AttachmentResolver,
-} from "../message-send.js";
-import { ensureEstimateDocument, ensureInvoiceDocument } from "../documents.js";
-import { safeEmitActivity } from "../activities.js";
-import { resolveOrgId } from "./org.js";
+} from "../../application/message-send.js";
+import { ensureEstimateDocument, ensureInvoiceDocument } from "../../../documents/index.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 
 /** Resolves the stored durable PDF for a message's document so retries re-attach it. */
 const resolveAttachment: AttachmentResolver = async (log) => {

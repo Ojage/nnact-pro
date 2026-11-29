@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { sql, eq, and, inArray } from "drizzle-orm";
@@ -12,15 +12,15 @@ import {
 } from "@nnact/db";
 import type { ExpenseDTO, ExpenseStatus, FinancePaymentMethod } from "@nnact/shared";
 import { EXPENSE_STATUS, FINANCE_PAYMENT_METHODS } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole, officeWriter, withFinanceNumber } from "../finance-utils.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeNotifyUser } from "../notify-user.js";
-import { notifyExpenseSubmittedToOffice } from "../notify-office.js";
-import { validateOrgIds } from "../finance-validate.js";
-import { saveFinanceReceipt, receiptPublicUrl } from "../finance-files.js";
-import { budgetGuard } from "./finance-budgets.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole, officeWriter, withFinanceNumber } from "../../application/finance-utils.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeNotifyUser } from "../../../communications/index.js";
+import { notifyExpenseSubmittedToOffice } from "../../../communications/index.js";
+import { validateOrgIds } from "../../application/finance-validate.js";
+import { saveFinanceReceipt, receiptPublicUrl } from "../storage/finance-files.js";
+import { budgetGuard } from "./budgets.js";
 
 const createBody = z.object({
   title: z.string().trim().min(1).max(200),

@@ -7,8 +7,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { PublishRequest } from "@nnact/shared";
-import { FacebookPublishingAdapter, graphVersionFor } from "../src/publishing/adapters/facebook.js";
-import type { CredentialStorePort } from "../src/publishing/ports/index.js";
+import { FacebookPublishingAdapter, graphVersionFor } from "../src/modules/marketing/publishing/adapters/facebook.js";
+import type { CredentialStorePort } from "../src/modules/marketing/publishing/ports/index.js";
 
 const PAGE_TOKEN = "PAGE_TOKEN_LONGLIVED";
 const USER_TOKEN = "USER_TOKEN_SHORTLIVED";

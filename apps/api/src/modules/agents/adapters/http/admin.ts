@@ -3,7 +3,7 @@ import { z } from "zod";
 import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { agentControls, agentDeadLetters, agentLeases, agentRuns, db } from "@nnact/db";
 import { AGENT_IDS, AGENT_REGISTRY, isAgentId } from "@nnact/shared";
-import { verifiedClaims } from "../operational-authorization.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
 const patchSchema = z
   .object({

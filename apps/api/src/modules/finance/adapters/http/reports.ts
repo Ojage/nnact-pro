@@ -3,12 +3,12 @@ import { z } from "zod";
 import { eq, and, sql, gte, lt } from "drizzle-orm";
 import { db, expenses, supplierBills, expenseCategories, costCenters } from "@nnact/db";
 import type { ExpenseReportRowDTO, BudgetAnalysisRowDTO, JobCostingDTO } from "@nnact/shared";
-import { toCsv } from "../reports.js";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { isOfficeRole, officeWriter, userNameMap } from "../finance-utils.js";
-import { hydrateBudgets, periodRange } from "./finance-budgets.js";
-import { jobCosting } from "./finance-dashboard.js";
+import { toCsv } from "../../../reports/index.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { isOfficeRole, officeWriter, userNameMap } from "../../application/finance-utils.js";
+import { hydrateBudgets, periodRange } from "./budgets.js";
+import { jobCosting } from "./dashboard.js";
 
 function money(cents: number): string {
   return (cents / 100).toFixed(2);

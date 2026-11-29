@@ -13,8 +13,8 @@ import { and, eq, gt, isNull, lte } from "drizzle-orm";
 import { db, verificationCodes } from "@nnact/db";
 import { renderSmsTemplate } from "./templates.js";
 import { sendSms } from "./sms.js";
-import { resolveCategorySender, sendEmail } from "../mailer.js";
-import { renderPasswordResetOtpEmailHtml, renderSecurityOtpEmailHtml } from "../emails/templates.js";
+import { resolveCategorySender, sendEmail } from "../email/mailer.js";
+import { renderPasswordResetOtpEmailHtml, renderSecurityOtpEmailHtml } from "../email/templates.js";
 
 export const OTP_TTL_MS = 10 * 60 * 1000;
 export const OTP_MAX_ATTEMPTS = 5;

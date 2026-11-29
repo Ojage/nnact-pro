@@ -4,18 +4,18 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { agentControlActionSchema, isAgentId, type AgentId, type AgentOfficeEvent } from "@nnact/shared";
-import { retryRun, revealRun, setAgentEnabled, type Actor } from "../agent-office/actions.js";
-import { MAX_STREAMS_PER_USER, MAX_STREAMS_TOTAL, latestEventId, officeBroadcaster, type Subscriber } from "../agent-office/events.js";
-import { startRetentionTimer } from "../agent-office/retention.js";
-import { buildDetail, buildOverview, getRunDetail, listRuns, recentLogs } from "../agent-office/service.js";
+import { retryRun, revealRun, setAgentEnabled, type Actor } from "../../application/office/actions.js";
+import { MAX_STREAMS_PER_USER, MAX_STREAMS_TOTAL, latestEventId, officeBroadcaster, type Subscriber } from "../../application/office/events.js";
+import { startRetentionTimer } from "../../application/office/retention.js";
+import { buildDetail, buildOverview, getRunDetail, listRuns, recentLogs } from "../../application/office/service.js";
 import {
   restartAgentProcess,
   startAgentProcess,
   startDefaultAgentProcesses,
   stopAllAgentProcesses,
-} from "../agent-office/supervisor.js";
-import type { StaffJwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
+} from "../process/supervisor.js";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KEEP_ALIVE_MS = 15_000;

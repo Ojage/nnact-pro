@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { isStaffClaims, type StaffJwtClaims } from "./auth.js";
-import { resolveOrgId } from "./routes/org.js";
-import { verifiedClaims } from "./operational-authorization.js";
+import { isStaffClaims, type StaffJwtClaims } from "./credentials.js";
+import { resolveOrgId } from "../tenancy/org-context.js";
+import { verifiedClaims } from "./authorization.js";
 
 /**
  * Validate a staff access token passed as ?token= so native media players

@@ -15,7 +15,7 @@ import {
   type FollowUpState,
   type SenderIdentity,
   type SuppressionEntry,
-} from "../src/growth/send-policy.js";
+} from "../src/modules/growth/domain/send-policy.js";
 
 const verifiedIdentity: SenderIdentity = {
   id: "11111111-1111-4111-8111-111111111111",

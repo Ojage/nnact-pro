@@ -17,8 +17,8 @@ import {
   type PriceObservationDTO,
   type QuoteProposalDTO,
 } from "@nnact/shared";
-import { currentRange, proposalTotals, validateSelections } from "./pricing.js";
-import type { ObservationLike } from "./pricing.js";
+import { currentRange, proposalTotals, validateSelections } from "../domain/pricing.js";
+import type { ObservationLike } from "../domain/pricing.js";
 
 export function categoryDTO(row: typeof priceBookCategories.$inferSelect): PriceBookCategoryDTO {
   return {

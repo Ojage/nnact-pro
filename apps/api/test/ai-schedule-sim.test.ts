@@ -5,7 +5,7 @@
 // (c) the kill switch and daily-budget guard visually stop the autopilot.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dueSlots, slotKey } from "../src/ai/domain.js";
+import { dueSlots, slotKey } from "../src/modules/ai/domain.js";
 import type { AiAutomationSettingsDTO, AiSlot } from "@nnact/shared";
 
 const SETTINGS_14D = {

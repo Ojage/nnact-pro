@@ -10,8 +10,8 @@ import { basename, join } from "node:path";
 import { Transform, type Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileTypeFromBuffer } from "file-type";
-import { resolveOrgId } from "./routes/org.js";
-import { verifiedClaims } from "./operational-authorization.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
 export interface SaveFinanceReceiptInput {
   stream: Readable;

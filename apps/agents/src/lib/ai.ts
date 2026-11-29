@@ -1,5 +1,5 @@
-import { DbAutomationSettingsStore, DbProviderConfigStore, DbUsageStore } from "../../../api/src/ai/infra.ts";
-import { AiProviderRegistry } from "../../../api/src/ai/registry.ts";
+import { DbAutomationSettingsStore, DbProviderConfigStore, DbUsageStore } from "../../../api/src/modules/ai/infra.ts";
+import { AiProviderRegistry } from "../../../api/src/modules/ai/registry.ts";
 
 export const configStore = new DbProviderConfigStore();
 export const settingsStore = new DbAutomationSettingsStore();

@@ -8,9 +8,9 @@ import {
   growthAutopilotSettings,
   growthSectors,
 } from "@nnact/db";
-import { computeSectorAllocations, type SectorAllocationInput } from "./allocation.js";
+import { computeSectorAllocations, type SectorAllocationInput } from "../domain/allocation.js";
 import { loadSectorMetricsFromDb } from "./autopilot-cycle-metrics.js";
-import { isColdSendingEnabled } from "./transport-policy.js";
+import { isColdSendingEnabled } from "../domain/transport-policy.js";
 import { tickGrowthCampaigns } from "./scheduler.js";
 
 export interface AutopilotCycleResult {

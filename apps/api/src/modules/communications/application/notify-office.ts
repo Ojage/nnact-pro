@@ -2,8 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, users } from "@nnact/db";
 import type { JobVoiceNoteDTO } from "@nnact/shared";
 import { safeNotifyUser } from "./notify-user.js";
-import { publishUserLiveEvent } from "./realtime-hub.js";
-import { sendPushToUser } from "./push.js";
+import { publishUserLiveEvent } from "../../../platform/realtime/realtime-hub.js";
+import { sendPushToUser } from "../adapters/push/push.js";
 
 export async function listOfficeStaffUserIds(orgId: string, excludeUserId?: string): Promise<string[]> {
   const rows = await db

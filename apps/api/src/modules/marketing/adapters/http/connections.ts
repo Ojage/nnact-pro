@@ -6,13 +6,13 @@ import { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { db, publishingConnections } from "@nnact/db";
 import type { PublishingChannel } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { defaultRegistry } from "../publishing/registry.js";
-import { encryptSecret, decryptSecret } from "../publishing/infra/connection-store.js";
-import { providerFetch } from "../publishing/infra/http.js";
-import { contentAudit } from "../publishing/infra/audit.js";
-import { graphVersionFor } from "../publishing/adapters/facebook.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { defaultRegistry } from "../../publishing/registry.js";
+import { encryptSecret, decryptSecret } from "../../publishing/infra/connection-store.js";
+import { providerFetch } from "../../publishing/infra/http.js";
+import { contentAudit } from "../../publishing/infra/audit.js";
+import { graphVersionFor } from "../../publishing/adapters/facebook.js";
 
 const CHANNELS = ["WEBSITE", "LINKEDIN", "FACEBOOK", "INSTAGRAM"] as const;
 function isChannel(v: string): v is PublishingChannel {

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { verifySupportEntitlement } from "../src/license-keys.js";
+import { verifySupportEntitlement } from "../src/platform/licensing/license-keys.js";
 
 const DEFAULT_PUBLIC_KEY = resolve(homedir(), ".ofp", "license-signing-public.pem");
 

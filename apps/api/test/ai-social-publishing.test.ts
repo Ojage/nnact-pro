@@ -7,9 +7,9 @@
 //  2. Facebook copy is self-contained; LinkedIn copy carries the canonical link.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { socialCopyFor, socialPublishSucceeded } from "../src/ai/automation.js";
+import { socialCopyFor, socialPublishSucceeded } from "../src/modules/ai/automation.js";
 import { AI_RUN_STATES } from "@nnact/shared";
-import { ARTICLE_JSON_SCHEMA_DOC } from "../src/ai/prompts.js";
+import { ARTICLE_JSON_SCHEMA_DOC } from "../src/modules/ai/prompts.js";
 
 const URL = "https://nnact.com/en/blog/generator-care-1a2b";
 

@@ -10,7 +10,7 @@ import {
   formatMoney,
   discountAmount,
   applyPricing,
-} from "../src/totals.ts";
+} from "../src/modules/jobs/domain/totals.ts";
 
 test("lineTotal multiplies qty * unit price", () => {
   assert.equal(lineTotal({ quantity: 3, unitPrice: 1500 }), 4500);

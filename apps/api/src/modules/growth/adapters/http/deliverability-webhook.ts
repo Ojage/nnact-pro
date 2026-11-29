@@ -1,12 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { InboundWebhookError, verifyGrowthInboundSignature } from "../growth/inbound-webhook.js";
+import { InboundWebhookError, verifyGrowthInboundSignature } from "../../domain/inbound-webhook.js";
 import {
   isPermanentBounce,
   processDeliverabilityEvent,
   type DeliverabilityEventKind,
   type NormalizedDeliverabilityEvent,
-} from "../growth/deliverability.js";
+} from "../../application/deliverability.js";
 
 const orgParam = z.string().uuid();
 

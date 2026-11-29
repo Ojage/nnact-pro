@@ -27,12 +27,12 @@ import {
   type SourcingCandidate,
   type SourcingSuggestionDTO,
 } from "@nnact/shared";
-import { appendEvent } from "../agent-office/events.js";
-import type { StaffJwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { currentRange, proposalTotals } from "../price-book/pricing.js";
-import { staleItems } from "./agent-pricebook.js";
-import { sendSmsTemplate } from "../sms/templates.js";
+import { appendEvent } from "../../application/office/events.js";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { currentRange, proposalTotals } from "../../../price-book/index.js";
+import { staleItems } from "./pricebook.js";
+import { sendSmsTemplate } from "../../../communications/index.js";
 
 const AGENT = "sourcing-agent";
 const UUID = z.string().uuid();

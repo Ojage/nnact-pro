@@ -15,7 +15,7 @@ import {
   type ServiceVisitDTO,
   type ServiceVisitStatus,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 
 const VISIT_PREFIX = "VISIT";
 

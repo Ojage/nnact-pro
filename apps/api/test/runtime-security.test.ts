@@ -5,7 +5,7 @@ import {
   resolveCorsOrigin,
   resolveJwtSecret,
   resolvePublicWebUrl,
-} from "../src/runtime-security.js";
+} from "../src/platform/config/runtime-security.js";
 
 test("production rejects missing, default, and short JWT secrets", () => {
   for (const value of [undefined, "change-me-in-production", "too-short"]) {

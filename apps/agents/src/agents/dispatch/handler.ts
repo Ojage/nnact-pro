@@ -5,7 +5,7 @@
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { db, dispatchSuggestions, jobs } from "@nnact/db";
 import { dispatchReasonsOutputSchema, type DispatchCandidate, type DispatchEligibleJob, type DispatchReasonsOutput } from "@nnact/shared";
-import { applyDispatchReasons } from "../../../../api/src/dispatch/ranking.js";
+import { applyDispatchReasons } from "../../../../api/src/modules/dispatch/domain/ranking.js";
 import { registry, textProviderOrder } from "../../lib/ai.js";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";

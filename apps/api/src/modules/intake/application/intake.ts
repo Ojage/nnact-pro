@@ -1,8 +1,8 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db, customers, users } from "@nnact/db";
 import { normalizePhone } from "@nnact/shared";
-import { safeNotifyUser } from "../notify-user.js";
-import { safeEmitActivity } from "../activities.js";
+import { safeNotifyUser } from "../../communications/index.js";
+import { safeEmitActivity } from "../../../platform/audit/activities.js";
 import { SAFETY_TERMS, type AgentLanguage } from "@nnact/shared";
 
 const FRENCH = /\b(bonjour|merci|frigo|réfrigérateur|refrigerateur|ne marche|fonctionne|fuite|étincelles|etincelles|brûlé|brule|gaz|fumée|fumee|quartier|ville|appareil)\b/i;

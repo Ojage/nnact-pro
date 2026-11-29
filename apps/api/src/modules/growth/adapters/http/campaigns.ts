@@ -31,24 +31,24 @@ import {
   GROWTH_CAMPAIGN_STATUS,
   GROWTH_OUTBOUND_STATUS,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import {
   canManageSenderIdentities,
   requireGrowthRead,
   requireGrowthWrite,
-} from "../growth/access.js";
-import { SendPolicyError } from "../growth/send-policy.js";
-import { TransportPolicyError } from "../growth/transport-policy.js";
-import { assertCampaignSendable, isTerminalStatus } from "../growth/campaign-policy.js";
-import { runCampaignSend } from "../growth/outbound.js";
-import { logCampaignTransition } from "../growth/campaign-audit.js";
-import { filterQuotableFacts } from "../growth/knowledge.js";
-import { isColdSendingEnabled } from "../growth/transport-policy.js";
+} from "../../application/access.js";
+import { SendPolicyError } from "../../domain/send-policy.js";
+import { TransportPolicyError } from "../../domain/transport-policy.js";
+import { assertCampaignSendable, isTerminalStatus } from "../../domain/campaign-policy.js";
+import { runCampaignSend } from "../../application/outbound.js";
+import { logCampaignTransition } from "../../application/campaign-audit.js";
+import { filterQuotableFacts } from "../../domain/knowledge.js";
+import { isColdSendingEnabled } from "../../domain/transport-policy.js";
 import {
   enrollProspectsFromRules,
   parseProspectSelectionRules,
-} from "../growth/campaign-enrollment.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../application/campaign-enrollment.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const EDITABLE_CAMPAIGN_STATUSES = new Set([
   "DRAFT",

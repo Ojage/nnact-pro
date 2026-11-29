@@ -26,8 +26,8 @@ import {
   growthProspects,
   growthSuppressions,
 } from "@nnact/db";
-import { sha256Hex } from "./inbound-webhook.js";
-import { normalizeEmail } from "./send-policy.js";
+import { sha256Hex } from "../domain/inbound-webhook.js";
+import { normalizeEmail } from "../domain/send-policy.js";
 
 export type DeliverabilityEventKind = "HARD_BOUNCE" | "COMPLAINT";
 

@@ -28,7 +28,7 @@ import {
   OperationsControllerUnavailableError,
   readOperationsSecret,
   type OperationsClient,
-} from "../src/operations-client.js";
+} from "../src/platform/operations/operations-client.js";
 import { buildServer } from "../src/server.js";
 
 async function listen(server: Server): Promise<string> {

@@ -12,9 +12,9 @@ import {
   growthSenderIdentities,
 } from "@nnact/db";
 import { GROWTH_REPLY_INTENTS } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { requireGrowthRead, requireGrowthWrite } from "../growth/access.js";
-import { sendThreadReply } from "../growth/reply-send.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { requireGrowthRead, requireGrowthWrite } from "../../application/access.js";
+import { sendThreadReply } from "../../application/reply-send.js";
 
 const uuid = z.string().uuid();
 

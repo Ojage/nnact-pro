@@ -26,8 +26,8 @@ import {
   type ServiceLocationDTO,
   type ServiceAgreementAssetDTO,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { patchOf } from "../zod-patch.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const AGREEMENT_PREFIX = "NNACT-SVC";
 const VISIT_PREFIX = "VISIT";

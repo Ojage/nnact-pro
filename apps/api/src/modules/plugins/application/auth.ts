@@ -5,7 +5,7 @@
 import type { FastifyRequest, FastifyReply } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, apiTokens } from "@nnact/db";
-import { hashToken } from "./crypto.js";
+import { hashToken } from "../domain/crypto.js";
 
 export interface PluginAuth {
   orgId: string;

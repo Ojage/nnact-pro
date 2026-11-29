@@ -18,12 +18,12 @@ import { blocksToBodyDocument, type ArticleBlock } from "./blocknote.js";
 import { resolveFeaturedImage } from "./image.js";
 import { findNearDuplicate } from "./duplicate.js";
 import { buildBusinessContext, buildMarketingKnowledge, buildMediaContext, listRecentContentForDedupe } from "./context.js";
-import { createContent, ensureTags, upsertCategory, upsertVariant, slugify } from "../publishing/infra/content-repo.js";
-import { ContentTransformService } from "../publishing/application/content-transform.js";
-import { PublishContentUseCase } from "../publishing/application/publish.js";
-import { PublicationWorker } from "../publishing/application/worker.js";
-import { defaultRegistry, publicSiteUrl } from "../publishing/registry.js";
-import { DbMediaProvider } from "../publishing/infra/media.js";
+import { createContent, ensureTags, upsertCategory, upsertVariant, slugify } from "../marketing/index.js";
+import { ContentTransformService } from "../marketing/index.js";
+import { PublishContentUseCase } from "../marketing/index.js";
+import { PublicationWorker } from "../marketing/index.js";
+import { defaultRegistry, publicSiteUrl } from "../marketing/index.js";
+import { DbMediaProvider } from "../marketing/index.js";
 import { windowStarts, costCentsForTextResult } from "./usage.js";
 
 /** System actor for AI-generated content; not a real user, never exposed. */

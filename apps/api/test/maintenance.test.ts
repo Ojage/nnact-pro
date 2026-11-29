@@ -10,8 +10,8 @@ import {
   WorkerDrainTracker,
   isMaintenanceExempt,
   isMutatingMethod,
-} from "../src/maintenance.js";
-import type { OperationsClient } from "../src/operations-client.js";
+} from "../src/platform/operations/maintenance.js";
+import type { OperationsClient } from "../src/platform/operations/operations-client.js";
 import { buildServer } from "../src/server.js";
 
 const passingProbes = {

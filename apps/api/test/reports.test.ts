@@ -7,7 +7,7 @@ import {
   jobOnTime,
   revenueTrendReport,
   toCsv,
-} from "../src/reports.ts";
+} from "../src/modules/reports/domain/report-math.ts";
 
 const NOW = new Date("2026-08-22T12:00:00Z");
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000);

@@ -8,20 +8,20 @@ import {
   verifyPassword,
   isStaffClaims,
   type StaffJwtClaims,
-} from "../auth.js";
-import { createFixedWindowRateLimit, requestIpKey } from "../rate-limit.js";
-import { publicRegistrationEnabled } from "../runtime-security.js";
-import { clearSessionCookie, setSessionCookie } from "../session-cookie.js";
+} from "../../../../platform/auth/credentials.js";
+import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
+import { publicRegistrationEnabled } from "../../../../platform/config/runtime-security.js";
+import { clearSessionCookie, setSessionCookie } from "../../../../platform/auth/session-cookie.js";
 import {
   ACCESS_TOKEN_TTL_SECONDS,
   issueRefreshToken,
   revokeAllRefreshTokens,
   revokeRefreshToken,
   rotateRefreshToken,
-} from "../refresh-tokens.js";
-import { normalizePhone } from "../sms/phone.js";
-import { requestOtp, verifyOtp } from "../sms/otp.js";
-import { isSmsConfigured } from "../sms/sms.js";
+} from "../../../../platform/auth/refresh-tokens.js";
+import { normalizePhone } from "../../../communications/index.js";
+import { requestOtp, verifyOtp } from "../../../communications/index.js";
+import { isSmsConfigured } from "../../../communications/index.js";
 
 const registerBody = z.object({
   orgName: z.string().trim().min(1).max(200),

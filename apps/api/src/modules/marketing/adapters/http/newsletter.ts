@@ -2,8 +2,8 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { and, eq, desc, ilike, or, sql } from "drizzle-orm";
 import { db, newsletterSubscribers } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { verifiedClaims } from "../operational-authorization.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
 const querySchema = z.object({
   skip: z.string().optional().transform((v) => (v ? parseInt(v, 10) : 0)),

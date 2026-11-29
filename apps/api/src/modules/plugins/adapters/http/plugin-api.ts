@@ -6,7 +6,7 @@
 import type { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { db, customers } from "@nnact/db";
-import { requireToken } from "../plugins/auth.js";
+import { requireToken } from "../../application/auth.js";
 
 export async function pluginApiRoutes(app: FastifyInstance) {
   // Identity echo — any valid token. Lets a plugin confirm its install context

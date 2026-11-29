@@ -25,11 +25,11 @@ import {
   type DispatchRankedCandidate,
   type DispatchSuggestionDTO,
 } from "@nnact/shared";
-import { appendEvent } from "../agent-office/events.js";
-import { buildRankingInput, dispatchAgentEnabled, dispatchShadowMode, loadEligibleJob } from "../dispatch/input.js";
-import { rankDispatchTechnicians } from "../dispatch/ranking.js";
-import type { StaffJwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
+import { appendEvent } from "../../application/office/events.js";
+import { buildRankingInput, dispatchAgentEnabled, dispatchShadowMode, loadEligibleJob } from "../../../dispatch/index.js";
+import { rankDispatchTechnicians } from "../../../dispatch/index.js";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
 const AGENT = "dispatch-agent";
 const UUID = z.string().uuid();

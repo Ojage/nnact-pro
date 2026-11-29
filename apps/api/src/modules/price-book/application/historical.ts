@@ -19,7 +19,7 @@ import {
   type HistoricalImportReport,
   type HistoricalImportRow,
 } from "@nnact/shared";
-import { matchItemByName } from "./pricing.js";
+import { matchItemByName } from "../domain/pricing.js";
 
 type RawRow = Omit<HistoricalImportRow, "matchedItemId" | "suggestedName">;
 

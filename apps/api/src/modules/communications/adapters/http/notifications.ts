@@ -2,10 +2,10 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { eq, and, desc } from "drizzle-orm";
 import { db, notifications } from "@nnact/db";
-import type { JwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { subscribeUserLiveEvents } from "../realtime-hub.js";
-import { removePushToken, upsertPushToken } from "../push.js";
+import type { JwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { subscribeUserLiveEvents } from "../../../../platform/realtime/realtime-hub.js";
+import { removePushToken, upsertPushToken } from "../push/push.js";
 
 const registerBody = z.object({
   token: z.string().min(1),

@@ -9,12 +9,12 @@ import {
   growthProspectDiscoveryRuns,
   growthProspects,
 } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { requireGrowthRead, requireGrowthWrite } from "../growth/access.js";
-import { detectDuplicates, hasHardDuplicate } from "../growth/duplicates.js";
-import { loadDuplicateCandidates } from "../growth/prospect-duplicates.js";
-import { parseCsvProspects, scoreProspectFit } from "../growth/discovery.js";
-import { normalizeEmail, normalizePhone } from "../growth/send-policy.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { requireGrowthRead, requireGrowthWrite } from "../../application/access.js";
+import { detectDuplicates, hasHardDuplicate } from "../../domain/duplicates.js";
+import { loadDuplicateCandidates } from "../../application/prospect-duplicates.js";
+import { parseCsvProspects, scoreProspectFit } from "../../domain/discovery.js";
+import { normalizeEmail, normalizePhone } from "../../domain/send-policy.js";
 
 const uuid = z.string().uuid();
 

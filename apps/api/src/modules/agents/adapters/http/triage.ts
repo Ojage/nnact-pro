@@ -12,9 +12,9 @@ import {
   type AgentScope,
   type TriageSuggestionDTO,
 } from "@nnact/shared";
-import { appendEvent } from "../agent-office/events.js";
-import type { StaffJwtClaims } from "../auth.js";
-import { verifiedClaims } from "../operational-authorization.js";
+import { appendEvent } from "../../application/office/events.js";
+import type { StaffJwtClaims } from "../../../../platform/auth/credentials.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
 const AGENT = "triage-agent";
 const UUID = z.string().uuid();

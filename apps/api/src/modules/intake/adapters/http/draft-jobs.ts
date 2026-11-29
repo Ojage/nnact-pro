@@ -22,14 +22,15 @@ import {
   requireAgentScope,
   type AgentLanguage,
 } from "@nnact/shared";
-import { allocateJobNumberInOrg, createJobInOrg } from "../job-creation.js";
-import { jobStatusLabel } from "../job-lifecycle.js";
-import { verifiedClaims } from "../operational-authorization.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeEmitEvent } from "../plugins/bus.js";
-import { safeNotifyUser } from "../notify-user.js";
-import { readAgentMedia } from "../agent/media-storage.js";
-import { savePhoto } from "../uploads.js";
+import { allocateJobNumberInOrg, createJobInOrg } from "../../../jobs/index.js";
+import { defaultBranchIdForOrg } from "../../../../platform/tenancy/branch-scope.js";
+import { jobStatusLabel } from "../../../jobs/index.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeEmitEvent } from "../../../plugins/index.js";
+import { safeNotifyUser } from "../../../communications/index.js";
+import { readAgentMedia } from "../storage/media-storage.js";
+import { savePhoto } from "../../../jobs/index.js";
 
 const orgId = z.string().uuid();
 
@@ -178,6 +179,7 @@ export async function agentRoutes(app: FastifyInstance) {
       const symptom = body.draft.symptom?.trim() || "Customer reported a fault";
       const job = await createJobInOrg(tx, {
         orgId: body.orgId,
+        branchId: await defaultBranchIdForOrg(body.orgId),
         actorUserId: claims.agentId ?? claims.agent_id ?? AGENT_ID.intake,
         reason: "created from WhatsApp intake agent",
         number: null,

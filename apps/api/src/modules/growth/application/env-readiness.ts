@@ -1,5 +1,5 @@
-import { resolveSmtpConfig } from "../mailer.js";
-import { isColdSendingEnabled, resolveColdTransportConfig } from "./transport-policy.js";
+import { resolveSmtpConfig } from "../../communications/index.js";
+import { isColdSendingEnabled, resolveColdTransportConfig } from "../domain/transport-policy.js";
 
 export type ReadinessLevel = "ok" | "warn" | "blocked";
 

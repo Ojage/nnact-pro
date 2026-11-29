@@ -1,7 +1,7 @@
 import { db, notifications } from "@nnact/db";
 import type { NotificationDTO } from "@nnact/shared";
-import { publishUserLiveEvent } from "./realtime-hub.js";
-import { sendPushToUser } from "./push.js";
+import { publishUserLiveEvent } from "../../../platform/realtime/realtime-hub.js";
+import { sendPushToUser } from "../adapters/push/push.js";
 
 /** In-app notification + live SSE + optional Firebase push — never throws. */
 export async function safeNotifyUser(

@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { invoices, invoiceLineItems } from "@nnact/db";
-import { depositAmountFor } from "./estimates.js";
-import { defaultInvoiceDueAt, invoiceNumber } from "./invoicing.js";
+import { depositAmountFor } from "../domain/estimates.js";
+import { defaultInvoiceDueAt, invoiceNumber } from "../../invoicing/index.js";
 
 /**
  * Creates the deposit invoice for an approved estimate option. Shared by staff

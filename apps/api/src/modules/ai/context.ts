@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../jobs/index.js";
 // AI context assembly — the sanitized business picture, curated brand facts,
 // and approved-media inventory that every generation run sees. All data sent to
 // external providers is passed through sanitizeForAi (no emails, phones, or

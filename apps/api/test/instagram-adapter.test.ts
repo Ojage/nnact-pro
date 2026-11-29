@@ -5,8 +5,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { PublishRequest } from "@nnact/shared";
-import { InstagramPublishingAdapter } from "../src/publishing/adapters/instagram.js";
-import type { CredentialStorePort } from "../src/publishing/ports/index.js";
+import { InstagramPublishingAdapter } from "../src/modules/marketing/publishing/adapters/instagram.js";
+import type { CredentialStorePort } from "../src/modules/marketing/publishing/ports/index.js";
 
 const PAGE_TOKEN = "PAGE_TOKEN_LONG_LIVED";
 const USER_TOKEN = "USER_TOKEN_SHORTLIVED";

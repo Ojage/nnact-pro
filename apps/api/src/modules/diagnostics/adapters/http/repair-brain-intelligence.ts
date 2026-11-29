@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { SAFETY_WARNING } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import type { JwtClaims } from "../auth.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import type { JwtClaims } from "../../../../platform/auth/credentials.js";
 import {
   listCategories,
   getCategory,
@@ -61,8 +61,8 @@ import {
   getTaxonomyTree,
   listSystemOptions,
   linkModelCategory,
-} from "../repair-brain-intelligence.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../application/repair-brain-intelligence.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const templateSectionSchema = z.object({
   key: z.string().min(1),

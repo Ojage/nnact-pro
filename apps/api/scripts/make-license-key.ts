@@ -7,7 +7,7 @@ import {
   generateLicenseSigningKeyPair,
   publicKeyFingerprint,
   signSupportEntitlement,
-} from "../src/license-keys.js";
+} from "../src/platform/licensing/license-keys.js";
 
 const DEFAULT_KEY_DIR = resolve(homedir(), ".ofp");
 const DEFAULT_PRIVATE_KEY = resolve(DEFAULT_KEY_DIR, "license-signing-key.pem");

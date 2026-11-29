@@ -3,7 +3,7 @@
 // Called on each background-worker tick. Idempotent and never throws.
 import { and, eq, inArray, lt, lte, or, isNull } from "drizzle-orm";
 import { db, plugins, pluginInstalls, pluginEvents } from "@nnact/db";
-import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "./delivery.js";
+import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "../domain/delivery.js";
 
 // Statuses eligible for (re)delivery: a transient failure, or a row that was
 // journaled but whose first attempt never recorded a result (process crash).

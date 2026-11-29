@@ -34,15 +34,15 @@ import {
   growthSenderIdentities,
   growthSuppressions,
 } from "@nnact/db";
-import { SendPolicyError } from "./send-policy.js";
-import { TransportPolicyError, type TransportId } from "./transport-policy.js";
+import { SendPolicyError } from "../domain/send-policy.js";
+import { TransportPolicyError, type TransportId } from "../domain/transport-policy.js";
 import {
   assertCampaignSendable,
   checkRecipientSendEligibility,
   outboundIdempotencyKey,
   type RecipientState,
-} from "./campaign-policy.js";
-import type { SenderIdentity, SuppressionEntry } from "./send-policy.js";
+} from "../domain/campaign-policy.js";
+import type { SenderIdentity, SuppressionEntry } from "../domain/send-policy.js";
 import { sendGrowthEmail } from "./delivery.js";
 import { isOrgGrowthSendingPaused } from "./pause.js";
 import { mirrorOutboundToConversation } from "./conversations.js";

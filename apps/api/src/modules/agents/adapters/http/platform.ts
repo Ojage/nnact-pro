@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { and, eq, sql } from "drizzle-orm";
 import { db, agentRuns, aiUsageRecords, conversations, messages } from "@nnact/db";
-import { heartbeatBody, logsBody, recordHeartbeat, recordLogs, recordStep, stepBody } from "../agent-office/ingest.js";
+import { heartbeatBody, logsBody, recordHeartbeat, recordLogs, recordStep, stepBody } from "../../application/office/ingest.js";
 import {
   AGENT_SCOPES,
   isAgentClaims,

@@ -34,9 +34,9 @@ import {
 import { sendGrowthEmail } from "./delivery.js";
 import { toSenderIdentity } from "./outbound.js";
 import { isOrgGrowthSendingPaused } from "./pause.js";
-import { normalizeEmail } from "./send-policy.js";
-import { SendPolicyError } from "./send-policy.js";
-import { assertTransportPermitsPurpose, type TransportId } from "./transport-policy.js";
+import { normalizeEmail } from "../domain/send-policy.js";
+import { SendPolicyError } from "../domain/send-policy.js";
+import { assertTransportPermitsPurpose, type TransportId } from "../domain/transport-policy.js";
 
 export interface SendReplyInput {
   orgId: string;

@@ -12,8 +12,8 @@ import {
   validateMessageTemplate,
   type MessageTemplateKind,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { deleteOrgLogo, saveOrgLogo, deleteOrgSignature, saveOrgSignature, deleteOrgStamp, saveOrgStamp } from "../uploads.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { deleteOrgLogo, saveOrgLogo, deleteOrgSignature, saveOrgSignature, deleteOrgStamp, saveOrgStamp } from "../../../jobs/index.js";
 
 const time = z.string().regex(/^\d{2}:\d{2}$/);
 const documentFormat = z.enum(["email", "envelope"]);

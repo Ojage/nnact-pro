@@ -2,7 +2,7 @@
 // into a durable PricingSnapshot for estimates and invoices. Pure (no DB) so
 // it is unit-testable without a database.
 import type { BusinessSettings, PricingSnapshot, SavedDiscount, TaxProfile } from "@nnact/shared";
-import { applyPricing } from "./totals.js";
+import { applyPricing } from "../../jobs/index.js";
 
 export interface ResolvedTax {
   rateBps: number;

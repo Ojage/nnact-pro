@@ -1,11 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { resolveOrgId } from "./org.js";
-import { requireGrowthRead } from "../growth/access.js";
-import { computeGrowthAnalytics } from "../growth/analytics.js";
-import { computeGrowthFunnel } from "../growth/funnel-analytics.js";
-import { computeSenderHealth } from "../growth/sender-health.js";
-import { isColdSendingEnabled } from "../growth/transport-policy.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { requireGrowthRead } from "../../application/access.js";
+import { computeGrowthAnalytics } from "../../application/analytics.js";
+import { computeGrowthFunnel } from "../../application/funnel-analytics.js";
+import { computeSenderHealth } from "../../application/sender-health.js";
+import { isColdSendingEnabled } from "../../domain/transport-policy.js";
 
 export async function growthAnalyticsRoutes(app: FastifyInstance) {
   app.get("/analytics/overview", async (req, reply) => {

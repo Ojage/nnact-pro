@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isPermanentBounce } from "../src/growth/deliverability.js";
+import { isPermanentBounce } from "../src/modules/growth/application/deliverability.js";
 
 test("a soft bounce must never suppress", () => {
   // Suppressing on a temporary failure would silently amputate a large part of

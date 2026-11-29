@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 import type { FastifyInstance } from "fastify";
 import { and, eq, ilike, or, sql } from "drizzle-orm";
 import {
@@ -12,8 +12,8 @@ import {
   users,
   servicePlans,
 } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { searchRepairBrain } from "../repair-brain.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { searchRepairBrain } from "../../../diagnostics/index.js";
 
 // ponytail: flat text search, no full-text index. Ceiling: slow on large datasets.
 export async function searchRoutes(app: FastifyInstance) {

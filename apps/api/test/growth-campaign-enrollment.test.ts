@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseProspectSelectionRules } from "../src/growth/campaign-enrollment.js";
+import { parseProspectSelectionRules } from "../src/modules/growth/application/campaign-enrollment.js";
 
 test("parseProspectSelectionRules normalizes JSON rules", () => {
   const rules = parseProspectSelectionRules({

@@ -1,12 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { cameroonCarrier, cameroonCarrierLabel, isValidCameroonMobile, normalizePhone } from "@nnact/shared";
-import { verifiedClaims } from "../operational-authorization.js";
+import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { etechKeysSettingsStore } from "../sms/etech-keys-store.js";
 import { etechKeysService } from "../sms/etech-keys.js";
 import { sendTestSms, isSmsConfigured } from "../sms/sms.js";
 import { SmsError } from "../sms/types.js";
-import { patchOf } from "../zod-patch.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const settingsSchema = z.object({
   name: z.string().trim().min(1).max(80).default("default"),

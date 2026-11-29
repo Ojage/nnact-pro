@@ -4,8 +4,8 @@ import {
   InboundWebhookError,
   normalizeInboundPayload,
   verifyGrowthInboundSignature,
-} from "../growth/inbound-webhook.js";
-import { processInboundEmail } from "../growth/inbound-process.js";
+} from "../../domain/inbound-webhook.js";
+import { processInboundEmail } from "../../application/inbound-process.js";
 
 const orgParam = z.string().uuid();
 

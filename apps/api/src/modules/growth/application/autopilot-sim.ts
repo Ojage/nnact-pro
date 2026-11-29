@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db, growthAutopilotSimulationRuns, growthSectors } from "@nnact/db";
-import { computeSectorAllocations, type SectorAllocationInput } from "./allocation.js";
+import { computeSectorAllocations, type SectorAllocationInput } from "../domain/allocation.js";
 import { loadSectorMetricsFromDb } from "./autopilot-cycle-metrics.js";
 
 export async function runAutopilotSimulation(orgId: string, userId: string | null, dailyCapacity = 50) {

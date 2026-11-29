@@ -25,8 +25,8 @@ import {
   type ServiceCategoryDTO,
   type ServiceChecklistDTO,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import { patchOf } from "../zod-patch.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 type PlanInsert = typeof servicePlans.$inferInsert;
 function planValues(orgId: string, data: Record<string, unknown>): PlanInsert {

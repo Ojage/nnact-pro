@@ -2,11 +2,11 @@
 // No database or HTTP involved — the fake adapters are the dev/test harness.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HybridQualityAssessor } from "../src/ai/quality.js";
-import { AiProviderRegistry } from "../src/ai/registry.js";
-import { fakeAiFactory, probeHeadersFor } from "../src/ai/adapters.js";
-import type { DecryptedProviderConfig } from "../src/ai/domain.js";
-import type { BusinessContext } from "../src/ai/context.js";
+import { HybridQualityAssessor } from "../src/modules/ai/quality.js";
+import { AiProviderRegistry } from "../src/modules/ai/registry.js";
+import { fakeAiFactory, probeHeadersFor } from "../src/modules/ai/adapters.js";
+import type { DecryptedProviderConfig } from "../src/modules/ai/domain.js";
+import type { BusinessContext } from "../src/modules/ai/context.js";
 
 // Registry is never reached when reviewOrder is empty (rules-only mode).
 const registry = new AiProviderRegistry({ configStore: undefined as never });

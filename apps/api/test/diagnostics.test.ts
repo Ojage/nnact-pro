@@ -5,7 +5,7 @@ import {
   deriveStatusAfterMeasurement,
   shouldSuspendWorkflow,
   validatePublishableStep,
-} from "../src/diagnostics.js";
+} from "../src/modules/diagnostics/domain/diagnostics.js";
 
 test("diagnostic session requires equipment and a workflow", () => {
   assert.equal(

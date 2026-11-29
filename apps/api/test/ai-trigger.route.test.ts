@@ -49,11 +49,11 @@ const SETTINGS = {
   nextMorningRunAt: null,
 };
 
-mock.module("../src/routes/org.js", {
+mock.module("../src/platform/tenancy/org-context.js", {
   namedExports: { resolveOrgId: async () => ORG },
 });
 
-mock.module("../src/ai/engine.js", {
+mock.module("../src/modules/ai/engine.js", {
   namedExports: {
     createAutomationEngine: () => ({
       runNowQueued: async (_orgId: string, isoDate: string, slot: string) => {
@@ -72,7 +72,7 @@ mock.module("../src/ai/engine.js", {
   },
 });
 
-const { aiRoutes } = await import("../src/ai/index.js");
+const { aiRoutes } = await import("../src/modules/ai/adapters/http/ai-settings.js");
 
 async function buildApp() {
   const app = Fastify();

@@ -1,9 +1,9 @@
 import type { FastifyInstance } from "fastify";
 import { and, eq, sql } from "drizzle-orm";
 import { db, invoices, payments } from "@nnact/db";
-import { applyPayment } from "../invoicing.js";
-import { safeEmitActivity } from "../activities.js";
-import { safeEmitEvent } from "../plugins/bus.js";
+import { applyPayment } from "../../domain/invoicing.js";
+import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import { safeEmitEvent } from "../../../plugins/index.js";
 
 interface CheckoutSessionPayload {
   id?: string;

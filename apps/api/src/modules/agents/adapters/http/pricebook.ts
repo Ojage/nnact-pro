@@ -11,8 +11,8 @@ import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, priceBookCategories, priceBookItems, priceObservations, supplierBillLines, supplierBills } from "@nnact/db";
 import { AGENT_SCOPES, isAgentClaims, requireAgentScope, type AgentScope } from "@nnact/shared";
-import { appendEvent } from "../agent-office/events.js";
-import { matchItemByName } from "../price-book/pricing.js";
+import { appendEvent } from "../../application/office/events.js";
+import { matchItemByName } from "../../../price-book/index.js";
 
 const AGENT = "pricebook-agent";
 const LOOKBACK_DAYS = 120;

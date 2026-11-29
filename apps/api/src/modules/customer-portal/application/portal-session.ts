@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "./job-visibility.js";
+import { visibleJobsWhere } from "../../jobs/index.js";
 import type { FastifyReply } from "fastify";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import {
@@ -15,7 +15,7 @@ import {
   serviceVisits,
 } from "@nnact/db";
 import { mergeBusinessSettings, type PortalLinkScope, type PortalSessionDTO } from "@nnact/shared";
-import { hashPortalToken, parsePortalLinkScopes, portalLinkStatus } from "./portal-links.js";
+import { hashPortalToken, parsePortalLinkScopes, portalLinkStatus } from "../domain/portal-links.js";
 
 export interface ActivePortalLink {
   link: typeof portalLinks.$inferSelect;

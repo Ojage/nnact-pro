@@ -12,7 +12,7 @@ import {
   portalLinkExpiry,
   portalLinkStatus,
   PORTAL_TOKEN_PREFIX,
-} from "../src/portal-links.ts";
+} from "../src/modules/customer-portal/domain/portal-links.ts";
 
 test("generated tokens are prefixed, unique, and only stored hashed", () => {
   const first = generatePortalToken();

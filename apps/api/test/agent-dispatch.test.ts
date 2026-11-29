@@ -11,7 +11,7 @@ process.env.DISPATCH_AGENT_ENABLED = "true";
 const { buildServer } = await import("../src/server.js");
 const { db, closeDb, orgs, users, customers, jobs, appointments, technicianProfiles, technicianSkills, dispatchSuggestions } = await import("@nnact/db");
 const { eq, sql } = await import("drizzle-orm");
-const { mergeAgentReasons } = await import("../src/routes/agent-dispatch.js");
+const { mergeAgentReasons } = await import("../src/modules/agents/adapters/http/dispatch.js");
 
 let reachable = false;
 try {

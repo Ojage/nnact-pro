@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "./job-visibility.js";
+import { visibleJobsWhere } from "../../jobs/index.js";
 // Real send workflow. Every outbound customer email is recorded as a
 // message_logs row: recipient, rendered subject/body snapshot, delivery
 // attempts, timestamps, and the SMTP result. Failed deliveries can be retried
@@ -21,9 +21,9 @@ import {
   renderEstimateMessage,
   renderInvoiceMessage,
   type TemplateVariables,
-} from "./message-templates.js";
-import { resolveCategorySender, sendEmail, type EmailAttachment, type SendResult } from "./mailer.js";
-import { renderDocumentMessageHtml, renderEstimateEmailHtml, renderInvoiceEmailHtml } from "./emails/templates.js";
+} from "../domain/message-templates.js";
+import { resolveCategorySender, sendEmail, type EmailAttachment, type SendResult } from "../adapters/email/mailer.js";
+import { renderDocumentMessageHtml, renderEstimateEmailHtml, renderInvoiceEmailHtml } from "../adapters/email/templates.js";
 
 export const MESSAGE_KINDS = ["invoice", "estimate"] as const;
 export type MessageKind = (typeof MESSAGE_KINDS)[number];

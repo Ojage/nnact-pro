@@ -3,10 +3,10 @@ import { db, invoices, payments, estimates, estimateOptions, customerAccountLink
 import type { FastifyReply } from "fastify";
 import { requirePortalScope, assertEstimateBelongsToCustomer, type ActivePortalLink } from "./portal-session.js";
 import { activePortalLinkForCustomer } from "./customer-auth-context.js";
-import { resolvePublicCustomerUrl } from "./runtime-security.js";
-import { safeEmitActivity } from "./activities.js";
-import { nextEstimateLifecycle, assertEstimateApprovalAllowed } from "./routes/estimates.js";
-import { createDepositInvoiceTx } from "./estimate-approval.js";
+import { resolvePublicCustomerUrl } from "../../../platform/config/runtime-security.js";
+import { safeEmitActivity } from "../../../platform/audit/activities.js";
+import { nextEstimateLifecycle, assertEstimateApprovalAllowed } from "../../estimates/index.js";
+import { createDepositInvoiceTx } from "../../estimates/index.js";
 
 export async function portalCheckoutForActiveLink(
   active: ActivePortalLink,

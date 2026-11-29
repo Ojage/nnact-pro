@@ -8,7 +8,7 @@ import {
   autoPromoteConfidenceAfterSuccess,
   rankFaultsBySymptoms,
   buildProposalDraft,
-} from "../src/repair-brain.js";
+} from "../src/modules/diagnostics/application/repair-brain.js";
 import {
   normalizeModelIdentifier as sharedNormalizeModel,
   normalizeFaultCode as sharedNormalizeFault,
@@ -19,7 +19,7 @@ import {
   toErrorCodeDTO,
   toCategoryDTO,
   toManufacturerDTO,
-} from "../src/repair-brain-intelligence.js";
+} from "../src/modules/diagnostics/application/repair-brain-intelligence.js";
 
 test("normalizeModelIdentifier deduplicates manufacturer + model variants", () => {
   assert.equal(normalizeModelIdentifier("Samsung", "WW90T4040CE"), "samsungww90t4040ce");
@@ -214,7 +214,7 @@ test("buildProposalDraft does not mark knowledge as verified", () => {
 });
 
 test("repair brain authorization requires owner/dispatcher for verify paths", async () => {
-  const { repairBrainAuthorizationGuard } = await import("../src/repair-brain-authorization.js");
+  const { repairBrainAuthorizationGuard } = await import("../src/modules/diagnostics/application/repair-brain-authorization.js");
 
   const mockReply = {
     sent: false,
@@ -273,7 +273,7 @@ test("repair brain authorization requires owner/dispatcher for verify paths", as
 });
 
 test("GET requests bypass repair brain authorization guard", async () => {
-  const { repairBrainAuthorizationGuard } = await import("../src/repair-brain-authorization.js");
+  const { repairBrainAuthorizationGuard } = await import("../src/modules/diagnostics/application/repair-brain-authorization.js");
   const mockReply = { sent: false, code: () => ({ send: () => mockReply }) };
   const getReq = { method: "GET", url: "/api/repair-brain/jobs/abc/context" };
   await repairBrainAuthorizationGuard(getReq as never, mockReply as never);

@@ -1,4 +1,4 @@
-import { visibleJobsWhere } from "../job-visibility.js";
+import { visibleJobsWhere } from "../../../jobs/index.js";
 // Stage 4 — opportunities, meetings, and conversion to customers/jobs/estimates/agreements.
 
 import { and, desc, eq } from "drizzle-orm";
@@ -13,8 +13,10 @@ import {
   jobs,
   serviceAgreements,
 } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { requireGrowthRead, requireGrowthWrite } from "../growth/access.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { resolveBranchScope } from "../../../../platform/tenancy/branch-scope.js";
+import { scopedEstimate } from "../../../../platform/tenancy/branch-linked.js";
+import { requireGrowthRead, requireGrowthWrite } from "../../application/access.js";
 
 const uuid = z.string().uuid();
 const trimmed = z.string().trim().min(1);
@@ -184,8 +186,12 @@ export async function growthPipelineRoutes(app: FastifyInstance) {
     const claims = await requireGrowthWrite(req, reply);
     if (!claims) return;
     const orgId = await resolveOrgId(req);
+    const scope = await resolveBranchScope(req, reply);
+    if (!scope || reply.sent) return;
     const id = uuid.parse((req.params as { id: string }).id);
     const { estimateId } = z.object({ estimateId: uuid }).parse(req.body);
+    const estimate = await scopedEstimate(orgId, estimateId, scope);
+    if (!estimate) return reply.code(404).send({ error: "estimate not found" });
     const [row] = await db
       .update(growthOpportunities)
       .set({ linkedEstimateId: estimateId, stage: "ESTIMATE_SENT", updatedAt: new Date() })

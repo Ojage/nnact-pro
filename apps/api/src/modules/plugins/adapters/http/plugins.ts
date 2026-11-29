@@ -10,8 +10,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { eq, and, desc } from "drizzle-orm";
 import { db, plugins, pluginInstalls, apiTokens, pluginEvents } from "@nnact/db";
-import { resolveOrgId } from "./org.js";
-import { generateToken, generateWebhookSecret } from "../plugins/crypto.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { generateToken, generateWebhookSecret } from "../../domain/crypto.js";
 
 const installBody = z.object({
   pluginId: z.string().uuid(),

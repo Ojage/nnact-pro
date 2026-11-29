@@ -32,8 +32,10 @@ import {
   MEASUREMENT_RESULT,
   TECHNICAL_DOCUMENT_TYPE,
 } from "@nnact/shared";
-import { resolveOrgId } from "./org.js";
-import type { JwtClaims } from "../auth.js";
+import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
+import { resolveBranchScope } from "../../../../platform/tenancy/branch-scope.js";
+import { canAccessJob } from "../../../../platform/tenancy/job-access.js";
+import type { JwtClaims } from "../../../../platform/auth/credentials.js";
 import {
   upsertEquipmentModel,
   findSimilarFaults,
@@ -54,7 +56,7 @@ import {
   linkEquipmentToModel,
   computeModelInsights,
   computeOrgRepairBrainHealth,
-} from "../repair-brain.js";
+} from "../../application/repair-brain.js";
 
 import {
   cacheGetJSON,
@@ -64,9 +66,9 @@ import {
   counterTop,
   suggestAdd,
   suggestLookup,
-} from "../repair-brain-cache.js";
-import { semanticSearch, warmSemanticIndex } from "../repair-brain-semantic.js";
-import { patchOf } from "../zod-patch.js";
+} from "../../application/repair-brain-cache.js";
+import { semanticSearch, warmSemanticIndex } from "../../application/repair-brain-semantic.js";
+import { patchOf } from "../../../../platform/validation/zod-patch.js";
 
 const modelCreateSchema = z.object({
   manufacturer: z.string().min(1),
@@ -969,9 +971,14 @@ export async function repairBrainRoutes(app: FastifyInstance) {
 
   app.post("/parts/:id/procurement", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const scope = await resolveBranchScope(req, reply);
+    if (!scope || reply.sent) return;
     const { id } = req.params as { id: string };
     const body = req.body as { supplierName: string; costCents: number; quantity?: number; jobId?: string };
-    const userId = await resolveUserId(req);
+    if (body.jobId && !(await canAccessJob(orgId, body.jobId, scope.role, scope.userId, scope))) {
+      return reply.code(403).send({ error: "job not accessible to this user" });
+    }
+    const userId = scope.userId;
     const [record] = await db
       .insert(partProcurementRecords)
       .values({
@@ -1004,9 +1011,14 @@ export async function repairBrainRoutes(app: FastifyInstance) {
 
   app.post("/outcomes", async (req, reply) => {
     const orgId = await resolveOrgId(req);
+    const scope = await resolveBranchScope(req, reply);
+    if (!scope || reply.sent) return;
     const parsed = repairOutcomeSchema.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: parsed.error.flatten() });
-    const userId = await resolveUserId(req);
+    if (!(await canAccessJob(orgId, parsed.data.jobId, scope.role, scope.userId, scope))) {
+      return reply.code(403).send({ error: "job not accessible to this user" });
+    }
+    const userId = scope.userId;
 
     const [outcome] = await db
       .insert(repairOutcomes)
