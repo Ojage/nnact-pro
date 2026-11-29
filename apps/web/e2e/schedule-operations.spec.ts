@@ -71,7 +71,9 @@ test("schedule keeps view, date, and search in the URL with accessible controls"
 });
 
 test("schedule distinguishes an appointment outage from missing job details and retries", async ({ page }) => {
-  await mockScheduleApi(page, { appointmentFailures: 1 });
+  // The client retries a 503 up to RETRY_POLICY.maxAttempts (3) times, so the
+  // outage must outlast every automatic attempt before the error shows.
+  await mockScheduleApi(page, { appointmentFailures: 3 });
   await page.goto("/schedule");
 
   await expect(page.getByText("Schedule could not be loaded.", { exact: false })).toBeVisible();
