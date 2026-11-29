@@ -54,6 +54,7 @@ export * from "./sync.js";
 export * from "./sync-engine.js";
 export * from "./memory-sync-store.js";
 export * from "./sql-sync-store.js";
+export * from "./onboarding.js";
 
 // Shared domain enums + DTO types used by api, web, and mobile.
 
