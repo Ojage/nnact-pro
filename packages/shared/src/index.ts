@@ -50,6 +50,7 @@ export * from "./triage.js";
 export * from "./copilot.js";
 export * from "./sourcing.js";
 export * from "./payments.js";
+export * from "./sync.js";
 
 // Shared domain enums + DTO types used by api, web, and mobile.
 
