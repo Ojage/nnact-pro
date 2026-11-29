@@ -1,31 +1,31 @@
 import type { JobStatus, PortalLinkScope } from "./index.js";
 
-export type PortalEstimateOptionDTO = {
+export interface PortalEstimateOptionDTO {
   id: string;
   label: string;
   total: number;
   position: number;
-};
+}
 
-export type PortalEstimateDTO = {
+export interface PortalEstimateDTO {
   id: string;
   number: string;
   status: string;
   total: number;
   expiresAt: string | null;
   options: PortalEstimateOptionDTO[];
-};
+}
 
-export type PortalServiceHistoryDTO = {
+export interface PortalServiceHistoryDTO {
   id: string;
   title: string;
   status: string;
   scheduledAt: string | null;
   completedAt: string | null;
   total: number;
-};
+}
 
-export type PortalSessionDTO = {
+export interface PortalSessionDTO {
   org: {
     id: string;
     name: string;
@@ -61,9 +61,9 @@ export type PortalSessionDTO = {
   }>;
   estimates: PortalEstimateDTO[];
   serviceHistory: PortalServiceHistoryDTO[];
-};
+}
 
-export type PublicBookingConfigDTO = {
+export interface PublicBookingConfigDTO {
   org: {
     id: string;
     name: string;
@@ -80,10 +80,10 @@ export type PublicBookingConfigDTO = {
     endTime: string;
   };
   emergencyPhone?: string | null;
-};
+}
 
 /** Public marketing + booking profile for nnact.com and other frontends. */
-export type PublicMarketingProfileDTO = PublicBookingConfigDTO & {
+export interface PublicMarketingProfileDTO extends PublicBookingConfigDTO {
   company: {
     legalName: string;
     shortName: string;
@@ -129,9 +129,9 @@ export type PublicMarketingProfileDTO = PublicBookingConfigDTO & {
     whatsApp?: string | null;
     linkedin?: string | null;
   };
-};
+}
 
-export type PublicBookingResultDTO = {
+export interface PublicBookingResultDTO {
   ok: true;
   /** A "customer request" job row. */
   requestId: string;
@@ -140,9 +140,9 @@ export type PublicBookingResultDTO = {
   trackingUrl?: string | null;
   /** True when a confirmation email was attempted (SMTP may still fail-closed). */
   emailSent?: boolean;
-};
+}
 
-export type PublicRequestStatusDTO = {
+export interface PublicRequestStatusDTO {
   ok: true;
   requestId: string;
   status: JobStatus;
@@ -155,17 +155,17 @@ export type PublicRequestStatusDTO = {
   createdAt: string;
   scheduledAt?: string | null;
   updatedAt: string;
-};
+}
 
-export type NewsletterSubscribeDTO = {
+export interface NewsletterSubscribeDTO {
   ok: true;
   subscriberId: string;
   email: string;
   name?: string | null;
   channels: string[];
-};
+}
 
-export type NewsletterUnsubscribeDTO = {
+export interface NewsletterUnsubscribeDTO {
   ok: true;
   email: string;
-};
+}

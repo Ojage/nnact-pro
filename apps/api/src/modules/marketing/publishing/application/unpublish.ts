@@ -7,11 +7,11 @@ import { PublishingProviderRegistry } from "../registry.js";
 import { transitionPublication } from "../infra/publication-repo.js";
 import { contentAudit } from "../infra/audit.js";
 
-export type UnpublishResult = {
+export interface UnpublishResult {
   contentId: string;
   removedExternal: number;
   archived: boolean;
-};
+}
 
 export class UnpublishContentUseCase {
   constructor(private readonly registry: PublishingProviderRegistry) {}

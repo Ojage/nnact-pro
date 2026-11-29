@@ -15,7 +15,7 @@ const MAX_PAGE_BYTES = 512_000;
 const FETCH_TIMEOUT_MS = 15_000;
 const USER_AGENT = "NNACT-Pro-GrowthBot/1.0 (+https://nnact.com)";
 
-export type ExtractedFactProposal = {
+export interface ExtractedFactProposal {
   factKey: string;
   category: GrowthKnowledgeCategory;
   subject: string;
@@ -26,14 +26,14 @@ export type ExtractedFactProposal = {
   confidence: number;
   provenance: GrowthKnowledgeProvenance;
   status: GrowthKnowledgeStatus;
-};
+}
 
-export type WebsiteIngestResult = {
+export interface WebsiteIngestResult {
   pagesFetched: number;
   proposals: ExtractedFactProposal[];
   missingCategories: GrowthKnowledgeCategory[];
   error?: string;
-};
+}
 
 function normalizeDomain(input: string): string {
   return input.replace(/^https?:\/\//i, "").replace(/\/.*$/, "").replace(/^www\./i, "").toLowerCase();

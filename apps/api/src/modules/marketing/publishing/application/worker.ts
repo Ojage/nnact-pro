@@ -16,18 +16,18 @@ import { getContentItem } from "../infra/content-repo.js";
 import { backoffMs, MAX_ATTEMPTS, isRetryableCode } from "../domain/errors.js";
 import { contentAudit } from "../infra/audit.js";
 
-export type WorkerDeps = {
+export interface WorkerDeps {
   registry: PublishingProviderRegistry;
   media: MediaProviderPort;
   publicationRepo?: DbPublicationRepository;
-};
+}
 
-export type WorkerSummary = {
+export interface WorkerSummary {
   processed: number;
   succeeded: number;
   failed: number;
   promoted: number;
-};
+}
 
 export class PublicationWorker {
   private readonly repo: DbPublicationRepository;

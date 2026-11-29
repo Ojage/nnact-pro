@@ -8,22 +8,22 @@ import { db, expenseCategories, costCenters, jobs, equipment, users } from "@nna
 import { canAccessJob } from "../../../platform/tenancy/job-access.js";
 import type { BranchScope } from "../../../platform/tenancy/branch-scope.js";
 
-type RefIds = {
+interface RefIds {
   categoryId?: string | null;
   costCenterId?: string | null;
   jobId?: string | null;
   equipmentId?: string | null;
   employeeId?: string | null;
-};
+}
 
-type ValidationOk = {
+interface ValidationOk {
   ok: true;
-};
+}
 
-type ValidationErr = {
+interface ValidationErr {
   ok: false;
   error: string;
-};
+}
 
 export async function validateOrgIds(
   orgId: string,

@@ -1,4 +1,4 @@
-export type ApiErrorFields = {
+export interface ApiErrorFields {
   status?: number;
   code?: string;
   message?: string;
@@ -7,7 +7,7 @@ export type ApiErrorFields = {
   requestId?: string;
   fieldErrors?: Record<string, string[]>;
   details?: unknown;
-};
+}
 
 const RETRYABLE_STATUS_CODES = [408, 429, 502, 503, 504] as const;
 

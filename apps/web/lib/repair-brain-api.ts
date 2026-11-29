@@ -27,7 +27,7 @@ async function rbRequest<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-export type EquipmentModel = {
+export interface EquipmentModel {
   id: string;
   orgId: string;
   manufacturer: string;
@@ -44,9 +44,9 @@ export type EquipmentModel = {
   notes?: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type KnownFault = {
+export interface KnownFault {
   id: string;
   equipmentModelId: string;
   faultCode?: string | null;
@@ -61,9 +61,9 @@ export type KnownFault = {
   usefulCount?: number;
   lastUsedAt?: string | null;
   symptoms?: Array<{ id: string; label: string }>;
-};
+}
 
-export type RepairProcedure = {
+export interface RepairProcedure {
   id: string;
   equipmentModelId: string;
   knownFaultId?: string | null;
@@ -80,9 +80,9 @@ export type RepairProcedure = {
   tags?: string[];
   usefulCount?: number;
   lastUsedAt?: string | null;
-};
+}
 
-export type ModelPart = {
+export interface ModelPart {
   id: string;
   equipmentModelId: string;
   partName: string;
@@ -93,9 +93,9 @@ export type ModelPart = {
   lastKnownPriceCents?: number | null;
   tags?: string[];
   usefulCount?: number;
-};
+}
 
-export type TestPoint = {
+export interface TestPoint {
   id: string;
   equipmentModelId: string;
   component?: string | null;
@@ -108,9 +108,9 @@ export type TestPoint = {
   expectedExact?: string | null;
   unit?: string | null;
   warning?: string | null;
-};
+}
 
-export type ModelProfile = {
+export interface ModelProfile {
   model: EquipmentModel;
   faults: KnownFault[];
   repairProcedures: RepairProcedure[];
@@ -128,25 +128,25 @@ export type ModelProfile = {
     partUsage?: Record<string, { oemPartNumber?: string | null; count: number }>;
   };
   instanceCount: number;
-};
+}
 
-export type RepairBrainSearchResults = {
+export interface RepairBrainSearchResults {
   models: Array<{ id: string; manufacturer: string; modelNumber: string; modelName?: string | null; category: string }>;
   faults: Array<{ id: string; equipmentModelId: string; title: string; faultCode?: string | null; snippet?: string }>;
   parts: Array<{ id: string; equipmentModelId: string; partName: string; oemPartNumber?: string | null }>;
   procedures: Array<{ id: string; equipmentModelId?: string | null; title: string; type: string; snippet?: string }>;
   documents: Array<{ id: string; title: string; documentType: string; equipmentModelId?: string | null; snippet?: string }>;
   repairHistory: Array<{ id: string; outcome: string; conclusion?: string | null; equipmentModelId?: string | null; snippet?: string }>;
-};
+}
 
-export type TrendingKnowledge = {
+export interface TrendingKnowledge {
   hotQueries: Array<{ query: string; count: number }>;
   helpfulFaults: Array<{ id: string; score: number; title: string; equipmentModelId?: string | null }>;
   helpfulProcedures: Array<{ id: string; score: number; title: string; equipmentModelId?: string | null }>;
   helpfulParts: Array<{ id: string; score: number; title: string; equipmentModelId?: string | null }>;
-};
+}
 
-export type SemanticSearchResult = {
+export interface SemanticSearchResult {
   available: boolean;
   hits: Array<{
     kind: "fault" | "procedure" | "part";
@@ -156,17 +156,17 @@ export type SemanticSearchResult = {
     snippet: string;
     score: number;
   }>;
-};
+}
 
-export type EquipmentTimeline = {
+export interface EquipmentTimeline {
   instance: Record<string, unknown>;
   model: EquipmentModel | null;
   diagnosticSessions: Array<Record<string, unknown>>;
   repairOutcomes: Array<Record<string, unknown>>;
   recentMeasurements: Array<Record<string, unknown>>;
-};
+}
 
-export type ModelInsights = {
+export interface ModelInsights {
   healthScore: number;
   insightCounts: {
     faults: number;
@@ -183,9 +183,9 @@ export type ModelInsights = {
   topPartsUsed: Array<{ name: string; count: number; oemPartNumber?: string | null }>;
   coverage: { faultsWithProcedure: number; faults: number; testPoints: number };
   recency: Array<{ id: string; title: string; kind: string; lastUsedAt: string | null }>;
-};
+}
 
-export type OrgRepairBrainHealth = {
+export interface OrgRepairBrainHealth {
   healthScore: number;
   counts: {
     models: number;
@@ -208,7 +208,7 @@ export type OrgRepairBrainHealth = {
     faults: number;
     hasCoverage: boolean;
   }>;
-};
+}
 
 export const repairBrainApi = {
   search: (q: string) => rbRequest<RepairBrainSearchResults>(`/api/repair-brain/search?q=${encodeURIComponent(q)}`),
@@ -287,15 +287,15 @@ export const repairBrainApi = {
     }),
 };
 
-export type SuggestedFault = {
+export interface SuggestedFault {
   faultId: string;
   title: string;
   faultCode?: string | null;
   score: number;
   matchedSymptoms: string[];
-};
+}
 
-export type ProposalDraft = {
+export interface ProposalDraft {
   proposalType: string;
   title: string;
   payload: Record<string, unknown>;
@@ -304,9 +304,9 @@ export type ProposalDraft = {
   sourceSessionId?: string;
   sourceRepairOutcomeId?: string;
   equipmentModelId?: string;
-};
+}
 
-export type JobRepairBrainContext = {
+export interface JobRepairBrainContext {
   job: { id: string; title: string; status: string; description?: string | null };
   equipment: Record<string, unknown> | null;
   equipmentModel: EquipmentModel | null;
@@ -319,4 +319,4 @@ export type JobRepairBrainContext = {
   fieldMeasurements: Array<Record<string, unknown>>;
   repairStats: ModelProfile["repairStats"] | null;
   knowledgeProposals: Array<Record<string, unknown>>;
-};;
+};

@@ -46,7 +46,7 @@ export const SMS_TEMPLATE_SLUGS = [
 
 export type SmsTemplateSlug = (typeof SMS_TEMPLATE_SLUGS)[number];
 
-export type SmsTemplateDef = {
+export interface SmsTemplateDef {
   slug: SmsTemplateSlug;
   label: string;
   audience: "customer" | "staff" | "supplier";
@@ -57,7 +57,7 @@ export type SmsTemplateDef = {
   /** Variables the template must reference to be operationally useful. */
   requiredVariables: string[];
   template: string;
-};
+}
 
 export const SMS_TEMPLATE_CATALOG: SmsTemplateDef[] = [
   {

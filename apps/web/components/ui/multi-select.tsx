@@ -25,7 +25,7 @@ export type Option = {
     value: string
 }
 
-type MultiSelectProps = {
+interface MultiSelectProps {
     options: Option[]
     selected: string[]
     onChange: (selected: string[]) => void
@@ -34,7 +34,7 @@ type MultiSelectProps = {
     className?: string
     allowCreate?: boolean
     onCreate?: (value: string) => void
-};
+}
 
 export function MultiSelect({
     options,

@@ -14,14 +14,14 @@ import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "
 // contract; re-exported for internal callers.
 export { PLUGIN_EVENTS, type PluginEventKind } from "@nnact/plugin-sdk";
 
-type InstallRow = {
+interface InstallRow {
   installId: string;
   webhookUrl: string | null;
   manifestWebhook: string | null;
   secret: string;
   events: string[];
   transform: string;
-};
+}
 
 /**
  * Publish a domain event to all subscribed, enabled installs in `orgId`.

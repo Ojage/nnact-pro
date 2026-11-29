@@ -38,7 +38,7 @@ import { normalizeEmail } from "../domain/send-policy.js";
 import { SendPolicyError } from "../domain/send-policy.js";
 import { assertTransportPermitsPurpose, type TransportId } from "../domain/transport-policy.js";
 
-export type SendReplyInput = {
+export interface SendReplyInput {
   orgId: string;
   threadId: string;
   bodyText: string;
@@ -46,7 +46,7 @@ export type SendReplyInput = {
   sentByUserId: string;
   /** Overrides the thread subject; falls back to `Re: <original>`. */
   now?: Date;
-};
+}
 
 export type SendReplyResult =
   | { status: "sent"; outboundMessageId: string }

@@ -131,7 +131,7 @@ import type {
 } from "@nnact/shared";
 
 /** Query parameters accepted by GET /api/growth/prospects. */
-export type GrowthProspectListParams = {
+export interface GrowthProspectListParams {
   q?: string;
   lifecycle?: GrowthProspectLifecycle;
   source?: GrowthProspectSource;
@@ -140,7 +140,7 @@ export type GrowthProspectListParams = {
   includeMerged?: boolean;
   limit?: number;
   offset?: number;
-};
+}
 import type { DiagnosticSessionListItem } from "@/lib/diagnostics-api";
 import type { PortalLinkDTO, PortalLinkScope, DocumentHubEntryDTO } from "@/lib/api";
 
@@ -148,15 +148,15 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 
 // ── DTOs (list/detail shapes not exported from the legacy api client) ──
 
-export type AppointmentDTO = {
+export interface AppointmentDTO {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-};
+}
 
-export type LineItemDTO = {
+export interface LineItemDTO {
   id: string;
   jobId: string;
   description: string;
@@ -164,9 +164,9 @@ export type LineItemDTO = {
   unitPrice: number;
   unitCost: number;
   createdAt: string;
-};
+}
 
-export type PhotoRecordDTO = {
+export interface PhotoRecordDTO {
   id: string;
   orgId: string;
   jobId: string;
@@ -176,9 +176,9 @@ export type PhotoRecordDTO = {
   fileSize: number | null;
   uploadedAt: string;
   createdAt: string;
-};
+}
 
-export type EquipmentDTO = {
+export interface EquipmentDTO {
   id: string;
   orgId: string;
   customerId: string;
@@ -190,9 +190,9 @@ export type EquipmentDTO = {
   warrantyExpiry?: string | null;
   notes?: string | null;
   createdAt: string;
-};
+}
 
-export type CoreSearchResults = {
+export interface CoreSearchResults {
   jobs: { id: string; title: string; status: string }[];
   customers: { id: string; name: string; email: string | null; phone: string | null }[];
   team: { id: string; name: string; email: string; role: string; title?: string | null; profilePictureUrl?: string | null }[];
@@ -202,17 +202,17 @@ export type CoreSearchResults = {
   equipment: { id: string; label: string; serialNumber: string | null }[];
   servicePlans: { id: string; name: string }[];
   repairBrain: RepairBrainSearchResults;
-};
+}
 
-export type ProposalRow = {
+export interface ProposalRow {
   id: string;
   title: string;
   proposalType: string;
   status: string;
   createdAt: string;
-};
+}
 
-export type NewsletterSubscriberDTO = {
+export interface NewsletterSubscriberDTO {
   id: string;
   orgId: string;
   email: string;
@@ -225,30 +225,30 @@ export type NewsletterSubscriberDTO = {
   unsubscribedAt: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type NewsletterSubscribersResponseDTO = {
+export interface NewsletterSubscribersResponseDTO {
   subscribers: NewsletterSubscriberDTO[];
   total: number;
-};
+}
 
-export type UpdateNewsletterSubscriberPayload = {
+export interface UpdateNewsletterSubscriberPayload {
   status: "subscribed" | "unsubscribed" | "bounced";
-};
+}
 
 // ── Content Studio DTOs ──
-export type ContentDetailDTO = ContentItemDTO & {
+export interface ContentDetailDTO extends ContentItemDTO {
   variants: ChannelVariantDTO[];
   versions: ContentVersionDTO[];
   publications: ChannelPublicationDTO[];
-};
+}
 
-export type ContentListResponseDTO = {
+export interface ContentListResponseDTO {
   items: ContentItemDTO[];
   total: number;
-};
+}
 
-export type CreateContentPayload = {
+export interface CreateContentPayload {
   type: string;
   title: string;
   summary?: string | null;
@@ -259,15 +259,15 @@ export type CreateContentPayload = {
   visibility?: string;
   language?: string;
   featuredMediaId?: string | null;
-};
+}
 
-export type PublishOutcomeDTO = {
+export interface PublishOutcomeDTO {
   contentId: string;
   status: string;
   publications: ChannelPublicationDTO[];
-};
+}
 
-export type ConnectionDTO = {
+export interface ConnectionDTO {
   id: string;
   channel: PublishingChannel;
   status: string;
@@ -285,40 +285,40 @@ export type ConnectionDTO = {
     supportsVideo: boolean;
     maxTextLength: number;
   };
-};
+}
 
-export type ConnectionsResponseDTO = {
+export interface ConnectionsResponseDTO {
   channels: PublishingChannel[];
   connections: ConnectionDTO[];
-};
+}
 
-export type AiUsageBucket = {
+export interface AiUsageBucket {
   calls: number;
   inputTokens: number;
   outputTokens: number;
   images: number;
   costCents: number;
-};
+}
 
-export type AiUsageDailyPoint = {
+export interface AiUsageDailyPoint {
   date: string;
   calls: number;
   images: number;
   costCents: number;
   inputTokens: number;
   outputTokens: number;
-};
+}
 
-export type AiUsageGroup = {
+export interface AiUsageGroup {
   key: string;
   calls: number;
   images: number;
   costCents: number;
   inputTokens: number;
   outputTokens: number;
-};
+}
 
-export type AiUsageAnalyticsPayload = {
+export interface AiUsageAnalyticsPayload {
   today: AiUsageBucket;
   month: AiUsageBucket;
   byProvider: Record<string, AiUsageBucket>;
@@ -331,16 +331,16 @@ export type AiUsageAnalyticsPayload = {
     byTask: AiUsageGroup[];
     byModel: AiUsageGroup[];
   };
-};
+}
 
-export type DraftJobDTO = JobDTO & {
+export interface DraftJobDTO extends JobDTO {
   draft: JobDraft | null;
   confidence: JobDraft["confidence"] | null;
   agentDraft?: boolean;
   agentConversationId?: string | null;
   agentRejectedAt?: string | null;
   agentRejectionReason?: string | null;
-};
+}
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_URL,
@@ -2242,7 +2242,7 @@ aiReserve: builder.query<Record<string, unknown>, void>({
   }),
 });
 
-export type GrowthProspectSearchRowDTO = {
+export interface GrowthProspectSearchRowDTO {
   id: string;
   companyName: string;
   city: string | null;
@@ -2257,9 +2257,9 @@ export type GrowthProspectSearchRowDTO = {
   lifecycle: string;
   source: string;
   createdAt: string;
-};
+}
 
-export type GrowthSenderHealthRowDTO = {
+export interface GrowthSenderHealthRowDTO {
   senderId: string;
   displayName: string;
   email: string;
@@ -2270,9 +2270,9 @@ export type GrowthSenderHealthRowDTO = {
   blocked30d: number;
   bounceSignals: number;
   alerts: string[];
-};
+}
 
-export type GrowthCampaignPreviewDTO = {
+export interface GrowthCampaignPreviewDTO {
   campaign: { id: string; name: string; status: string; purpose: string; timezone: string; language: string | null };
   sender: {
     displayName: string;
@@ -2295,16 +2295,16 @@ export type GrowthCampaignPreviewDTO = {
     rendered: { from: string | null; replyTo: string | null; subject: string; bodyText: string } | null;
     warning: string | null;
   }[];
-};
+}
 
 /** Response of GET /api/growth/prospects/duplicates/check. */
-export type GrowthDuplicateCheckDTO = {
+export interface GrowthDuplicateCheckDTO {
   matches: GrowthDuplicateMatchDTO[];
   /** True when a match rests on a shared identifier, not just a similar name. */
   blocking: boolean;
-};
+}
 
-export type GrowthMeetingDTO = {
+export interface GrowthMeetingDTO {
   id: string;
   orgId: string;
   opportunityId: string | null;
@@ -2317,11 +2317,11 @@ export type GrowthMeetingDTO = {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
 // ── Campaigns ─────────────────────────────────────────────────────────────
 
-export type GrowthCampaignDTO = {
+export interface GrowthCampaignDTO {
   id: string;
   orgId: string;
   name: string;
@@ -2340,9 +2340,9 @@ export type GrowthCampaignDTO = {
   createdBy: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type GrowthCampaignStepDTO = {
+export interface GrowthCampaignStepDTO {
   id: string;
   campaignId: string;
   stepNumber: number;
@@ -2351,18 +2351,18 @@ export type GrowthCampaignStepDTO = {
   bodyText: string;
   bodyHtml: string | null;
   createdAt: string;
-};
+}
 
-export type GrowthCampaignRecipientSummaryDTO = {
+export interface GrowthCampaignRecipientSummaryDTO {
   total: number;
   pending: number;
   sent: number;
   suppressed: number;
   blocked: number;
   replied: number;
-};
+}
 
-export type GrowthCampaignDetailDTO = {
+export interface GrowthCampaignDetailDTO {
   campaign: GrowthCampaignDTO;
   steps: GrowthCampaignStepDTO[];
   sender: {
@@ -2376,9 +2376,9 @@ export type GrowthCampaignDetailDTO = {
   sentToday: number;
   dailyLimit: number;
   dailyLimitReached: boolean;
-};
+}
 
-export type GrowthCampaignRecipientRowDTO = {
+export interface GrowthCampaignRecipientRowDTO {
   id: string;
   status: GrowthRecipientStatus;
   currentStep: number;
@@ -2388,9 +2388,9 @@ export type GrowthCampaignRecipientRowDTO = {
   companyName: string;
   contactKind: string;
   contactValue: string;
-};
+}
 
-export type GrowthOutboundMessageDTO = {
+export interface GrowthOutboundMessageDTO {
   id: string;
   campaignId: string;
   recipientId: string;
@@ -2406,9 +2406,9 @@ export type GrowthOutboundMessageDTO = {
   error: string | null;
   sentAt: string | null;
   createdAt: string;
-};
+}
 
-export type GrowthCampaignRunDTO = {
+export interface GrowthCampaignRunDTO {
   campaignId: string;
   processed: number;
   sent: number;
@@ -2420,7 +2420,7 @@ export type GrowthCampaignRunDTO = {
   outcomes: { recipientId: string; stepNumber: number; status: string; reason?: string }[];
   /** Present when the campaign could not run at all. */
   refusal?: { code: string; message: string };
-};
+}
 
 export const {
   usePriceBookCategoriesQuery,

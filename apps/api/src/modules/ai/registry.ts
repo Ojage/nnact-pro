@@ -12,17 +12,17 @@ import { fakeAiFactory, factoryFor } from "./adapters.js";
 import type { AiUsageStorePort } from "./ports.js";
 import { costCentsForAudio, costCentsForImage, costCentsForTextResult, costCentsForVision } from "./usage.js";
 
-export type AiRegistryDeps = {
+export interface AiRegistryDeps {
   configStore: AiProviderConfigStorePort;
   usage?: AiUsageStorePort | null;
   fake?: boolean;
-};
+}
 
-export type AiProviderAttempt = {
+export interface AiProviderAttempt {
   provider: AiProviderId;
   ok: boolean;
   error?: string | null;
-};
+}
 
 export class AiProviderRegistry {
   constructor(private readonly deps: AiRegistryDeps) {}

@@ -32,12 +32,12 @@ export function stepNeedsNavigation(step: WalkthroughStep, pathname: string): bo
 }
 
 /** Context for evaluating advance-on conditions at a single point in time. */
-export type AdvanceContext = {
+export interface AdvanceContext {
   /** Fulfilled completion tag (from a page-emitted success). */
   tag?: string;
   /** Element a DOM event landed on (implements .matches(selector)). */
   target?: { matches(selector: string): boolean } | null;
-};
+}
 
 export function conditionMatches(
   condition: WalkthroughAdvanceCondition,

@@ -5,14 +5,14 @@ import { RESILIENCE_MESSAGES } from "@nnact/shared";
 import { cn } from "@/components/ui/utils";
 import { resilienceToastMessage } from "@/lib/resilience";
 
-export type QueryProblemProps = {
+export interface QueryProblemProps {
   error?: unknown;
   message?: string;
   title?: string;
   onRetry?: () => void;
   retrying?: boolean;
   className?: string;
-};
+}
 
 export function QueryProblem({
   error,

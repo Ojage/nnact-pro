@@ -23,7 +23,7 @@ export type MeasurementResult =
   | "unable"
   | "not_reproduced";
 
-export type DiagnosticWorkflow = {
+export interface DiagnosticWorkflow {
   id: string;
   name: string;
   productType: string;
@@ -31,9 +31,9 @@ export type DiagnosticWorkflow = {
   modelFamily?: string | null;
   versionNumber: number;
   supportStatus: string;
-};
+}
 
-export type DiagnosticStep = {
+export interface DiagnosticStep {
   id: string;
   workflowId: string;
   publicLabel: string;
@@ -46,9 +46,9 @@ export type DiagnosticStep = {
   unit?: string | null;
   passInterpretation?: string | null;
   failInterpretation?: string | null;
-};
+}
 
-export type DiagnosticSession = {
+export interface DiagnosticSession {
   id: string;
   jobId: string;
   equipmentId: string;
@@ -61,9 +61,9 @@ export type DiagnosticSession = {
   summary?: string | null;
   version: number;
   updatedAt: string;
-};
+}
 
-export type DiagnosticMeasurement = {
+export interface DiagnosticMeasurement {
   id: string;
   sessionId: string;
   stepId: string;
@@ -72,32 +72,32 @@ export type DiagnosticMeasurement = {
   result: string;
   note?: string | null;
   recordedAt: string;
-};
+}
 
-export type EquipmentRow = {
+export interface EquipmentRow {
   id: string;
   type: string;
   make?: string | null;
   model?: string | null;
   serialNumber?: string | null;
   customerId: string;
-};
+}
 
-export type JobPhoto = {
+export interface JobPhoto {
   id: string;
   jobId: string;
   filename: string;
   createdAt: string;
-};
+}
 
-export type DiagnosticSessionDetail = {
+export interface DiagnosticSessionDetail {
   session: DiagnosticSession;
   equipment: EquipmentRow;
   workflow: DiagnosticWorkflow | null;
   job: { id: string; title: string; status: string; scheduledAt?: string | null };
   measurements: DiagnosticMeasurement[];
   steps: DiagnosticStep[];
-};
+}
 
 export async function fetchDiagnosticSession(session: StoredStaffSession, sessionId: string) {
   return staffFetch<DiagnosticSessionDetail>(session, `/api/diagnostics/sessions/${sessionId}`);
@@ -217,7 +217,7 @@ export async function listJobVoiceNotes(session: StoredStaffSession, jobId: stri
 
 // ── Repair Brain ──
 
-export type RepairBrainModel = {
+export interface RepairBrainModel {
   id: string;
   manufacturer: string;
   brand?: string | null;
@@ -227,9 +227,9 @@ export type RepairBrainModel = {
   subcategory?: string | null;
   specifications: Record<string, unknown>;
   updatedAt: string;
-};
+}
 
-export type RepairBrainFault = {
+export interface RepairBrainFault {
   id: string;
   equipmentModelId: string;
   faultCode?: string | null;
@@ -240,9 +240,9 @@ export type RepairBrainFault = {
   confidenceStatus: string;
   verificationStatus: string;
   symptoms?: Array<{ id: string; label: string }>;
-};
+}
 
-export type RepairBrainModelProfile = {
+export interface RepairBrainModelProfile {
   model: RepairBrainModel;
   faults: RepairBrainFault[];
   repairProcedures: Array<{ id: string; title: string; description?: string | null; requiredTools?: string[]; steps?: Array<{ sequence: number; instruction: string; warning?: string }> }>;
@@ -257,16 +257,16 @@ export type RepairBrainModelProfile = {
     byFault: Record<string, { count: number; topSolutions: Array<{ action: string; count: number }> }>;
   };
   instanceCount: number;
-};
+}
 
-export type RepairBrainSearchResults = {
+export interface RepairBrainSearchResults {
   models: Array<{ id: string; manufacturer: string; modelNumber: string; modelName?: string | null; category: string }>;
   faults: Array<{ id: string; equipmentModelId: string; title: string; faultCode?: string | null }>;
   parts: Array<{ id: string; equipmentModelId: string; partName: string; oemPartNumber?: string | null }>;
   procedures: Array<{ id: string; equipmentModelId: string; title: string; type: string }>;
   documents: Array<{ id: string; title: string; documentType: string; equipmentModelId?: string | null }>;
   repairHistory: Array<{ id: string; outcome: string; conclusion?: string | null; equipmentModelId?: string | null }>;
-};
+}
 
 export async function searchRepairBrain(session: StoredStaffSession, query: string) {
   return staffFetch<RepairBrainSearchResults>(

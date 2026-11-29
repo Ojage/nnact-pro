@@ -2,10 +2,10 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { checkHealth, defaultHealthProbes, healthProbeTimeoutMs, type HealthProbe, type HealthProbes } from "../health.js";
 import { verifiedClaims } from "../../auth/authorization.js";
 
-export type HealthRouteOptions = {
+export interface HealthRouteOptions {
   probes?: HealthProbes;
   timeoutMs?: number;
-};
+}
 
 function singleFlight(probe: HealthProbe | undefined) {
   if (!probe) return undefined;

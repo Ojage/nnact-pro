@@ -37,13 +37,13 @@ export function splitChannelMeta(meta: Record<string, unknown>) {
   return { publicMeta, secretMeta };
 }
 
-type OAuthConfig = {
+interface OAuthConfig {
   clientId: string;
   clientSecret: string | null;
   authorizeUrl: string;
   tokenUrl: string;
   scope: string;
-};
+}
 
 function oauthConfigFor(channel: PublishingChannel): OAuthConfig | null {
   switch (channel) {
@@ -430,19 +430,19 @@ const META_GRAPH_BASE = "https://graph.facebook.com";
 /** Page tasks that permit creating content on the Page. */
 const META_PUBLISH_TASKS = new Set(["CREATE_CONTENT", "MANAGE"]);
 
-export type MetaPageSummary = {
+export interface MetaPageSummary {
   id: string;
   name: string;
   picture?: string | null;
   tasks: string[];
   canPublish: boolean;
-};
+}
 
-type StoredMetaPage = MetaPageSummary & {
+interface StoredMetaPage extends MetaPageSummary {
   /** Long-lived Page access token. Encrypted at rest; never in plaintext. */
   accessToken: string;
   expiresAt: string | null;
-};
+}
 
 /** Strip every secret from a page record before it reaches the jsonb column. */
 function publicPageSummary(page: MetaPageSummary): MetaPageSummary {

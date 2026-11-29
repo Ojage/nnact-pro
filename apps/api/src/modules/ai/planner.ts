@@ -19,7 +19,7 @@ const TOPIC_POOL: { topic: string; angle: string; contentType: ContentBriefDTO["
   { topic: "Motor rewinding and repairs: extending equipment life", angle: "Electrical and mechanical repairs that avoid full machine replacement", contentType: "ARTICLE" },
 ];
 
-export type PlanResult = {
+export interface PlanResult {
   topic: string;
   angle: string;
   contentType: ContentBriefDTO["contentType"];
@@ -29,7 +29,7 @@ export type PlanResult = {
   providerUsed: AiProviderId | "LOCAL";
   brief: ContentBriefDTO;
   briefPrompt: string;
-};
+}
 
 export type ContentImageStrategy = "USE_EXISTING" | "ENHANCE_EXISTING" | "GENERATE_NEW";
 

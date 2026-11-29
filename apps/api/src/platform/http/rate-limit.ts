@@ -1,17 +1,17 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-type WindowState = {
+interface WindowState {
   count: number;
   resetAt: number;
-};
+}
 
-export type FixedWindowLimiterOptions = {
+export interface FixedWindowLimiterOptions {
   max: number;
   windowMs: number;
   key: (request: FastifyRequest) => string;
   now?: () => number;
   maxKeys?: number;
-};
+}
 
 export function createFixedWindowRateLimit(options: FixedWindowLimiterOptions) {
   if (!Number.isInteger(options.max) || options.max <= 0) throw new Error("rate limit max must be positive");

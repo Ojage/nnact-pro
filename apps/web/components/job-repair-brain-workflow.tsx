@@ -43,12 +43,12 @@ const OUTCOMES = [
 
 type Outcome = (typeof OUTCOMES)[number];
 
-type Props = {
+interface Props {
   jobId: string;
   customerId: string;
   jobStatus: string;
   jobDescription?: string | null;
-};
+}
 
 export function JobRepairBrainWorkflow({ jobId, customerId, jobStatus, jobDescription }: Props) {
   const router = useRouter();

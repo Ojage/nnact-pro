@@ -13,24 +13,24 @@ import { mapPublication } from "../infra/publication-repo.js";
 import { assertContentTransition, type ContentTransitionTarget } from "./content-status.js";
 import { contentAudit } from "../infra/audit.js";
 
-export type PublishUseCaseDeps = {
+export interface PublishUseCaseDeps {
   registry: PublishingProviderRegistry;
   media: MediaProviderPort;
-};
+}
 
-export type PublishNowInput = {
+export interface PublishNowInput {
   orgId: string;
   contentId: string;
   actorId: string;
   channels: PublishingChannel[];
   scheduledAt?: Date | null;
-};
+}
 
-export type PublishOutcome = {
+export interface PublishOutcome {
   contentId: string;
   status: ContentTransitionTarget;
   publications: ChannelPublicationDTO[];
-};
+}
 
 export class PublishContentUseCase {
   constructor(private readonly deps: PublishUseCaseDeps) {}

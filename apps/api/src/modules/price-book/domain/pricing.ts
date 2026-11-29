@@ -7,21 +7,21 @@ import {
   type QuoteLineKind,
 } from "@nnact/shared";
 
-export type ObservationLike = {
+export interface ObservationLike {
   id?: string;
   amountCents: number;
   status: "pending" | "confirmed";
   source: "receipt" | "manual" | "historical";
   observedAt: Date | string;
   confidence?: number | null;
-};
+}
 
-export type AliasLike = {
+export interface AliasLike {
   id?: string;
   canonicalName?: string;
   name?: string;
   aliases: { en?: string[]; fr?: string[] } | null;
-};
+}
 
 const DAY_MS = 86_400_000;
 
@@ -139,10 +139,10 @@ export function proposalTotals(lines: { lineLowCents: number | null; lineHighCen
   return { lowCents: hasUnknown ? null : lowCents, highCents: hasUnknown ? null : highCents, hasUnknown };
 }
 
-export type SelectionValidation = {
+export interface SelectionValidation {
   errors: string[];
   valid: boolean;
-};
+}
 
 /**
  * Code-level no-invented-price guard. The model may only name candidates we

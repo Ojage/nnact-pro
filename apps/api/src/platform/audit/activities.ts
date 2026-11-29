@@ -2,11 +2,11 @@ import { and, eq, isNull, ne } from "drizzle-orm";
 import { activities, db, jobs } from "@nnact/db";
 import type { BranchScope } from "../tenancy/branch-scope.js";
 
-export type ActivityRefs = {
+export interface ActivityRefs {
   customerId?: string | null;
   jobId?: string | null;
   scope?: BranchScope;
-};
+}
 
 export async function safeEmitActivity(
   orgId: string,

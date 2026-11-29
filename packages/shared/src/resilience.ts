@@ -52,16 +52,16 @@ export const RESILIENCE_MESSAGES = {
 
 export type CircuitBreakerState = "closed" | "open" | "half-open";
 
-export type RetryOptions = {
+export interface RetryOptions {
   maxAttempts?: number;
   baseDelayMs?: number;
   maxDelayMs?: number;
   totalBudgetMs?: number;
   maxRetryAfterMs?: number;
   retryStatuses?: readonly number[];
-};
+}
 
-export type RetryableError = {
+export interface RetryableError {
   code?: string;
   message?: string;
   status?: number;
@@ -69,7 +69,7 @@ export type RetryableError = {
   retryAfterSeconds?: number;
   requestId?: string;
   details?: unknown;
-};
+}
 
 
 const NON_RETRYABLE_CODES = new Set([
@@ -123,12 +123,12 @@ export function retryAfterMs(error: RetryableError, maxMs = RETRY_POLICY.maxRetr
   return Math.min(maxMs, Math.ceil(retryAfterSeconds * 1_000));
 }
 
-export type CircuitBreakerOptions = {
+export interface CircuitBreakerOptions {
   failureThreshold?: number;
   windowMs?: number;
   cooldownMs?: number;
   halfOpenProbes?: number;
-};
+}
 
 export class CircuitBreaker {
   private stateValue: CircuitBreakerState = "closed";

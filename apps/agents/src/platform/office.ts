@@ -12,7 +12,7 @@ export type OfficeStatus = "idle" | "working" | "waiting" | "error";
 type LogLevel = "debug" | "info" | "warn" | "error";
 type Fields = Record<string, string | number | boolean | null | undefined>;
 
-type CurrentRun = {
+interface CurrentRun {
   runId: string;
   orgId: string;
   task: string;
@@ -21,7 +21,7 @@ type CurrentRun = {
   stepIndex: number;
   stepCount: number;
   startedAt: string;
-};
+}
 
 export class AgentOffice {
   readonly agentId: AgentId;

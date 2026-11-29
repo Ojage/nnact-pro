@@ -6,15 +6,15 @@ import type {
   ProviderCapabilities,
 } from "./content.js";
 
-export type PublishMediaItem = {
+export interface PublishMediaItem {
   id: string;
   url: string;
   contentType: string;
   altText?: string | null;
   caption?: string | null;
-};
+}
 
-export type PublishRequest = {
+export interface PublishRequest {
   publicationId: string;
   organizationId: string;
   contentId: string;
@@ -29,39 +29,39 @@ export type PublishRequest = {
   scheduledAt?: Date | null;
   metadata?: Record<string, unknown>;
   idempotencyKey: string;
-};
+}
 
-export type PublishResult = {
+export interface PublishResult {
   providerPublicationId: string;
   externalUrl?: string | null;
   publishedAt: Date;
   providerStatus: string;
   rawMetadata?: Record<string, unknown>;
-};
+}
 
-export type ConnectionValidationResult = {
+export interface ConnectionValidationResult {
   valid: boolean;
   accountName?: string | null;
   accountId?: string | null;
   errorCode?: PublishingErrorCode;
   errorMessage?: string | null;
-};
+}
 
-export type ContentValidationIssue = {
+export interface ContentValidationIssue {
   field: string;
   message: string;
   code: PublishingErrorCode;
-};
+}
 
-export type NormalizedProviderError = {
+export interface NormalizedProviderError {
   code: PublishingErrorCode;
   message: string;
   retryable: boolean;
   providerRequestId?: string | null;
-};
+}
 
 /** Core publishing port — each adapter implements this contract. */
-export type PublishingProviderPort = {
+export interface PublishingProviderPort {
   readonly channel: PublishingChannel;
   readonly capabilities: ProviderCapabilities;
 
@@ -74,13 +74,13 @@ export type PublishingProviderPort = {
     orgId: string,
     providerPublicationId: string,
   ): Promise<{ status: string; externalUrl?: string | null }>;
-};
+}
 
-export type PublicationStatusSnapshot = {
+export interface PublicationStatusSnapshot {
   publicationId: string;
   contentId: string;
   channel: PublishingChannel;
   status: string;
   externalUrl?: string | null;
   lastError?: NormalizedProviderError | null;
-};
+}

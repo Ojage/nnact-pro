@@ -134,7 +134,7 @@ export function candidatePrices(candidates: PricedCandidateDTO[]) {
   return new Map(candidates.map((candidate) => [candidate.itemId ?? candidate.rateId ?? "", candidate]));
 }
 
-export type PricedLineInsert = {
+export interface PricedLineInsert {
   orgId: string;
   proposalId: string;
   kind: "part" | "labor" | "transport" | "diagnostic";
@@ -151,7 +151,7 @@ export type PricedLineInsert = {
   source: { candidateId: string; source: "price_book_item" | "rate_table"; observationIds: string[]; note: string | null };
   needsManualPrice: boolean;
   stale: boolean;
-};
+}
 
 /**
  * The model only chooses ids and quantities. Every price here comes from the

@@ -1,8 +1,8 @@
-export type SponsorConfig = {
+export interface SponsorConfig {
   name: string;
   message: string;
   url: string;
-};
+}
 
 export function readSponsorConfig(
   env: Record<string, string | undefined> = process.env,

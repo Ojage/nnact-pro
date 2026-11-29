@@ -2,10 +2,10 @@ import { AGENT_IDS, AGENT_REGISTRY, type AgentId } from "@nnact/shared";
 
 export type AgentKillSwitch = (agentId: AgentId) => boolean | Promise<boolean>;
 
-export type AgentKillSwitchOptions = {
+export interface AgentKillSwitchOptions {
   env?: Record<string, string | undefined>;
   enabledByDefault?: readonly AgentId[];
-};
+}
 
 export function agentFlagEnvKey(agentId: AgentId): string {
   return AGENT_REGISTRY[agentId].featureFlagKey.replace(/[^A-Za-z0-9]+/g, "_").toUpperCase();

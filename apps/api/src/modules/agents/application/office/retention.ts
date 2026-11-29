@@ -5,14 +5,14 @@ import { agentHeartbeats, agentLogLines, agentOfficeEvents, agentRunSteps, db } 
 
 const LOCK_KEY = 0x4e4e4f4646; // "NNOFF"
 
-export type RetentionPolicy = {
+export interface RetentionPolicy {
   /** Run steps and log lines. */
   telemetryDays: number;
   /** The change feed only needs to cover a reconnect gap. */
   eventHours: number;
   /** Heartbeats of processes that went away. */
   heartbeatDays: number;
-};
+}
 
 export function retentionPolicy(env: NodeJS.ProcessEnv = process.env): RetentionPolicy {
   const days = Number(env.AGENT_OFFICE_RETENTION_DAYS ?? 14);
@@ -23,13 +23,13 @@ export function retentionPolicy(env: NodeJS.ProcessEnv = process.env): Retention
   };
 }
 
-export type PurgeResult = {
+export interface PurgeResult {
   steps: number;
   logs: number;
   events: number;
   heartbeats: number;
   skipped?: boolean;
-};
+}
 
 export async function purgeAgentOffice(policy = retentionPolicy(), now = new Date()): Promise<PurgeResult> {
   return db.transaction(async (tx) => {

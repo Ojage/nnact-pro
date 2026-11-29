@@ -7,18 +7,18 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 
-export type DocumentPreviewVariant = {
+export interface DocumentPreviewVariant {
   id: string;
   label: string;
   html: string;
-};
+}
 
-export type DocumentPreviewItem = {
+export interface DocumentPreviewItem {
   id: string;
   label: string;
   html: string;
   variants?: DocumentPreviewVariant[];
-};
+}
 
 export function DocumentPreviewWorkbench({
   documents,

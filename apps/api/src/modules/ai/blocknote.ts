@@ -5,10 +5,10 @@
 // the same document shape a human editor would.
 import type { BodyDocument } from "@nnact/shared";
 
-export type ArticleBlock = {
+export interface ArticleBlock {
   type: "heading" | "paragraph" | "maintenanceTip" | "safetyNotice" | "serviceCta";
   text: string;
-};
+}
 
 export function blocksToBodyDocument(blocks: ArticleBlock[], featuredMediaId?: string | null): BodyDocument {
   const document: BodyDocument = [];

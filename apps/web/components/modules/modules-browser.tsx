@@ -118,13 +118,13 @@ const ROLE_LABELS: Record<NavRole, string> = {
 
 type ModuleLayout = "grid" | "list";
 
-type BrowserState = {
+interface BrowserState {
   query: string;
   sections: string[];
   filter: ModuleFilter;
   sort: ModuleSort;
   layout: ModuleLayout;
-};
+}
 
 function parseFilter(value: string | null): ModuleFilter {
   return value === "favorites" || value === "recent" ? value : "all";

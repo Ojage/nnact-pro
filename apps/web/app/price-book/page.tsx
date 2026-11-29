@@ -34,20 +34,20 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-type CatalogItem = {
+interface CatalogItem {
   id: string;
   categoryId: string;
   name: string;
   description?: string | null;
   priceCents: number;
   active: boolean;
-};
+}
 
-type CatalogCategory = {
+interface CatalogCategory {
   id: string;
   name: string;
   description?: string | null;
-};
+}
 
 const NEW_CATEGORY = "__new__";
 

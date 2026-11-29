@@ -9,7 +9,7 @@ import {
   growthOutboundMessages,
 } from "@nnact/db";
 
-export type GrowthAnalyticsOverview = {
+export interface GrowthAnalyticsOverview {
   periodDays: number;
   sent: number;
   replied: number;
@@ -21,7 +21,7 @@ export type GrowthAnalyticsOverview = {
   /** Drill-down: recipient ids with positive downstream signals. */
   qualifiedRecipientIds: string[];
   coldTransportNote: string;
-};
+}
 
 export async function computeGrowthAnalytics(orgId: string, periodDays = 30): Promise<GrowthAnalyticsOverview> {
   const since = new Date(Date.now() - periodDays * 86_400_000);

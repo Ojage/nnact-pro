@@ -2,20 +2,20 @@
 
 import type { GrowthProspectSource } from "@nnact/shared";
 
-export type DiscoveryFitInput = {
+export interface DiscoveryFitInput {
   sectorSlug?: string;
   city?: string;
   country?: string;
   industry?: string;
   equipmentNeeds?: string;
   companyName: string;
-};
+}
 
-export type DiscoveryFitResult = {
+export interface DiscoveryFitResult {
   score: number;
   summary: string;
   evidence: { type: string; detail: string }[];
-};
+}
 
 const SECTOR_KEYWORDS: Record<string, string[]> = {
   hotels: ["hotel", "hospitality", "lodging", "guest"],
@@ -63,7 +63,7 @@ export function scoreProspectFit(input: DiscoveryFitInput): DiscoveryFitResult {
   };
 }
 
-export type CsvProspectRow = {
+export interface CsvProspectRow {
   companyName: string;
   email?: string;
   phone?: string;
@@ -75,7 +75,7 @@ export type CsvProspectRow = {
   websiteDomain?: string;
   contactLabel?: string;
   source?: GrowthProspectSource;
-};
+}
 
 export function parseCsvProspects(text: string): CsvProspectRow[] {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);

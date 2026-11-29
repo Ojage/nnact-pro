@@ -13,7 +13,7 @@ import { loadSectorMetricsFromDb } from "./autopilot-cycle-metrics.js";
 import { isColdSendingEnabled } from "../domain/transport-policy.js";
 import { tickGrowthCampaigns } from "./scheduler.js";
 
-export type AutopilotCycleResult = {
+export interface AutopilotCycleResult {
   cycleId: string;
   mode: string;
   decisions: number;
@@ -29,7 +29,7 @@ export type AutopilotCycleResult = {
   } | null;
   refusals: { campaignId: string; code: string; message: string }[];
   message: string;
-};
+}
 
 export async function runAutopilotCycle(orgId: string): Promise<AutopilotCycleResult> {
   const cycleId = randomUUID();

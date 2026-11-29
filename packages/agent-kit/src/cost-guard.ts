@@ -1,26 +1,26 @@
 import { AGENT_REGISTRY, type AgentId } from "@nnact/shared";
 import { toErrorMessage } from "./util.js";
 
-export type AgentCostCheck = {
+export interface AgentCostCheck {
   agentId: AgentId;
   orgId: string;
-};
+}
 
-export type AgentCostDecision = {
+export interface AgentCostDecision {
   allowed: boolean;
   spendCents: number | null;
   capCents: number | null;
   reason: string | null;
-};
+}
 
-export type AgentCostGuard = {
+export interface AgentCostGuard {
   check(input: AgentCostCheck): Promise<AgentCostDecision>;
-};
+}
 
-export type AgentCostGuardOptions = {
+export interface AgentCostGuardOptions {
   getSpendCents: (agentId: AgentId, orgId: string) => number | Promise<number>;
   env?: Record<string, string | undefined>;
-};
+}
 
 export function agentCostCapEnv(agentId: AgentId): string {
   return AGENT_REGISTRY[agentId].costCapEnv;

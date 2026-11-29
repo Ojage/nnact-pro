@@ -13,11 +13,11 @@ import {
 } from "@nnact/shared";
 import type { BusinessSettingsDTO } from "@/lib/api";
 
-type EditorProps = {
+interface EditorProps {
   settings: BusinessSettingsDTO;
   updateSettings: (next: BusinessSettingsDTO) => void;
   companyName: string;
-};
+}
 
 const KINDS: Array<{
   kind: MessageTemplateKind;

@@ -3,12 +3,12 @@ import { isColdSendingEnabled, resolveColdTransportConfig } from "../domain/tran
 
 export type ReadinessLevel = "ok" | "warn" | "blocked";
 
-export type EnvReadinessItem = {
+export interface EnvReadinessItem {
   id: string;
   level: ReadinessLevel;
   label: string;
   detail: string;
-};
+}
 
 /** Non-secret deployment checklist for Growth & core mail (owner ops view). */
 export function getGrowthDeploymentReadiness(env: NodeJS.ProcessEnv = process.env): EnvReadinessItem[] {

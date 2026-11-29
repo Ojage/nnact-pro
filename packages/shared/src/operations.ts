@@ -41,47 +41,47 @@ export const OPERATION_STATES = [
 export type OperationKind = (typeof OPERATION_KINDS)[number];
 export type OperationState = (typeof OPERATION_STATES)[number];
 
-export type ControllerStatus = {
+export interface ControllerStatus {
   contractVersion: typeof OPERATIONS_CONTRACT_VERSION;
   status: "ready";
   maintenance: boolean;
-};
+}
 
-export type OperationRecord = {
+export interface OperationRecord {
   id: string;
   kind: OperationKind;
   state: OperationState;
   requestedAt: string;
   completedAt?: string;
   error?: string;
-};
+}
 
-export type OperationList = {
+export interface OperationList {
   operations: OperationRecord[];
-};
+}
 
-export type BackupRequest = {
+export interface BackupRequest {
   label?: string;
-};
+}
 
-export type RestoreProofRequest = {
+export interface RestoreProofRequest {
   backupId: string;
-};
+}
 
-export type UpgradeRequest = {
+export interface UpgradeRequest {
   targetVersion: string;
-};
+}
 
-export type RestoreValidateRequest = {
+export interface RestoreValidateRequest {
   backupId: string;
-};
+}
 
-export type RestoreCommitRequest = {
+export interface RestoreCommitRequest {
   validationOperationId: string;
-};
+}
 
-export type MaintenanceEnterRequest = {
+export interface MaintenanceEnterRequest {
   reason: string;
-};
+}
 
 export type MaintenanceExitRequest = Record<string, never>;

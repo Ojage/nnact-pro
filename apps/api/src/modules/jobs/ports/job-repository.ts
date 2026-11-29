@@ -1,4 +1,4 @@
-export type CreateJobInput = {
+export interface CreateJobInput {
   orgId: string;
   branchId?: string;
   actorUserId: string;
@@ -8,9 +8,9 @@ export type CreateJobInput = {
   createdAt?: Date;
   updatedAt?: Date;
   values: Record<string, unknown> & { customerId: string; title: string };
-};
+}
 
-export type JobRecord = {
+export interface JobRecord {
   id: string;
   orgId: string;
   branchId: string | null;
@@ -20,30 +20,30 @@ export type JobRecord = {
   status: string;
   createdAt: Date;
   updatedAt: Date;
-};
+}
 
-export type JobHistoryRecord = {
+export interface JobHistoryRecord {
   orgId: string;
   jobId: string;
   fromStatus: string | null;
   toStatus: string;
   changedBy: string;
   reason: string | null;
-};
+}
 
 /** Storage for job creation; `Row` lets an adapter return its full row type. */
-export type JobWriter<Row extends JobRecord = JobRecord> = {
+export interface JobWriter<Row extends JobRecord = JobRecord> {
   allocateNumber(orgId: string): Promise<string>;
   insertJob(input: CreateJobInput, number: string | null): Promise<Row>;
   insertHistory(record: JobHistoryRecord): Promise<void>;
-};
+}
 
-export type JobScope = {
+export interface JobScope {
   orgId: string;
   branchId: string;
-};
+}
 
-export type JobAccessPort = {
+export interface JobAccessPort {
   canAccessJob(
     orgId: string,
     jobId: string,
@@ -51,4 +51,4 @@ export type JobAccessPort = {
     userId: string,
     scope?: JobScope,
   ): Promise<boolean>;
-};
+}

@@ -4,26 +4,26 @@
 const DEFAULT_TIMEOUT_MS = 30_000;
 const MAX_RESPONSE_BYTES = 16 * 1024 * 1024;
 
-export type HttpFormOptions = {
+export interface HttpFormOptions {
   fields?: Record<string, string>;
   file?: { name: string; fileName: string; contentType: string; data: Uint8Array };
   headers?: Record<string, string>;
   timeoutMs?: number;
   signal?: AbortSignal;
-};
+}
 
-export type HttpJsonOptions = {
+export interface HttpJsonOptions {
   method?: "GET" | "POST";
   headers?: Record<string, string>;
   body?: unknown;
   timeoutMs?: number;
   signal?: AbortSignal;
-};
+}
 
-export type HttpResponse = {
+export interface HttpResponse {
   status: number;
   json: unknown;
-};
+}
 
 export class TransportError extends Error {
   constructor(

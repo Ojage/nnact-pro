@@ -13,12 +13,12 @@ import { fileTypeFromBuffer } from "file-type";
 import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 
-export type SaveFinanceReceiptInput = {
+export interface SaveFinanceReceiptInput {
   stream: Readable;
   filenameHint?: string | null;
-};
+}
 
-type FinanceReceiptRecord = {
+interface FinanceReceiptRecord {
   fileId: string;
   orgId: string;
   objectKey: string;
@@ -26,7 +26,7 @@ type FinanceReceiptRecord = {
   fileName: string | null;
   fileSize: number;
   uploadedAt: string;
-};
+}
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",

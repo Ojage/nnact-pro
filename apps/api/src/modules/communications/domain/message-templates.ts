@@ -11,11 +11,11 @@ export { renderMessageTemplate, type TemplateVariables } from "@nnact/shared";
 
 export type { MessageSettings } from "@nnact/shared";
 
-export type MessageRenderResult = {
+export interface MessageRenderResult {
   subject: string;
   body: string;
   variables: TemplateVariables;
-};
+}
 
 function formatDate(value: Date | string | null | undefined): string | null {
   if (!value) return null;

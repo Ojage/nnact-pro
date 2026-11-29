@@ -8,11 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type PurchaseLine = {
+interface PurchaseLine {
   name: string;
   quantity: number;
   amount: string;
-};
+}
 
 export function JobPurchaseLog({ jobId }: { jobId: string }) {
   const [logPurchase, { isLoading }] = useLogJobPurchaseMutation();

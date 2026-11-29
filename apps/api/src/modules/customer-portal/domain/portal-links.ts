@@ -9,11 +9,11 @@ const CIPHER_VERSION = "v1";
 
 export const PORTAL_TOKEN_PREFIX = "pl_";
 
-export type GeneratedPortalToken = {
+export interface GeneratedPortalToken {
   token: string;
   tokenHash: string;
   tokenPrefix: string;
-};
+}
 
 export function generatePortalToken(bytes = 32): GeneratedPortalToken {
   const secret = randomBytes(bytes).toString("base64url");
@@ -25,10 +25,10 @@ export function hashPortalToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
 
-export type PortalLinkRecord = {
+export interface PortalLinkRecord {
   revokedAt: Date | string | null;
   expiresAt: Date | string | null;
-};
+}
 
 export type PortalLinkStatus = "active" | "expired" | "revoked";
 

@@ -10,7 +10,7 @@ export function windowStarts(now: Date = new Date()): { todayStart: Date; monthS
   return { todayStart, monthStart, tomorrow };
 }
 
-export type UsageRecordDraft = {
+export interface UsageRecordDraft {
   orgId: string;
   provider: AiProviderId;
   model: string;
@@ -21,7 +21,7 @@ export type UsageRecordDraft = {
   imageCount?: number;
   latencyMs?: number;
   costCents: number;
-};
+}
 
 /**
  * Input price in US dollars per million tokens, used as a rough budget proxy.

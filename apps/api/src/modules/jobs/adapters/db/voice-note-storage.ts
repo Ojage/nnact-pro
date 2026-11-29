@@ -10,7 +10,7 @@ import { fileTypeFromBuffer } from "file-type";
 import { db, jobs, jobVoiceNotes, users } from "@nnact/db";
 import type { JobVoiceNoteDTO } from "@nnact/shared";
 
-export type VoiceNoteRecord = {
+export interface VoiceNoteRecord {
   id: string;
   orgId: string;
   jobId: string;
@@ -21,7 +21,7 @@ export type VoiceNoteRecord = {
   fileSize: number | null;
   durationMs: number;
   createdAt: Date;
-};
+}
 
 const ALLOWED_MIME = new Set([
   "audio/m4a",

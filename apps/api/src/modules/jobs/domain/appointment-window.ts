@@ -1,12 +1,12 @@
-export type AppointmentWindow = {
+export interface AppointmentWindow {
   startsAt: Date;
   endsAt: Date;
-};
+}
 
-export type AppointmentWindowPatch = {
+export interface AppointmentWindowPatch {
   startsAt?: string;
   endsAt?: string;
-};
+}
 
 export type AppointmentWindowResult =
   | { ok: true; startsAt: Date; endsAt: Date }

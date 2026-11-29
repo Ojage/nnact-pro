@@ -16,33 +16,33 @@ export type PluginEventKind = (typeof PLUGIN_EVENTS)[number];
 // Per-event payload shapes. These mirror exactly what the server emits; keep in
 // sync with the `safeEmitEvent(...)` call sites in the API. Events without a
 // strongly-typed payload yet fall back to a generic record.
-export type JobCreatedPayload = {
+export interface JobCreatedPayload {
   id: string;
   title: string;
   customerId: string;
   status: string;
-};
-export type InvoiceCreatedPayload = {
+}
+export interface InvoiceCreatedPayload {
   id: string;
   number: string;
   jobId: string;
   total: number; // cents
-};
-export type PaymentReceivedPayload = {
+}
+export interface PaymentReceivedPayload {
   invoiceId: string;
   number: string;
   amount: number; // cents
   method: string;
   status: string;
-};
-export type InvoicePaidPayload = {
+}
+export interface InvoicePaidPayload {
   invoiceId: string;
   number: string;
   total: number; // cents
   jobId: string;
-};
+}
 
-export type EventPayloads = {
+export interface EventPayloads {
   "job.created": JobCreatedPayload;
   "job.updated": Record<string, unknown>;
   "invoice.created": InvoiceCreatedPayload;
@@ -50,12 +50,12 @@ export type EventPayloads = {
   "payment.received": PaymentReceivedPayload;
   "customer.created": Record<string, unknown>;
   "estimate.accepted": Record<string, unknown>;
-};
+}
 
 /** The JSON body the server POSTs to a plugin's webhook. */
-export type PluginEventEnvelope<K extends PluginEventKind = PluginEventKind> = {
+export interface PluginEventEnvelope<K extends PluginEventKind = PluginEventKind> {
   kind: K;
   orgId: string;
   data: EventPayloads[K];
   ts: number;
-};
+}

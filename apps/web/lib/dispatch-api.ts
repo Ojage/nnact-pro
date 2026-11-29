@@ -4,15 +4,15 @@ import { loadingStore } from "@/lib/loadingStore";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 
-export type DispatchAppointment = {
+export interface DispatchAppointment {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-};
+}
 
-type ApiErrorBody = {
+interface ApiErrorBody {
   error?: string;
   message?: string;
   conflict?: {
@@ -21,7 +21,7 @@ type ApiErrorBody = {
     startsAt?: string;
     endsAt?: string;
   };
-};
+}
 
 export function formatDispatchApiError(status: number, statusText: string, body: string) {
   if (!body) return `${status}: ${statusText}`;

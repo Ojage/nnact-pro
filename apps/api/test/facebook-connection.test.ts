@@ -15,9 +15,9 @@ const VERSION = "v25.0";
 const LONG_LIVED = "PAGE_TOKEN_LONG_LIVED_60D";
 const SHORT_LIVED = "PAGE_TOKEN_SHORT";
 
-type Call = {
+interface Call {
   url: string;
-};
+}
 
 function graphHarness(script: Array<{ status: number; body: unknown }>) {
   const calls: Call[] = [];

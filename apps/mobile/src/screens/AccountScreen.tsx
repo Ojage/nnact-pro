@@ -158,13 +158,13 @@ export function AccountScreen({
   const roleLabel = humanizeRole(session.user.role);
   const connected = !offline;
 
-  type SyncSummary = {
+  interface SyncSummary {
     label: string;
     value: string;
     tone: SyncTone;
     detail?: string;
     retryable: boolean;
-  };
+  }
 
   const syncSummary: SyncSummary = refreshing
     ? { label: "Data sync", value: "Syncing…", tone: "dim", retryable: false }

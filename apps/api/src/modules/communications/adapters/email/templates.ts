@@ -6,14 +6,14 @@
 
 import { emailShell, escapeHtml, textToHtml, EMAIL_HERO_URL, emailAssetUrl, type EmailCta } from "./layout.js";
 
-export type EmailRender = {
+export interface EmailRender {
   html: string;
   text: string;
-};
+}
 
-type EnvDate = {
+interface EnvDate {
   env?: NodeJS.ProcessEnv;
-};
+}
 
 const BRAND_MUTED = "#64748b";
 
@@ -208,14 +208,14 @@ export function renderReviewRequestEmailHtml(
 
 // ── Marketing campaign templates ──────────────────────────────────────────
 
-export type MarketingCampaignInput = EnvDate & {
+export interface MarketingCampaignInput extends EnvDate {
   companyName: string;
   headline: string;
   body: string;
   cta: EmailCta;
   ctaCaption?: string;
   kicker?: string;
-};
+}
 
 /** Hero-led promotional campaign email. */
 export function renderPromoEmailHtml(input: MarketingCampaignInput): EmailRender {

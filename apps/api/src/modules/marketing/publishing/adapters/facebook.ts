@@ -29,11 +29,11 @@ export function graphVersionFor(env: NodeJS.ProcessEnv = process.env): string {
   return raw ? (raw.startsWith("v") ? raw : `v${raw}`) : DEFAULT_GRAPH_VERSION;
 }
 
-type FacebookDeps = {
+interface FacebookDeps {
   credentialStore: CredentialStorePort;
   baseUrl?: string;
   graphVersion?: string;
-};
+}
 
 export class FacebookPublishingAdapter implements PublishingProviderPort {
   readonly channel = "FACEBOOK" as const;

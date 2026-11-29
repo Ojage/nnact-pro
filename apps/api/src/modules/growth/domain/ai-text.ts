@@ -4,11 +4,11 @@ import type { AiProviderId } from "@nnact/shared";
 import { AiProviderRegistry } from "../../ai/index.js";
 import { DbAutomationSettingsStore, DbProviderConfigStore } from "../../ai/index.js";
 
-export type StructuredTextResult = {
+export interface StructuredTextResult {
   content: string;
   structured: Record<string, unknown> | null;
   provider: AiProviderId | null;
-};
+}
 
 export async function growthStructuredText(
   orgId: string,

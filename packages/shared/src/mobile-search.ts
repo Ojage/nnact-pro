@@ -17,16 +17,16 @@ export const MOBILE_SEARCH_CATEGORIES = [
 
 export type MobileSearchCategory = (typeof MOBILE_SEARCH_CATEGORIES)[number];
 
-export type MobileSearchResultItem = {
+export interface MobileSearchResultItem {
   id: string;
   category: MobileSearchCategory;
   title: string;
   subtitle?: string;
   badge?: string;
   payload?: Record<string, string>;
-};
+}
 
-export type StaffSearchResponseDTO = {
+export interface StaffSearchResponseDTO {
   jobs: Array<{ id: string; title: string; status: string }>;
   customers: Array<{ id: string; name: string; email?: string | null; phone?: string | null }>;
   invoices: Array<{ id: string; number: string; status: string }>;
@@ -34,10 +34,10 @@ export type StaffSearchResponseDTO = {
   appointments: Array<{ id: string; jobTitle: string; startsAt: string }>;
   equipment: Array<{ id: string; label: string; serialNumber?: string | null }>;
   repairBrain: RepairBrainSearchResults;
-};
+}
 
-export type CustomerSearchResponseDTO = {
+export interface CustomerSearchResponseDTO {
   jobs: Array<{ id: string; title: string; status: string }>;
   estimates: Array<{ id: string; number: string; status: string }>;
   invoices: Array<{ id: string; number: string; status: string }>;
-};
+}

@@ -37,14 +37,14 @@ const BANNERS = {
   },
 } as const;
 
-export type ResilienceBannerProps = {
+export interface ResilienceBannerProps {
   kind: ResilienceBannerKind;
   message?: string;
   actionLabel?: string;
   onAction?: () => void;
   onDismiss?: () => void;
   className?: string;
-};
+}
 
 export function ResilienceBanner({
   kind,

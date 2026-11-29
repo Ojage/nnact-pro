@@ -3,14 +3,15 @@ import { Avatar, AvatarImage, AvatarFallback } from './avatar';
 import { cn } from './utils';
 import React from 'react';
 
-export type GitHubAvatarProps = Omit<React.ComponentProps<typeof Avatar>, 'title'> & {
+export interface GitHubAvatarProps
+  extends Omit<React.ComponentProps<typeof Avatar>, 'title'> {
   name?: string;
   src?: string;
   size?: number | string;
   alt?: string;
   square?: boolean;
   variant?: 'default' | 'subtle' | 'vibrant';
-};
+}
 
 const DEFAULT_SIZE = 40;
 const GRID_SIZE = 5; // GitHub uses 5x5 grid
@@ -224,12 +225,12 @@ export const GitHubUserAvatar = forwardRef<HTMLDivElement, GitHubAvatarProps>(
 );
 
 // GitHub-style avatar group
-type GitHubAvatarGroupProps = {
+interface GitHubAvatarGroupProps {
   children: React.ReactNode;
   max?: number;
   size?: number;
   className?: string;
-};
+}
 
 export const GitHubAvatarGroup = ({ 
   children, 

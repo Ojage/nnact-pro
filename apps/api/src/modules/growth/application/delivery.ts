@@ -15,7 +15,7 @@ import { resolveSmtpConfig } from "../../communications/index.js";
 import { resolveColdTransportConfig, type TransportId } from "../domain/transport-policy.js";
 import type { SenderIdentity } from "../domain/send-policy.js";
 
-export type SendGrowthEmailInput = {
+export interface SendGrowthEmailInput {
   orgId: string;
   toEmail: string;
   subject: string;
@@ -24,7 +24,7 @@ export type SendGrowthEmailInput = {
   transport: TransportId;
   senderIdentity: SenderIdentity | null;
   replyTo?: string;
-};
+}
 
 export type SendGrowthEmailResult =
   | { ok: true; providerMessageId: string }

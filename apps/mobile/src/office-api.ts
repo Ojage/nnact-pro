@@ -44,7 +44,7 @@ import type {
 
 // ── Local DTOs (mirror apps/web/lib/api.ts; kept out of shared intentionally) ──
 
-export type OfficeEquipment = {
+export interface OfficeEquipment {
   id: string;
   orgId: string;
   customerId: string;
@@ -56,9 +56,9 @@ export type OfficeEquipment = {
   warrantyExpiry?: string | null;
   notes?: string | null;
   createdAt: string;
-};
+}
 
-export type OfficeEstimate = {
+export interface OfficeEstimate {
   id: string;
   orgId: string;
   jobId: string;
@@ -81,9 +81,9 @@ export type OfficeEstimate = {
   recommendations?: string | null;
   exclusions?: string | null;
   createdAt: string;
-};
+}
 
-export type OfficeInvoice = {
+export interface OfficeInvoice {
   id: string;
   jobId: string;
   number: string;
@@ -91,9 +91,9 @@ export type OfficeInvoice = {
   total: number;
   dueAt?: string | null;
   createdAt?: string;
-};
+}
 
-export type OfficeEstimateOption = {
+export interface OfficeEstimateOption {
   id: string;
   estimateId: string;
   label: string;
@@ -102,9 +102,9 @@ export type OfficeEstimateOption = {
   total: number;
   pricing?: { subtotal?: number; discount?: number; tax?: number; total?: number; taxLabel?: string; discountLabel?: string } | null;
   lineItems: Array<{ id: string; description: string; quantity: number; unitPrice: number; unit: string | null }>;
-};
+}
 
-export type OfficeEstimateDetail = OfficeEstimate & {
+export interface OfficeEstimateDetail extends OfficeEstimate {
   options: OfficeEstimateOption[];
   lineItems: Array<{ id: string; description: string; quantity: number; unitPrice: number; unit: string | null }>;
   pricing?: { subtotal?: number; discount?: number; tax?: number; total?: number; taxLabel?: string; discountLabel?: string } | null;
@@ -121,41 +121,41 @@ export type OfficeEstimateDetail = OfficeEstimate & {
     collected: boolean;
     invoice: { id: string; number: string; status: string } | null;
   };
-};
+}
 
-export type OfficeInvoiceLine = {
+export interface OfficeInvoiceLine {
   id: string;
   description: string;
   quantity: number;
   unitPrice: number;
   unitCost: number;
   position: number;
-};
+}
 
-export type OfficeInvoicePayment = {
+export interface OfficeInvoicePayment {
   id: string;
   invoiceId: string;
   amount: number;
   method: string;
   reference?: string | null;
   paidAt: string;
-};
+}
 
-export type OfficeInvoiceDetail = OfficeInvoice & {
+export interface OfficeInvoiceDetail extends OfficeInvoice {
   lineItems: OfficeInvoiceLine[];
   payments: OfficeInvoicePayment[];
-};
+}
 
-export type OfficeAppointment = {
+export interface OfficeAppointment {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
   createdAt: string;
-};
+}
 
-export type OfficeOrgSettings = {
+export interface OfficeOrgSettings {
   id: string;
   name: string;
   timezone: string;
@@ -174,7 +174,7 @@ export type OfficeOrgSettings = {
   documentTerms?: string[] | null;
   removeOpenFieldProAttribution?: boolean;
   businessSettings: Record<string, unknown>;
-};
+}
 
 export function orgSettings(session: StoredStaffSession): Promise<OfficeOrgSettings> {
   return staffFetch<OfficeOrgSettings>(session, "/api/org/me");
@@ -641,26 +641,26 @@ export function reimbursementAction(
 // web (BlockNote); mobile manages the lifecycle, per-channel copy, and delivery
 // status, which is what field owners actually need away from a desk.
 
-export type ContentListResult = {
+export interface ContentListResult {
   items: ContentItemDTO[];
   total: number;
-};
+}
 
-export type ContentDetailResult = ContentItemDTO & {
+export interface ContentDetailResult extends ContentItemDTO {
   variants: ChannelVariantDTO[];
   versions: ContentVersionDTO[];
   publications: ChannelPublicationDTO[];
-};
+}
 
-export type ContentListFilters = {
+export interface ContentListFilters {
   skip?: number;
   take?: number;
   status?: ContentStatus | "";
   type?: ContentType | "";
   search?: string;
-};
+}
 
-export type ContentWriteInput = {
+export interface ContentWriteInput {
   title?: string;
   summary?: string | null;
   body?: string;
@@ -674,7 +674,7 @@ export type ContentWriteInput = {
    */
   tagNames?: string[];
   seo?: Partial<ContentSeoMetadata>;
-};
+}
 
 function contentQuery(filters: ContentListFilters): string {
   const params = new URLSearchParams();
@@ -788,7 +788,7 @@ export function retryPublication(session: StoredStaffSession, publicationId: str
   });
 }
 
-export type NewsletterSubscriberDTO = {
+export interface NewsletterSubscriberDTO {
   id: string;
   email: string;
   name?: string | null;
@@ -799,7 +799,7 @@ export type NewsletterSubscriberDTO = {
   verifiedAt?: string | null;
   unsubscribedAt?: string | null;
   createdAt: string;
-};
+}
 
 /** Owner-only: returns subscriber PII, so the API gates the read as well. */
 export function listNewsletterSubscribers(

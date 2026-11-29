@@ -16,11 +16,11 @@ import { graphVersionFor } from "./facebook.js";
 
 const VIDEO_MIME = new Set(["video/mp4", "video/quicktime"]);
 
-type InstagramDeps = {
+interface InstagramDeps {
   credentialStore: CredentialStorePort;
   baseUrl?: string;
   graphVersion?: string;
-};
+}
 
 export class InstagramPublishingAdapter implements PublishingProviderPort {
   readonly channel = "INSTAGRAM" as const;

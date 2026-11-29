@@ -93,12 +93,12 @@ export const MESSAGE_TEMPLATE_REQUIRED_VARIABLES: Record<MessageTemplateKind, st
   review_request: [],
 };
 
-export type TemplateValidation = {
+export interface TemplateValidation {
   /** Variables referenced but not defined for this template kind. */
   unknown: string[];
   /** Variables this kind must reference but the template does not use. */
   missingRequired: string[];
-};
+}
 
 export function validateMessageTemplate(template: string, kind: MessageTemplateKind): TemplateValidation {
   const known = new Set(MESSAGE_TEMPLATE_VARIABLES[kind]);

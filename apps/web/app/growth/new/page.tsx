@@ -28,13 +28,13 @@ import {
   explainRtkError,
 } from "@/lib/redux/api";
 
-type ContactDraft = {
+interface ContactDraft {
   kind: GrowthContactDetailKind;
   value: string;
   label: string;
   source: string;
   sourceUrl: string;
-};
+}
 
 const EMPTY_CONTACT: ContactDraft = { kind: "EMAIL", value: "", label: "", source: "", sourceUrl: "" };
 

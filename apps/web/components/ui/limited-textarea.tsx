@@ -12,11 +12,12 @@ export function getCharacterLimitState(value: string, maxLength: number) {
   };
 }
 
-export type LimitedTextareaProps = Omit<React.ComponentProps<typeof Textarea>, 'maxLength'> & {
+export interface LimitedTextareaProps
+  extends Omit<React.ComponentProps<typeof Textarea>, 'maxLength'> {
   maxLength: number;
   showCounter?: boolean;
   counterClassName?: string;
-};
+}
 
 const LimitedTextarea = React.forwardRef<HTMLTextAreaElement, LimitedTextareaProps>(
   (

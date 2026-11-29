@@ -16,7 +16,7 @@ export function normalizeEtechKeysBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, "").replace(/\/api\/v1$/, "");
 }
 
-export type EtechKeysConfig = {
+export interface EtechKeysConfig {
   baseUrl: string;
   legacyBaseUrl: string;
   username?: string;
@@ -24,9 +24,9 @@ export type EtechKeysConfig = {
   apiKey?: string;
   senderId?: string;
   isActive: boolean;
-};
+}
 
-export type EtechKeysSettingsRow = {
+export interface EtechKeysSettingsRow {
   id: string;
   name: string;
   baseUrl: string;
@@ -39,7 +39,7 @@ export type EtechKeysSettingsRow = {
   providerType: string;
   createdAt: Date;
   updatedAt: Date;
-};
+}
 
 export function defaultEtechKeysConfig(): EtechKeysConfig {
   return {

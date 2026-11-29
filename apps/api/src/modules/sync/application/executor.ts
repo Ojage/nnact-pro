@@ -18,11 +18,11 @@ import { patchOf } from "../../../platform/validation/zod-patch.js";
 type Db = NodePgDatabase<typeof dbSchema>;
 type Tx = any;
 
-export type SyncActor = {
+export interface SyncActor {
   role: UserRole;
   userId: string;
   branchId?: string;
-};
+}
 
 function err(opId: string, kind: SyncErrorKind, message: string): SyncResultDTO {
   return { opId, ok: false, error: { kind, message } };

@@ -2,12 +2,12 @@
 // so a single source of truth drives both API validation and the meta endpoint
 // that powers the authoring UI's pickers and step templates.
 
-export type MetaOption = {
+export interface MetaOption {
   value: string;
   label: string;
-};
+}
 
-export type StepTemplate = {
+export interface StepTemplate {
   key: string;
   name: string;
   description: string;
@@ -25,7 +25,7 @@ export type StepTemplate = {
   passInterpretation?: string;
   failInterpretation?: string;
   accessibilityNote?: string;
-};
+}
 
 export const CUSTOM_VALUE = "__custom__";
 

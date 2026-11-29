@@ -19,21 +19,21 @@ import {
 
 export type DuplicateField = "EMAIL" | "DOMAIN" | "PHONE" | "COMPANY";
 
-export type DuplicateCandidate = {
+export interface DuplicateCandidate {
   id: string;
   companyName: string;
   websiteDomain?: string | null;
   contacts?: Array<{ kind: string; value: string; normalizedValue?: string | null }>;
-};
+}
 
-export type DuplicateMatch = {
+export interface DuplicateMatch {
   id: string;
   companyName: string;
   websiteDomain?: string | null;
   matchedOn: DuplicateField;
   /** 0–100; higher is a stronger signal that the records are the same entity. */
   score: number;
-};
+}
 
 /** Weights per matched field. A shared email is the strongest signal. */
 const FIELD_SCORE: Record<DuplicateField, number> = {

@@ -68,7 +68,7 @@ function dollarsFromCents(cents?: number | null): string {
   return (cents / 100).toFixed(2).replace(/\.?0+$/, "") || "0";
 }
 
-type PlanForm = {
+interface PlanForm {
   status: ServicePlanDTO["status"];
   planType: ServicePlanDTO["planType"];
   name: string;
@@ -104,7 +104,7 @@ type PlanForm = {
   consumablesPolicy: ServicePlanDTO["consumablesPolicy"];
   transportIncluded: boolean;
   benefits: BenefitConfigDTO[];
-};
+}
 
 function emptyForm(): PlanForm {
   return {
@@ -192,13 +192,13 @@ const intOrEmpty = (v: string) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-export type PlanEditorProps = {
+export interface PlanEditorProps {
   plan?: ServicePlanDTO | null;
   categories: ServiceCategoryDTO[];
   checklists: ServiceChecklistDTO[];
   onCancel: () => void;
   onSaved: (plan: ServicePlanDTO) => void;
-};
+}
 
 export function PlanEditor({ plan, categories, checklists, onCancel, onSaved }: PlanEditorProps) {
   const [form, setForm] = useState<PlanForm>(() => formFromPlan(plan));

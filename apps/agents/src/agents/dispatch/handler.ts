@@ -21,12 +21,12 @@ const SYSTEM = [
   'Answer JSON: {"area": string|null, "reasons": [{"technicianId": string, "reason": string}]}',
 ].join("\n");
 
-type RankResponse = {
+interface RankResponse {
   job: DispatchEligibleJob;
   fingerprint: string;
   candidates: DispatchCandidate[];
   causes: string[];
-};
+}
 
 function reasonsPrompt(ranked: RankResponse): string {
   return JSON.stringify({

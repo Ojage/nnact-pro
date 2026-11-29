@@ -15,7 +15,7 @@ const SYSTEM = [
   "Use only facts present in the context and list uncertainty under missingInformation.",
 ].join(" ");
 
-type CopilotContext = {
+interface CopilotContext {
   job: {
     id: string;
     title: string;
@@ -29,7 +29,7 @@ type CopilotContext = {
   conversation: { id: string; state: string; displayName: string | null; language: string } | null;
   messages: Array<{ id: string; direction: string; text: string | null; transcript: string | null; createdAt: string }>;
   fingerprint: string;
-};
+}
 
 function fingerprintFor(updatedAt: Date, lastMessageAt: Date | null | undefined): string {
   return `${updatedAt.toISOString()}|${lastMessageAt ? lastMessageAt.toISOString() : ""}`;

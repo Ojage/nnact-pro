@@ -160,10 +160,10 @@ async function persistGeneratedImage(
   return mediaId;
 }
 
-export type ResolvedFeaturedImage = {
+export interface ResolvedFeaturedImage {
   mediaId: string | null;
   sourceType: "existing" | "generated" | "none";
-};
+}
 
 export async function resolveFeaturedImage(input: {
   orgId: string;

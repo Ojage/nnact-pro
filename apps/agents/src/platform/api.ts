@@ -1,12 +1,12 @@
 import { AGENT_REGISTRY, AGENT_SCOPES, type AgentId, type AgentScope } from "@nnact/shared";
 import { createAgentToken } from "../lib/helpers.js";
 
-export type AgentPlatformApiOptions = {
+export interface AgentPlatformApiOptions {
   apiUrl: string;
   tokenFor: (orgId: string) => string;
-};
+}
 
-export type StartRunInput = {
+export interface StartRunInput {
   orgId: string;
   task: string;
   input: Record<string, unknown>;
@@ -15,9 +15,9 @@ export type StartRunInput = {
   jobId?: string | null;
   promptVersion?: string | null;
   leaseId?: string;
-};
+}
 
-export type FinishRunInput = {
+export interface FinishRunInput {
   orgId: string;
   state: "completed" | "failed" | "skipped";
   output?: Record<string, unknown>;
@@ -31,9 +31,9 @@ export type FinishRunInput = {
   inputTokens?: number | null;
   outputTokens?: number | null;
   outcome?: string | null;
-};
+}
 
-export type CreateMessageInput = {
+export interface CreateMessageInput {
   orgId: string;
   conversationId: string;
   externalId?: string | null;
@@ -44,15 +44,15 @@ export type CreateMessageInput = {
   transcript?: string | null;
   followUpIndex?: number | null;
   sentAt?: string | null;
-};
+}
 
-export type UpdateConversationInput = {
+export interface UpdateConversationInput {
   orgId: string;
   needsTemplate?: boolean;
   followUpCount?: number;
   state?: "open" | "awaiting_customer" | "needs_choice" | "needs_template" | "closed";
   lastMessageAt?: string | null;
-};
+}
 
 export const INTAKE_TOKEN_SCOPES: AgentScope[] = [
   AGENT_SCOPES.draftJobsCreate,

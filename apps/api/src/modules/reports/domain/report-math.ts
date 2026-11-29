@@ -10,13 +10,13 @@ import type {
 
 export const AR_AGING_LABELS: ArAgingBucketLabel[] = ["current", "1-30", "31-60", "61-90", "90+"];
 
-export type ArInvoiceLike = {
+export interface ArInvoiceLike {
   total: number;
   paid: number;
   /** Invoice issue/sent anchor; when null the invoice ages from `createdAt`. */
   dueAt?: Date | string | null;
   createdAt?: Date | string | null;
-};
+}
 
 function toDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
@@ -63,11 +63,11 @@ export function arAgingReport(invoices: ArInvoiceLike[], now = new Date()): ArAg
   };
 }
 
-export type EstimateLike = {
+export interface EstimateLike {
   status: string;
   sentAt?: Date | string | null;
   acceptedAt?: Date | string | null;
-};
+}
 
 /**
  * Estimate funnel for a window: all estimates that reached the sent stage
@@ -116,10 +116,10 @@ export function estimateConversionReport(
   };
 }
 
-export type PaymentLike = {
+export interface PaymentLike {
   paidAt?: Date | string | null;
   amount: number;
-};
+}
 
 function monthLabel(date: Date): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;

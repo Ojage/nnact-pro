@@ -147,11 +147,11 @@ function mergeAssessment(rule: Partial<QualityAssessmentDTO> & { set: QualityAss
   };
 }
 
-export type QualityDeps = {
+export interface QualityDeps {
   registry: AiProviderRegistry;
   reviewOrder: AiProviderId[];
   threshold: number;
-};
+}
 
 export class HybridQualityAssessor implements QualityAssessorPort {
   constructor(private readonly deps: QualityDeps) {}

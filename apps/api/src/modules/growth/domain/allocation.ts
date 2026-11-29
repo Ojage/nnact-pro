@@ -1,6 +1,6 @@
 // Autopilot sector allocation — statistically cautious, not reply-count chasing.
 
-export type SectorAllocationInput = {
+export interface SectorAllocationInput {
   sectorId: string;
   name: string;
   pinned: boolean;
@@ -22,19 +22,19 @@ export type SectorAllocationInput = {
   bounces: number;
   complaints: number;
   currentWeight: number;
-};
+}
 
-export type SectorAllocationResult = {
+export interface SectorAllocationResult {
   sectorId: string;
   previousAllocation: number;
   newAllocation: number;
   reasoning: string;
-};
+}
 
-export type AllocationOptions = {
+export interface AllocationOptions {
   dailyCapacity: number;
   explorationPercent: number;
-};
+}
 
 function scoreSector(input: SectorAllocationInput): number {
   if (input.excluded || input.paused) return 0;

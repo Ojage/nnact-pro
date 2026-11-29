@@ -25,9 +25,9 @@ import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { InvoiceStatusBadge } from "@/components/status-badge";
 import { JobLineItemDialog, type JobLineItemDraft } from "@/components/job-line-item-dialog";
 
-type JobPricingPanelProps = {
+interface JobPricingPanelProps {
   job: JobDTO;
-};
+}
 
 type LineModal = { mode: "add"; description?: string } | { mode: "edit"; lineId: string; draft: JobLineItemDraft } | null;
 

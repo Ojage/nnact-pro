@@ -28,17 +28,17 @@ export const supportEntitlementSchema = z
 
 export type SupportEntitlement = z.infer<typeof supportEntitlementSchema>;
 
-export type VerificationSuccess = {
+export interface VerificationSuccess {
   valid: true;
   payload: SupportEntitlement;
   keyFingerprint: string;
-};
+}
 
-export type VerificationFailure = {
+export interface VerificationFailure {
   valid: false;
   reason: string;
   keyFingerprint?: string;
-};
+}
 
 export type VerificationResult = VerificationSuccess | VerificationFailure;
 

@@ -8,14 +8,14 @@ export const AUTH_AUDIENCES = {
 
 export type AuthAudience = (typeof AUTH_AUDIENCES)[keyof typeof AUTH_AUDIENCES];
 
-export type StaffSessionUser = {
+export interface StaffSessionUser {
   id: string;
   name: string;
   email: string;
   role: string;
   orgId: string;
   mustChangePassword?: boolean;
-};
+}
 
 /**
  * Narrow service identity. Agent tokens are accepted only on agent endpoints;
@@ -46,7 +46,7 @@ export const AGENT_SCOPES = {
 
 export type AgentScope = (typeof AGENT_SCOPES)[keyof typeof AGENT_SCOPES];
 
-export type AgentJwtClaims = {
+export interface AgentJwtClaims {
   aud: typeof AUTH_AUDIENCES.agent;
   agent_id?: CanonicalAgentId;
   agentId?: string;
@@ -55,7 +55,7 @@ export type AgentJwtClaims = {
   scope: AgentScope;
   /** All scopes granted to this token; quoting needs three at once. */
   scopes?: AgentScope[];
-};
+}
 
 const AGENT_SCOPE_VALUES = Object.values(AGENT_SCOPES) as string[];
 
@@ -169,34 +169,34 @@ export function requireAgentScope(
   return resolveClaimIds(candidate) === expected && hasAgentScope(claims, scope);
 }
 
-export type CustomerSessionUser = {
+export interface CustomerSessionUser {
   id: string;
   name: string;
   email: string;
-};
+}
 
-export type CustomerOrgLinkDTO = {
+export interface CustomerOrgLinkDTO {
   orgId: string;
   orgName: string;
   customerId: string;
   linkedVia: string;
-};
+}
 
-export type AuthTokenPairDTO = {
+export interface AuthTokenPairDTO {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
-};
+}
 
-export type StaffAuthResponseDTO = AuthTokenPairDTO & {
+export interface StaffAuthResponseDTO extends AuthTokenPairDTO {
   user: StaffSessionUser;
   mustChangePassword?: boolean;
-};
+}
 
-export type CustomerAuthResponseDTO = AuthTokenPairDTO & {
+export interface CustomerAuthResponseDTO extends AuthTokenPairDTO {
   user: CustomerSessionUser;
   orgs: CustomerOrgLinkDTO[];
-};
+}
 
 export const PASSWORD_MIN_LENGTH = 12;
 

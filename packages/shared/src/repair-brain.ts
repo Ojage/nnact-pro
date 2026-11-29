@@ -112,7 +112,7 @@ export const KNOWLEDGE_PROPOSAL_STATUS = [
 ] as const;
 export type KnowledgeProposalStatus = (typeof KNOWLEDGE_PROPOSAL_STATUS)[number];
 
-export type EquipmentModelDTO = {
+export interface EquipmentModelDTO {
   id: string;
   orgId: string;
   manufacturer: string;
@@ -131,9 +131,9 @@ export type EquipmentModelDTO = {
   createdBy?: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type SymptomDTO = {
+export interface SymptomDTO {
   id: string;
   orgId: string;
   label: string;
@@ -142,9 +142,9 @@ export type SymptomDTO = {
   category?: string | null;
   createdBy?: string | null;
   createdAt: string;
-};
+}
 
-export type KnownFaultDTO = {
+export interface KnownFaultDTO {
   id: string;
   orgId: string;
   equipmentModelId: string;
@@ -168,9 +168,9 @@ export type KnownFaultDTO = {
   createdAt: string;
   updatedAt: string;
   symptoms?: SymptomDTO[];
-};
+}
 
-export type RepairProcedureDTO = {
+export interface RepairProcedureDTO {
   id: string;
   orgId: string;
   equipmentModelId: string;
@@ -198,9 +198,9 @@ export type RepairProcedureDTO = {
   verifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type FieldMeasurementDTO = {
+export interface FieldMeasurementDTO {
   id: string;
   orgId: string;
   sessionId?: string | null;
@@ -219,9 +219,9 @@ export type FieldMeasurementDTO = {
   notes?: string | null;
   recordedBy?: string | null;
   recordedAt: string;
-};
+}
 
-export type ModelPartDTO = {
+export interface ModelPartDTO {
   id: string;
   orgId: string;
   equipmentModelId: string;
@@ -241,9 +241,9 @@ export type ModelPartDTO = {
   verifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type RepairOutcomeDTO = {
+export interface RepairOutcomeDTO {
   id: string;
   orgId: string;
   jobId: string;
@@ -265,9 +265,9 @@ export type RepairOutcomeDTO = {
   conclusion?: string | null;
   notes?: string | null;
   createdAt: string;
-};
+}
 
-export type KnowledgeProposalDTO = {
+export interface KnowledgeProposalDTO {
   id: string;
   orgId: string;
   sourceJobId?: string | null;
@@ -287,16 +287,16 @@ export type KnowledgeProposalDTO = {
   reviewNotes?: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type RepairBrainSearchResults = {
+export interface RepairBrainSearchResults {
   models: Array<{ id: string; manufacturer: string; modelNumber: string; modelName?: string | null; category: string }>;
   faults: Array<{ id: string; equipmentModelId: string; title: string; faultCode?: string | null }>;
   parts: Array<{ id: string; equipmentModelId: string; partName: string; oemPartNumber?: string | null }>;
   procedures: Array<{ id: string; equipmentModelId: string; title: string; type: "repair" | "diagnostic" }>;
   documents: Array<{ id: string; title: string; documentType: string; equipmentModelId?: string | null }>;
   repairHistory: Array<{ id: string; equipmentModelId?: string | null; outcome: string; conclusion?: string | null }>;
-};
+}
 
 /** Normalize model identifier for deduplication and search. */
 export function normalizeModelIdentifier(manufacturer: string, modelNumber: string): string {
@@ -318,7 +318,7 @@ export function normalizeSymptomLabel(label: string): string {
  * Washers, refrigerators and air conditioners each define their own set of
  * navigation sections without any code changes to the generic engine.
  */
-export type KnowledgeTemplateSection = {
+export interface KnowledgeTemplateSection {
   /** Stable section key, e.g. "drainage" or "refrigeration-circuit". */
   key: string;
   label: string;
@@ -327,11 +327,11 @@ export type KnowledgeTemplateSection = {
   /** Content kind: "content" | "system" | "components" | "error-codes" | "sequences" | "service-mode" | "articles" | "repair-cases". */
   kind: string;
   ordinal: number;
-};
+}
 
-export type EquipmentCategoryTemplate = {
+export interface EquipmentCategoryTemplate {
   sections: KnowledgeTemplateSection[];
-};
+}
 
 /** Normalize a category or manufacturer name into a stable slug. */
 export function slugifyName(value: string): string {
@@ -342,7 +342,7 @@ export function slugifyName(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export type EquipmentCategoryDTO = {
+export interface EquipmentCategoryDTO {
   id: string;
   orgId: string;
   name: string;
@@ -353,9 +353,9 @@ export type EquipmentCategoryDTO = {
   template: EquipmentCategoryTemplate;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type ManufacturerDTO = {
+export interface ManufacturerDTO {
   id: string;
   orgId: string;
   name: string;
@@ -364,9 +364,9 @@ export type ManufacturerDTO = {
   notes?: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type EquipmentSystemDTO = {
+export interface EquipmentSystemDTO {
   id: string;
   orgId: string;
   categoryId: string;
@@ -375,9 +375,9 @@ export type EquipmentSystemDTO = {
   reference?: string | null;
   description?: string | null;
   ordinal: number;
-};
+}
 
-export type EquipmentSubsystemDTO = {
+export interface EquipmentSubsystemDTO {
   id: string;
   orgId: string;
   systemId: string;
@@ -386,7 +386,7 @@ export type EquipmentSubsystemDTO = {
   reference?: string | null;
   description?: string | null;
   ordinal: number;
-};
+}
 
 export type ComponentKind =
   | "generic"
@@ -406,7 +406,7 @@ export type ComponentKind =
   | "seal"
   | "filter";
 
-export type EquipmentComponentDTO = {
+export interface EquipmentComponentDTO {
   id: string;
   orgId: string;
   subsystemId: string;
@@ -417,9 +417,9 @@ export type EquipmentComponentDTO = {
   manufacturerPartNumber?: string | null;
   description?: string | null;
   ordinal: number;
-};
+}
 
-export type EquipmentConnectorDTO = {
+export interface EquipmentConnectorDTO {
   id: string;
   orgId: string;
   componentId: string;
@@ -427,9 +427,9 @@ export type EquipmentConnectorDTO = {
   label: string;
   description?: string | null;
   ordinal: number;
-};
+}
 
-export type EquipmentTerminalDTO = {
+export interface EquipmentTerminalDTO {
   id: string;
   orgId: string;
   connectorId: string;
@@ -438,9 +438,9 @@ export type EquipmentTerminalDTO = {
   wireColor?: string | null;
   description?: string | null;
   ordinal?: number | null;
-};
+}
 
-export type MeasurementPointDTO = {
+export interface MeasurementPointDTO {
   id: string;
   orgId: string;
   componentId?: string | null;
@@ -455,9 +455,9 @@ export type MeasurementPointDTO = {
   instrumentRequired?: string | null;
   safetyNotes?: string | null;
   reference?: string | null;
-};
+}
 
-export type KnowledgeTemplateSectionDTO = {
+export interface KnowledgeTemplateSectionDTO {
   id: string;
   orgId: string;
   categoryId: string;
@@ -466,9 +466,9 @@ export type KnowledgeTemplateSectionDTO = {
   group?: string | null;
   kind: string;
   ordinal: number;
-};
+}
 
-export type EquipmentErrorCodeDTO = {
+export interface EquipmentErrorCodeDTO {
   id: string;
   orgId: string;
   equipmentModelId: string;
@@ -486,9 +486,9 @@ export type EquipmentErrorCodeDTO = {
   revision: number;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type OperatingSequenceDTO = {
+export interface OperatingSequenceDTO {
   id: string;
   orgId: string;
   equipmentModelId: string;
@@ -498,9 +498,9 @@ export type OperatingSequenceDTO = {
   description?: string | null;
   steps: Array<{ sequence: number; label: string; detail?: string; duration?: string }>;
   ordinal: number;
-};
+}
 
-export type ServiceModeDTO = {
+export interface ServiceModeDTO {
   id: string;
   orgId: string;
   equipmentModelId: string;
@@ -509,9 +509,9 @@ export type ServiceModeDTO = {
   parameters: Array<{ code: string; label: string; description?: string }>;
   description?: string | null;
   safetyWarnings: SafetyWarning[];
-};
+}
 
-export type KnowledgeArticleDTO = {
+export interface KnowledgeArticleDTO {
   id: string;
   orgId: string;
   equipmentModelId?: string | null;
@@ -526,9 +526,9 @@ export type KnowledgeArticleDTO = {
   revision: number;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type KnowledgeEdgeDTO = {
+export interface KnowledgeEdgeDTO {
   id: string;
   orgId: string;
   sourceType: string;
@@ -538,13 +538,13 @@ export type KnowledgeEdgeDTO = {
   targetId: string;
   meta: Record<string, unknown>;
   createdAt: string;
-};
+}
 
 /**
  * A decoded taxonomy tree for a model/workspace: category template joined
  * with the normalized systems/subsystems/components/connectors topology.
  */
-export type EquipmentTaxonomyDTO = {
+export interface EquipmentTaxonomyDTO {
   category?: EquipmentCategoryDTO | null;
   template: KnowledgeTemplateSection[];
   systems: Array<
@@ -552,4 +552,4 @@ export type EquipmentTaxonomyDTO = {
       subsystems: Array<EquipmentSubsystemDTO & { components: EquipmentComponentDTO[] }>;
     }
   >;
-};
+}

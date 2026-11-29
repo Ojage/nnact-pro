@@ -22,13 +22,13 @@ const PANEL_WIDTH = 376;
 const GAP = 14;
 const EDGE = 12;
 
-export type PanelPosition = {
+export interface PanelPosition {
   mode: CoachmarkMode;
   top?: number;
   left?: number;
   /** CSS alignment hook for the arrow; unused for the sheet mode. */
   align?: "start" | "center" | "end";
-};
+}
 
 export function computePanelPosition(
   rect: SpotlightRect,

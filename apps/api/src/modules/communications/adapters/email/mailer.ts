@@ -3,22 +3,22 @@
 // mailer fails closed: sendEmail resolves null instead of attempting a send.
 import nodemailer, { type Transporter } from "nodemailer";
 
-export type SmtpConfig = {
+export interface SmtpConfig {
   host: string;
   port: number;
   secure: boolean;
   user: string;
   pass: string;
   from: string;
-};
+}
 
-export type EmailAttachment = {
+export interface EmailAttachment {
   filename: string;
   content: Buffer;
   contentType: string;
-};
+}
 
-export type EmailMessage = {
+export interface EmailMessage {
   to: string;
   subject: string;
   text: string;
@@ -27,12 +27,12 @@ export type EmailMessage = {
   attachments?: EmailAttachment[];
   /** Optional per-message "from". Defaults to the resolved SMTP_FROM sender. */
   from?: string;
-};
+}
 
-export type SendResult = {
+export interface SendResult {
   messageId: string;
   accepted: string[];
-};
+}
 
 /**
  * Email categories and their dedicated "from" senders. Each category falls

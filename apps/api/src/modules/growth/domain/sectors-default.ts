@@ -1,13 +1,13 @@
 // Default sector catalogue for NNACT-style commercial HVAC / maintenance outreach.
 
-export type DefaultSectorSeed = {
+export interface DefaultSectorSeed {
   slug: string;
   name: string;
   services: string[];
   equipmentTypes: string[];
   decisionMakers: string;
   hypotheses: { text: string; supported: boolean }[];
-};
+}
 
 export const DEFAULT_GROWTH_SECTORS: readonly DefaultSectorSeed[] = [
   {

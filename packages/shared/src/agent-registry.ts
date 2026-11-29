@@ -51,7 +51,7 @@ export const AGENT_STAGES = ["live", "building", "planned"] as const;
 
 export type AgentStage = (typeof AGENT_STAGES)[number];
 
-type AgentDefinitionInput = {
+interface AgentDefinitionInput {
   id: AgentId;
   displayName: string;
   scopes: readonly AgentScope[];
@@ -61,13 +61,13 @@ type AgentDefinitionInput = {
   featureFlagKey: string;
   never: readonly string[];
   stage: AgentStage;
-};
+}
 
-export type AgentDefinition = AgentDefinitionInput & {
+export interface AgentDefinition extends AgentDefinitionInput {
   autonomyTier: AgentAutonomyTier;
   tasks: readonly string[];
   neverList: readonly string[];
-};
+}
 
 function defineAgent(input: AgentDefinitionInput): AgentDefinition {
   return { ...input, autonomyTier: input.tier, tasks: input.taskLabels, neverList: input.never };

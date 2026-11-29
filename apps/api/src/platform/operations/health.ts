@@ -10,19 +10,19 @@ type ComponentName = "postgres" | "uploads" | "migrations" | "redis";
 
 export type HealthProbe = () => Promise<void>;
 
-export type HealthProbes = {
+export interface HealthProbes {
   postgres: HealthProbe;
   uploads: HealthProbe;
   migrations: HealthProbe;
   redis?: HealthProbe;
-};
+}
 
 export type HealthSqlExecutor = (query: SQL) => Promise<unknown>;
 
-export type HealthReport = {
+export interface HealthReport {
   ok: boolean;
   components: Record<ComponentName, ComponentStatus>;
-};
+}
 
 const MIN_TIMEOUT_MS = 100;
 const MAX_TIMEOUT_MS = 10_000;

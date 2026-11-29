@@ -11,7 +11,7 @@ import type { AgentMessageMediaRef } from "@nnact/db";
 const orgParam = z.string().uuid();
 const MAX_PER_SENDER_PER_HOUR = 20;
 
-type WhatsAppMessage = {
+interface WhatsAppMessage {
   id?: string;
   from?: string;
   timestamp?: string;
@@ -19,7 +19,7 @@ type WhatsAppMessage = {
   text?: { body?: string };
   image?: { id?: string; caption?: string; mime_type?: string };
   audio?: { id?: string; mime_type?: string };
-};
+}
 
 /** Meta sends the same event on retries: dedupe on the WhatsApp message id. */
 export async function whatsappWebhookRoutes(app: FastifyInstance) {

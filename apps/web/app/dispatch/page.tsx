@@ -27,13 +27,13 @@ import {
   countConflictPairs,
 } from "@/lib/dispatch-conflicts";
 
-type DispatchColumn = {
+interface DispatchColumn {
   id: string;
   technicianId: string | null;
   title: string;
   subtitle: string;
   appointments: AppointmentDTO[];
-};
+}
 
 function dateKey(date: Date) {
   const year = date.getFullYear();

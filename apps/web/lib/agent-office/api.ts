@@ -27,24 +27,24 @@ import { agentOfficeStream } from "./stream";
 
 const BASE = "/api/agent-office";
 
-export type AgentControlArgs = {
+export interface AgentControlArgs {
   agentId: string;
   reason: string;
-};
+}
 
-export type AgentProcessResult = {
+export interface AgentProcessResult {
   ok: true;
   pid?: number;
   started?: boolean;
   /** True when workers run as a server service (production): the action resumed the agent. */
   managed?: boolean;
-};
+}
 
-export type RevealedRunContent = {
+export interface RevealedRunContent {
   input: unknown;
   output: unknown;
   revealedAt: string;
-};
+}
 
 const officeApi = apiSlice.enhanceEndpoints({ addTagTypes: ["AgentOffice", "AgentOfficeRuns"] }).injectEndpoints({
   endpoints: (builder) => ({

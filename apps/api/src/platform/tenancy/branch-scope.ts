@@ -5,14 +5,14 @@ import { verifiedClaims } from "../auth/authorization.js";
 import { branchesForUser } from "./branches-access.js";
 import { resolveOrgId } from "./org-context.js";
 
-export type BranchScope = {
+export interface BranchScope {
   orgId: string;
   branchId: string;
   branchPublicId: string;
   branchName: string;
   userId: string;
   role: string;
-};
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DEV_BRANCH_ID = "00000000-0000-4000-8000-000000000001";

@@ -7,26 +7,26 @@ import { store } from "@/lib/redux/store";
 export const BRANCH_CHANGE_EVENT = "nnact:branch-change";
 export const OPEN_BRANCH_SELECTOR_EVENT = "nnact:open-branch-selector";
 
-export type BranchDTO = {
+export interface BranchDTO {
   id: string;
   name: string;
   isDefault: boolean;
-};
+}
 
-export type WorkingOrgDTO = {
+export interface WorkingOrgDTO {
   id: string;
   name: string;
   shortName: string;
   publicId: string;
-};
+}
 
-export type MyBranchesDTO = {
+export interface MyBranchesDTO {
   org: WorkingOrgDTO;
   branches: BranchDTO[];
   requestedBranchId: string | null;
   activeBranchId: string | null;
   canAddBranch: false;
-};
+}
 
 const branchesApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({

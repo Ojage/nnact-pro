@@ -31,14 +31,14 @@ const cardVariants = cva(
   }
 );
 
-export type UploadProgressCardProps = VariantProps<typeof cardVariants> & {
+export interface UploadProgressCardProps extends VariantProps<typeof cardVariants> {
   fileName: string;
   fileSize: number;
   progress: number;
   icon?: React.ReactNode;
   onCancel: () => void;
   className?: string;
-};
+}
 
 const UploadProgressCard = React.forwardRef<HTMLDivElement, UploadProgressCardProps>(
   ({ className, status, fileName, fileSize, progress, icon, onCancel }, ref) => {

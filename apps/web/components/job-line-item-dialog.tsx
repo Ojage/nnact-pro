@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-export type JobLineItemDraft = {
+export interface JobLineItemDraft {
   description: string;
   quantity: number;
   unitPrice: number;
   unitCost: number;
-};
+}
 
-type JobLineItemDialogProps = {
+interface JobLineItemDialogProps {
   open: boolean;
   mode: "add" | "edit";
   initial?: JobLineItemDraft | null;
@@ -24,7 +24,7 @@ type JobLineItemDialogProps = {
   defaultDescription?: string;
   onClose: () => void;
   onSubmit: (draft: JobLineItemDraft) => void;
-};
+}
 
 const inputStep = (currency: CurrencyCode | undefined) =>
   CURRENCY_CATALOG[currency ?? "XAF"].minorUnits === 0 ? "1" : "0.01";

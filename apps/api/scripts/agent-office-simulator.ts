@@ -12,14 +12,14 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { AGENT_IDS, AGENT_REGISTRY, AGENT_SCOPES, type AgentId } from "@nnact/shared";
 
-type Options = {
+interface Options {
   apiUrl: string;
   orgId: string | null;
   once: boolean;
   speed: number;
   errorRate: number;
   includePlanned: boolean;
-};
+}
 
 function parseOptions(argv: string[]): Options {
   const options: Options = {
@@ -61,11 +61,11 @@ function agentToken(agentId: AgentId, orgId: string): string {
   return `${header}.${payload}.${signature}`;
 }
 
-type Script = {
+interface Script {
   task: string;
   label: string;
   steps: Array<{ name: string; label: string; summary?: string; fields?: Record<string, unknown> }>;
-};
+}
 
 const SCRIPTS: Record<AgentId, Script[]> = {
   "intake-agent": [

@@ -7,19 +7,19 @@ import { agentLeases, db, dispatchSuggestions, jobs, messages } from "@nnact/db"
 import { AGENT_ID, type AgentId } from "@nnact/shared";
 import type { AgentLeaseStore } from "@nnact/agent-kit";
 
-export type WorkSourceOptions = {
+export interface WorkSourceOptions {
   store: AgentLeaseStore;
   limit?: number;
   maxAttempts?: number;
   now?: Date;
-};
+}
 
-export type WorkItem = {
+export interface WorkItem {
   orgId: string;
   leaseKey: string;
   task: string;
   payload: Record<string, unknown>;
-};
+}
 
 const DAY_MS = 86_400_000;
 

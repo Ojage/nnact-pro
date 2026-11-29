@@ -32,22 +32,22 @@ async function agentClaims(req: FastifyRequest, reply: FastifyReply, scope: Agen
   return claims;
 }
 
-export type StaleItem = {
+export interface StaleItem {
   itemId: string;
   name: string;
   category: string;
   freshnessDays: number;
   lastObservedAt: string | null;
   daysStale: number | null;
-};
+}
 
-export type BillLineMatch = {
+export interface BillLineMatch {
   itemId: string;
   billLineId: string;
   description: string;
   unitPriceCents: number;
   issueDate: string;
-};
+}
 
 /** Items whose newest confirmed price is older than their category allows, or that have none. */
 export async function staleItems(orgId: string, now = new Date()): Promise<StaleItem[]> {

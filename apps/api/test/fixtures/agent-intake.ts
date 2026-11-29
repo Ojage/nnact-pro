@@ -1,19 +1,19 @@
 import type { AgentLanguage, JobDraft } from "@nnact/shared";
 
-export type AgentFixtureMessage = {
+export interface AgentFixtureMessage {
   id: string;
   direction: "inbound" | "outbound";
   body: string;
   createdAt: string;
-};
+}
 
-export type AgentFixtureConversation = {
+export interface AgentFixtureConversation {
   id: string;
   language: AgentLanguage;
   participantPhone: string;
   messages: AgentFixtureMessage[];
   expected: JobDraft;
-};
+}
 
 function draft(partial: Partial<JobDraft> & Pick<JobDraft, "language">): JobDraft {
   const confidence = Object.fromEntries(

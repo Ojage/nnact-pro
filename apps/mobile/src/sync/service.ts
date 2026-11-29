@@ -41,12 +41,12 @@ async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Respon
   }
 }
 
-export type SyncServiceOptions = {
+export interface SyncServiceOptions {
   apiUrl: string;
   orgId: string;
   token: string;
   branchPublicId?: string;
-};
+}
 
 export type OfflineOpKind =
   | "measurement.create"
@@ -56,13 +56,13 @@ export type OfflineOpKind =
   | "job.status"
   | "comeback.create";
 
-export type OfflineOperation = {
+export interface OfflineOperation {
   opId: string;
   kind: OfflineOpKind;
   payload: Record<string, unknown>;
-};
+}
 
-export type FieldPackage = {
+export interface FieldPackage {
   packageVersion: number;
   generatedAt: string;
   job: Record<string, unknown>;
@@ -77,9 +77,9 @@ export type FieldPackage = {
   activity: Array<Record<string, unknown>>;
   supportState: string;
   downloadReady: boolean;
-};
+}
 
-export type MediaOutboxItem = {
+export interface MediaOutboxItem {
   mediaId: string;
   kind: "photo" | "voice_note";
   jobId: string;
@@ -87,9 +87,9 @@ export type MediaOutboxItem = {
   durationMs: number | null;
   attempts: number;
   createdAt: string;
-};
+}
 
-export type FieldSyncResult = {
+export interface FieldSyncResult {
   downloaded: number;
   queuedBeforeFlush: number;
   flushed: number;
@@ -100,16 +100,16 @@ export type FieldSyncResult = {
   cachedJobs: string[];
   rbModels: number;
   cachedComebacks: number;
-};
+}
 
-type OutboxRow = {
+interface OutboxRow {
   op_id: string;
   kind: OfflineOpKind;
   payload_json: string;
   attempts: number;
-};
+}
 
-type OutboxResult = {
+interface OutboxResult {
   opId?: string;
   ok?: boolean;
   duplicate?: boolean;
@@ -117,7 +117,7 @@ type OutboxResult = {
   code?: string;
   retryable?: boolean;
   error?: string | { code?: string; message?: string; kind?: string; retryable?: boolean } | null;
-};
+}
 
 type OutboxDecision = {
   opId: string;
@@ -178,11 +178,11 @@ function shouldQuarantineBatchError(error: ApiError): boolean {
   return ["VALIDATION_FAILED", "BAD_REQUEST", "PERMISSION_DENIED", "NOT_FOUND"].includes(errorCode(error));
 }
 
-type PackageRow = {
+interface PackageRow {
   payload_json: string;
-};
+}
 
-type MediaOutboxRow = {
+interface MediaOutboxRow {
   media_id: string;
   kind: string;
   job_id: string;
@@ -191,51 +191,51 @@ type MediaOutboxRow = {
   attempts: number;
   last_error: string | null;
   created_at: string;
-};
+}
 
-type JsonRow = {
+interface JsonRow {
   payload_json: string;
-};
+}
 
-type CachedAtRow = {
+interface CachedAtRow {
   cached_at: string;
-};
+}
 
-type CountRow = {
+interface CountRow {
   count: number;
-};
+}
 
-type NotificationRow = {
+interface NotificationRow {
   id: string;
   payload_json: string;
   read: number;
   flushed: number;
-};
+}
 
-type NotificationIdRow = {
+interface NotificationIdRow {
   id: string;
-};
+}
 
-type MediaCacheRow = {
+interface MediaCacheRow {
   file_key: string;
   local_uri: string;
-};
+}
 
-type MediaIndexRow = {
+interface MediaIndexRow {
   payload_json: string;
-};
+}
 
-type ComebackCacheRow = {
+interface ComebackCacheRow {
   id: string;
   payload_json: string;
   cached_at: string;
-};
+}
 
-type ComebackDetailCacheRow = {
+interface ComebackDetailCacheRow {
   id: string;
   payload_json: string;
   cached_at: string;
-};
+}
 
 function makeId(): string {
   const cryptoLike = globalThis.crypto as { randomUUID?: () => string } | undefined;

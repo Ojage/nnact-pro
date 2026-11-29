@@ -11,15 +11,15 @@ import type {
 
 const BASE = process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 
-type Appointment = {
+interface Appointment {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-};
+}
 
-type Invoice = {
+interface Invoice {
   id: string;
   jobId: string;
   number: string;
@@ -27,9 +27,9 @@ type Invoice = {
   total: number;
   dueAt?: string | null;
   createdAt?: string;
-};
+}
 
-type LineItem = {
+interface LineItem {
   id: string;
   jobId: string;
   description: string;
@@ -37,7 +37,7 @@ type LineItem = {
   unitPrice: number;
   unitCost: number;
   createdAt: string;
-};
+}
 
 export class ServerApiError extends Error {
   constructor(public status: number, body: string) {

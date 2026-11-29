@@ -13,13 +13,13 @@ import { buildPricingSnapshot } from "../../invoicing/index.js";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-export type EstimateCreationLine = {
+export interface EstimateCreationLine {
   description: string;
   quantity: number;
   unitPrice: number;
   unitCost?: number;
   unit?: string | null;
-};
+}
 
 /**
  * The single creation path for customer-facing estimates. Quote approval

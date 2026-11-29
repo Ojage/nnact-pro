@@ -49,21 +49,21 @@ import { mirrorOutboundToConversation } from "./conversations.js";
 
 const HOUR_MS = 3_600_000;
 
-export type RunCampaignInput = {
+export interface RunCampaignInput {
   orgId: string;
   campaignId: string;
   /** Maximum recipients to process in this run. */
   limit?: number;
   /** Injected for testing the quiet-hours and delay rules. */
   now?: Date;
-};
+}
 
-export type SendOutcome = {
+export interface SendOutcome {
   recipientId: string;
   stepNumber: number;
   status: "SENT" | "SUPPRESSED" | "BLOCKED" | "SKIPPED" | "FAILED" | "DUPLICATE" | "NOT_DUE";
   reason?: string;
-};
+}
 
 /** True when `now` falls inside the campaign's local quiet hours. */
 export function isWithinQuietHours(campaign: { quietHoursStart: number | null; quietHoursEnd: number | null; timezone: string }, now: Date): boolean {

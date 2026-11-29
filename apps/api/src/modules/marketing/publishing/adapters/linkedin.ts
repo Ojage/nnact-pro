@@ -13,11 +13,11 @@ const LINKEDIN_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Reading our own media and PUTting it must not outlive the publication attempt. */
 const LINKEDIN_MEDIA_FETCH_TIMEOUT_MS = 30_000;
 
-type LinkedInDeps = {
+interface LinkedInDeps {
   credentialStore: CredentialStorePort;
   /** Overridable in tests; defaults to the official API base. */
   baseUrl?: string;
-};
+}
 
 export class LinkedInPublishingAdapter implements PublishingProviderPort {
   readonly channel = "LINKEDIN" as const;

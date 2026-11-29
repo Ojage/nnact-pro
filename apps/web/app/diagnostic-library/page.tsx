@@ -333,7 +333,7 @@ function WorkflowForm({
 
 // ── Step editor (create + edit) ────────────────────────────────────────
 
-type StepFormState = {
+interface StepFormState {
   stepKey: string;
   publicLabel: string;
   stepType: string;
@@ -360,7 +360,7 @@ type StepFormState = {
   failInterpretation: string;
   accessibilityNote: string;
   validationStatus: string;
-};
+}
 
 function emptyStepForm(): StepFormState {
   return {

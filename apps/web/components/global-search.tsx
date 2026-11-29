@@ -9,7 +9,7 @@ import type { CoreSearchResults } from "@/lib/redux/api";
 
 type Results = CoreSearchResults;
 
-type SearchRow = {
+interface SearchRow {
   id: string;
   label: string;
   sub?: string;
@@ -17,14 +17,14 @@ type SearchRow = {
   icon: string;
   href: string;
   avatar?: string | null;
-};
+}
 
-type SectionDef = {
+interface SectionDef {
   key: string;
   label: string;
   icon: string;
   rows: SearchRow[];
-};
+}
 
 const RECENT_KEY = "nnact:topsearch:recent";
 const MAX_RECENT = 6;

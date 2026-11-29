@@ -15,23 +15,23 @@ export type TeamChange =
   | { kind: "deactivate" }
   | { kind: "remove" };
 
-export type TeamActor = {
+export interface TeamActor {
   id: string;
   role: UserRole;
-};
+}
 
-export type TeamTarget = {
+export interface TeamTarget {
   id: string;
   role: UserRole;
   active: boolean;
-};
+}
 
-export type TeamSnapshot = {
+export interface TeamSnapshot {
   actor: TeamActor;
   target: TeamTarget;
   /** Number of other active owners in the org, excluding the target. */
   otherActiveOwners: number;
-};
+}
 
 export type TeamGuardResult =
   | { ok: true }

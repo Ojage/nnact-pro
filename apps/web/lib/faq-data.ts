@@ -6,13 +6,13 @@
 // it — not inferred from a label. Where the product deliberately refuses to do
 // something, the answer says so rather than describing an idealised flow.
 
-export type FaqEntry = {
+export interface FaqEntry {
   id: string;
   category: FaqCategory;
   question: string;
   /** Plain prose. Concrete: names the screen, the gate, or the reason. */
   answer: string;
-};
+}
 
 export const FAQ_CATEGORIES = [
   "Getting started",
@@ -506,12 +506,12 @@ export const FAQ_ENTRIES: FaqEntry[] = [
   },
 ];
 
-export type FaqCategorySummary = {
+export interface FaqCategorySummary {
   category: FaqCategory;
   count: number;
   /** Anchor id on the page, matching the category heading. */
   anchor: string;
-};
+}
 
 export function faqCategorySummaries(): FaqCategorySummary[] {
   return FAQ_CATEGORIES.map((category) => ({

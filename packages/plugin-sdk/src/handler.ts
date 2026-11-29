@@ -5,20 +5,20 @@
 import { verifyWebhook } from "./webhook.js";
 import type { PluginEventEnvelope } from "./events.js";
 
-export type WebhookHandlerOptions = {
+export interface WebhookHandlerOptions {
   /** The install's webhook signing secret (whsec_…). */
   secret: string;
   /** Your handler. Throwing yields a 500 so OFP records the delivery as failed. */
   onEvent: (event: PluginEventEnvelope) => void | Promise<void>;
   /** Replay tolerance in ms (default 5 min). 0 disables the time check. */
   toleranceMs?: number;
-};
+}
 
-export type WebhookResult = {
+export interface WebhookResult {
   ok: boolean;
   status: number;
   error?: string;
-};
+}
 
 export function createWebhookHandler(opts: WebhookHandlerOptions) {
   return async (rawBody: string, signatureHeader: string | undefined): Promise<WebhookResult> => {

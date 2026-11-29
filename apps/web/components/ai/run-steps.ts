@@ -3,10 +3,10 @@
 // transition as it happens, so polling /api/ai/runs yields a live step stream.
 import type { AiRunDTO, AiRunState } from "@nnact/shared";
 
-export type AiPipelineStep = {
+export interface AiPipelineStep {
   state: AiRunState;
   label: string;
-};
+}
 
 export const AI_PIPELINE_STEPS: AiPipelineStep[] = [
   { state: "SCHEDULED", label: "Queued for this slot" },

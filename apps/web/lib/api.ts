@@ -19,10 +19,10 @@ class ApiError extends Error {
   }
 }
 
-export type DownloadedDocument = {
+export interface DownloadedDocument {
   blob: Blob;
   filename: string;
-};
+}
 
 /** Fetches a PDF as a blob and keeps the server-provided download filename. */
 async function downloadDocument(path: string): Promise<DownloadedDocument> {
@@ -70,7 +70,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-export type LoginResult = {
+export interface LoginResult {
   token: string;
   user: {
     id: string;
@@ -84,7 +84,7 @@ export type LoginResult = {
     about?: string | null;
   };
   mustChangePassword?: boolean;
-};
+}
 
 export function parseSessionUser(value: unknown): LoginResult["user"] {
   if (
@@ -136,11 +136,11 @@ export async function loginWithPhone(phone: string, password: string): Promise<L
   });
 }
 
-export type OtpRequestResult = {
+export interface OtpRequestResult {
   sent: boolean;
   devCode?: string;
   message?: string;
-};
+}
 
 export async function requestOtp(phone: string): Promise<OtpRequestResult> {
   return request("/api/auth/otp/request", {
@@ -192,17 +192,17 @@ type EstimateConversionReport = import("@nnact/shared").EstimateConversionReport
 type RevenueTrendReport = import("@nnact/shared").RevenueTrendReport;
 type TechnicianScorecardsReport = import("@nnact/shared").TechnicianScorecardsReport;
 type UserDTO = import("@nnact/shared").UserDTO;
-export type BranchRecordDTO = {
+export interface BranchRecordDTO {
   id: string;
   name: string;
   isDefault: boolean;
-};
+}
 
-export type BranchAccessDTO = {
+export interface BranchAccessDTO {
   userId: string;
   branchAccess: "all" | "specific";
   branchIds: string[];
-};
+}
 type RecurringJobDTO = import("@nnact/shared").RecurringJobDTO;
 type ServicePlanDTO = import("@nnact/shared").ServicePlanDTO;
 type ServiceCategoryDTO = import("@nnact/shared").ServiceCategoryDTO;
@@ -213,7 +213,7 @@ type ServiceVisitDTO = import("@nnact/shared").ServiceVisitDTO;
 type ServiceLocationDTO = import("@nnact/shared").ServiceLocationDTO;
 export type BusinessSettingsDTO = import("@nnact/shared").BusinessSettings;
 
-export type OrgSettingsDTO = {
+export interface OrgSettingsDTO {
   id: string;
   name: string;
   timezone: string;
@@ -234,9 +234,9 @@ export type OrgSettingsDTO = {
   businessSettings: BusinessSettingsDTO;
   updatedAt?: string;
   createdAt?: string;
-};
+}
 
-type CatalogItemDTO = {
+interface CatalogItemDTO {
   id: string;
   orgId: string;
   categoryId: string;
@@ -247,17 +247,17 @@ type CatalogItemDTO = {
   taxable: boolean;
   active: boolean;
   createdAt: string;
-};
+}
 
-type Appointment = {
+interface Appointment {
   id: string;
   jobId: string;
   technicianId: string | null;
   startsAt: string;
   endsAt: string;
-};
+}
 
-export type Invoice = {
+export interface Invoice {
   id: string;
   jobId: string;
   number: string;
@@ -266,9 +266,9 @@ export type Invoice = {
   pricing?: import("@nnact/shared").PricingSnapshot | null;
   dueAt?: string | null;
   createdAt?: string;
-};
+}
 
-export type EstimateOptionLineItem = {
+export interface EstimateOptionLineItem {
   id: string;
   optionId: string;
   description: string;
@@ -277,9 +277,9 @@ export type EstimateOptionLineItem = {
   unitCost: number;
   unit: string | null;
   createdAt: string;
-};
+}
 
-export type EstimateOption = {
+export interface EstimateOption {
   id: string;
   estimateId: string;
   label: string;
@@ -287,9 +287,9 @@ export type EstimateOption = {
   total: number;
   pricing?: import("@nnact/shared").PricingSnapshot | null;
   lineItems: EstimateOptionLineItem[];
-};
+}
 
-export type Estimate = {
+export interface Estimate {
   id: string;
   orgId: string;
   jobId: string;
@@ -313,9 +313,9 @@ export type Estimate = {
   recommendations?: string | null;
   exclusions?: string | null;
   createdAt: string;
-};
+}
 
-type LineItem = {
+interface LineItem {
   id: string;
   jobId: string;
   description: string;
@@ -323,9 +323,9 @@ type LineItem = {
   unitPrice: number;
   unitCost: number;
   createdAt: string;
-};
+}
 
-export type EstimateDetail = Estimate & {
+export interface EstimateDetail extends Estimate {
   lineItems: LineItem[];
   options: EstimateOption[];
   warnings?: {
@@ -340,24 +340,24 @@ export type EstimateDetail = Estimate & {
     collected: boolean;
     invoice: { id: string; number: string; status: string } | null;
   };
-};
+}
 
-type Review = {
+interface Review {
   id: string;
   orgId: string;
   jobId: string;
   rating: number;
   comment?: string | null;
   createdAt: string;
-};
+}
 
-type ReviewList = {
+interface ReviewList {
   reviews: Review[];
   average: number;
   count: number;
-};
+}
 
-type PhotoRecord = {
+interface PhotoRecord {
   id: string;
   orgId: string;
   jobId: string;
@@ -367,9 +367,9 @@ type PhotoRecord = {
   fileSize: number | null;
   uploadedAt: string;
   createdAt: string;
-};
+}
 
-type Payment = {
+interface Payment {
   id: string;
   orgId: string;
   invoiceId: string;
@@ -377,9 +377,9 @@ type Payment = {
   method: string;
   reference?: string | null;
   paidAt: string;
-};
+}
 
-export type InvoiceLineItem = {
+export interface InvoiceLineItem {
   id: string;
   invoiceId: string;
   description: string;
@@ -388,14 +388,14 @@ export type InvoiceLineItem = {
   unitCost: number;
   position: number;
   createdAt: string;
-};
+}
 
-export type InvoiceDetail = Invoice & {
+export interface InvoiceDetail extends Invoice {
   lineItems: InvoiceLineItem[];
   payments: Payment[];
-};
+}
 
-type NotificationDTO = {
+interface NotificationDTO {
   id: string;
   orgId: string;
   userId: string;
@@ -405,15 +405,15 @@ type NotificationDTO = {
   link?: string | null;
   read: boolean;
   createdAt: string;
-};
+}
 
-type SearchResults = {
+interface SearchResults {
   jobs: { id: string; title: string; status: string }[];
   customers: { id: string; name: string }[];
   invoices: { id: string; number: string; status: string }[];
-};
+}
 
-type EquipmentDTO = {
+interface EquipmentDTO {
   id: string;
   orgId: string;
   customerId: string;
@@ -425,9 +425,9 @@ type EquipmentDTO = {
   warrantyExpiry?: string | null;
   notes?: string | null;
   createdAt: string;
-};
+}
 
-type PluginCatalogEntry = {
+interface PluginCatalogEntry {
   id: string;
   slug: string;
   name: string;
@@ -442,9 +442,9 @@ type PluginCatalogEntry = {
   installed: boolean;
   installId: string | null;
   enabled: boolean;
-};
+}
 
-type PluginInstall = {
+interface PluginInstall {
   id: string;
   pluginId: string;
   slug?: string;
@@ -453,9 +453,9 @@ type PluginInstall = {
   config: Record<string, unknown>;
   webhookUrl: string | null;
   installedAt?: string;
-};
+}
 
-type PluginEvent = {
+interface PluginEvent {
   id: string;
   orgId: string;
   installId: string;
@@ -466,11 +466,11 @@ type PluginEvent = {
   error: string | null;
   deliveredAt: string | null;
   createdAt: string;
-};
+}
 
 export type PortalLinkScope = import("@nnact/shared").PortalLinkScope;
 
-export type PortalLinkDTO = {
+export interface PortalLinkDTO {
   id: string;
   customerId: string;
   tokenPrefix: string;
@@ -481,9 +481,9 @@ export type PortalLinkDTO = {
   sentCount: number;
   lastSentAt: string | null;
   createdAt: string;
-};
+}
 
-export type StoredDocumentDTO = {
+export interface StoredDocumentDTO {
   id: string;
   kind: "invoice" | "estimate";
   documentId: string;
@@ -492,9 +492,9 @@ export type StoredDocumentDTO = {
   sizeBytes: number;
   sha256: string;
   createdAt: string;
-};
+}
 
-export type DocumentHubEntryDTO = {
+export interface DocumentHubEntryDTO {
   kind: "invoice" | "estimate";
   documentId: string;
   number: string;
@@ -509,9 +509,9 @@ export type DocumentHubEntryDTO = {
   emailsSent: number;
   lastEmailAt: string | null;
   lastEmailStatus: "pending" | "sent" | "failed" | null;
-};
+}
 
-export type MessageLogDTO = {
+export interface MessageLogDTO {
   id: string;
   kind: "invoice" | "estimate";
   documentId: string;
@@ -526,21 +526,21 @@ export type MessageLogDTO = {
   sentAt: string | null;
   lastAttemptAt: string | null;
   createdAt: string;
-};
+}
 
-export type EmailPreviewDTO = {
+export interface EmailPreviewDTO {
   to: string;
   recipientName: string;
   subject: string;
   body: string;
-};
+}
 
-export type EmailAttachmentInfo = {
+export interface EmailAttachmentInfo {
   filename: string;
   sizeBytes: number;
-};
+}
 
-export type PortalSessionDTO = {
+export interface PortalSessionDTO {
   org: {
     id: string;
     name: string;
@@ -576,9 +576,9 @@ export type PortalSessionDTO = {
   }>;
   estimates: import("@nnact/shared").PortalEstimateDTO[];
   serviceHistory: import("@nnact/shared").PortalServiceHistoryDTO[];
-};
+}
 
-export type SmsSettingsRow = {
+export interface SmsSettingsRow {
   id: string;
   name: string;
   baseUrl: string | null;
@@ -592,15 +592,15 @@ export type SmsSettingsRow = {
   providerType: string;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type SmsSettingsDTO = {
+export interface SmsSettingsDTO {
   configured: boolean;
   provider: string;
   settings: SmsSettingsRow[];
-};
+}
 
-export type SmsTestResultDTO = {
+export interface SmsTestResultDTO {
   ok: boolean;
   provider: string;
   to: string;
@@ -609,7 +609,7 @@ export type SmsTestResultDTO = {
   smsId: string | null;
   creditsUsed: number | null;
   message: string;
-};
+}
 
 export const api = {
   health: () => request<{ ok: boolean }>("/api/health"),

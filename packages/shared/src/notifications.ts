@@ -1,5 +1,5 @@
 /** In-app notification row returned by GET /api/notifications. */
-export type NotificationDTO = {
+export interface NotificationDTO {
   id: string;
   orgId: string;
   userId: string;
@@ -9,7 +9,7 @@ export type NotificationDTO = {
   link?: string | null;
   read: boolean;
   createdAt: string;
-};
+}
 
 /** Server → client live events on GET /api/notifications/stream (SSE). */
 export type LiveUserEvent =
@@ -18,7 +18,7 @@ export type LiveUserEvent =
   | { kind: "voice_note"; voiceNote: JobVoiceNoteDTO };
 
 /** Technician field voice note on a job. */
-export type JobVoiceNoteDTO = {
+export interface JobVoiceNoteDTO {
   id: string;
   orgId: string;
   jobId: string;
@@ -33,4 +33,4 @@ export type JobVoiceNoteDTO = {
   deliveredAt?: string | null;
   /** Set when the office has played the note (double-grey → double-blue). */
   readAt?: string | null;
-};
+}

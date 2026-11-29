@@ -55,7 +55,7 @@ import { LearnCenter } from "./learn-center";
 import { WelcomeDialog } from "./welcome-dialog";
 import { Button } from "@/components/ui/button";
 
-export type WalkthroughContextValue = {
+export interface WalkthroughContextValue {
   progress: WalkthroughProgressMap;
   canRun: (tourId: string) => boolean;
   isCompleted: (tourId: string) => boolean;
@@ -67,7 +67,7 @@ export type WalkthroughContextValue = {
   learnOpen: boolean;
   activeTourId: string | null;
   role?: WalkthroughRole;
-};
+}
 
 export const WalkthroughContext = createContext<WalkthroughContextValue | null>(null);
 

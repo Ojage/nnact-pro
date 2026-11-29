@@ -17,13 +17,13 @@ export function backoffMs(attempts: number): number {
   return Math.min(CAP_MS, BASE_MS * 2 ** Math.max(0, attempts - 1));
 }
 
-export type DeliveryParams = {
+export interface DeliveryParams {
   transform: string;
   kind: string;
   orgId: string;
   payload: Record<string, unknown>;
   secret: string;
-};
+}
 
 /**
  * Build the headers + body for a delivery. Native notifiers get their target's
@@ -45,11 +45,11 @@ export function buildDeliveryRequest(p: DeliveryParams): { headers: Record<strin
   };
 }
 
-export type AttemptResult = {
+export interface AttemptResult {
   ok: boolean;
   status: number | null; // null = transport error (timeout/DNS/refused), no HTTP response
   error: string | null;
-};
+}
 
 /** POST a prepared request. Never throws — transport failures come back as ok:false. */
 export async function attemptDelivery(

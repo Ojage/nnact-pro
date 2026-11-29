@@ -7,12 +7,12 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db, apiTokens } from "@nnact/db";
 import { hashToken } from "../domain/crypto.js";
 
-export type PluginAuth = {
+export interface PluginAuth {
   orgId: string;
   installId: string | null;
   scopes: string[];
   tokenId: string;
-};
+}
 
 declare module "fastify" {
   interface FastifyRequest {
