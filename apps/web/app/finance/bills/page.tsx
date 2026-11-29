@@ -22,8 +22,7 @@ import { Label } from "@/components/ui/label";
 import { EmptyState } from "@/components/empty-state";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { FinanceStatusBadge } from "@/components/finance-badge";
-
-type LineRow = { description: string; qty: string; price: string };
+import type { LineRow } from "./page.types";
 
 const blankLine = (): LineRow => ({ description: "", qty: "1", price: "" });
 

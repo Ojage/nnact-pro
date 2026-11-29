@@ -1,4 +1,6 @@
 import { NNACT_USER_IDS, nnactCustomerId, nnactEquipmentId, nnactEquipmentModelId, nnactJobId, nnactPropertyId } from "./ids.js";
+import type { EquipmentModelSeedRow, EquipmentSeedRow, JobSeedSpec } from "./nnact-data.types.js";
+export type { EquipmentModelSeedRow, EquipmentSeedRow, JobSeedSpec } from "./nnact-data.types.js";
 
 export const NNACT_ORG = {
   name: "NNACT Home Appliance and Maintenance Services",
@@ -66,16 +68,6 @@ export const EQUIPMENT_MODELS = [
   { id: nnactEquipmentModelId(7), manufacturer: "Hisense", modelNumber: "FRZ-420", modelName: "Commercial Display Freezer", category: "freezer", normalizedIdentifier: "hisensefrz420" },
   { id: nnactEquipmentModelId(8), manufacturer: "Perkins", modelNumber: "404D-22G", modelName: "Standby Generator 22kVA", category: "generator", normalizedIdentifier: "perkins404d22g" },
 ] as const;
-
-/** Real-world equipment models NNACT catalogues and services, used to seed the live Repair Brain. */
-export interface EquipmentModelSeedRow {
-  id: string;
-  manufacturer: string;
-  modelNumber: string;
-  modelName: string;
-  category: string;
-  normalizedIdentifier: string;
-}
 
 function knowledgeModel(
   index: number,
@@ -201,19 +193,6 @@ export const NNACT_PROPERTIES = [
   { id: nnactPropertyId(22), customerId: nnactCustomerId(20), address: "SunGrid Solar Hub, Mile 16 Solar Street, Buea, South-West, Cameroon" },
 ] as const;
 
-export interface EquipmentSeedRow {
-  id: string;
-  customerIndex: number;
-  propertyIndex: number;
-  modelIndex: number;
-  type: string;
-  make: string;
-  model: string;
-  serial: string;
-  condition: string;
-  assetTag?: string;
-}
-
 export const EQUIPMENT_INSTANCES: EquipmentSeedRow[] = [
   { id: nnactEquipmentId(1), customerIndex: 1, propertyIndex: 1, modelIndex: 3, type: "ac_unit", make: "Daikin", model: "FTKF35", serial: "DEMO-AC-0001", condition: "GOOD" },
   { id: nnactEquipmentId(2), customerIndex: 2, propertyIndex: 2, modelIndex: 2, type: "refrigerator", make: "LG", model: "GC-B247SLUV", serial: "DEMO-RF-0002", condition: "FAIR" },
@@ -251,21 +230,6 @@ export const EQUIPMENT_INSTANCES: EquipmentSeedRow[] = [
   { id: nnactEquipmentId(34), customerIndex: 16, propertyIndex: 16, modelIndex: 3, type: "ac_unit", make: "Daikin", model: "FTKF35", serial: "DEMO-AC-1034", condition: "FAIR" },
   { id: nnactEquipmentId(35), customerIndex: 18, propertyIndex: 19, modelIndex: 4, type: "ac_unit", make: "Daikin", model: "FTKF50", serial: "DEMO-CR-1035", condition: "NEEDS_SERVICE" },
 ];
-
-export interface JobSeedSpec {
-  id: string;
-  customerIndex: number;
-  propertyIndex: number;
-  equipmentIndex?: number;
-  assignee: keyof typeof NNACT_USER_IDS;
-  title: string;
-  description: string;
-  status: "lead" | "scheduled" | "in_progress" | "completed" | "canceled";
-  dayOffset: number;
-  hour?: number;
-  totalXaf: number;
-  kind: "historical" | "active" | "pm" | "today";
-}
 
 export const JOB_SPECS: JobSeedSpec[] = [
   { id: nnactJobId(1), customerIndex: 3, propertyIndex: 3, equipmentIndex: 3, assignee: "techDelphine", title: "Samsung washer not draining", description: "Water remains in drum; drain cycle fails intermittently.", status: "completed", dayOffset: -45, totalXaf: 35000, kind: "historical" },

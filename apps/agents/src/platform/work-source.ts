@@ -5,21 +5,9 @@
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { agentLeases, db, dispatchSuggestions, jobs, messages } from "@nnact/db";
 import { AGENT_ID, type AgentId } from "@nnact/shared";
-import type { AgentLeaseStore } from "@nnact/agent-kit";
 
-export interface WorkSourceOptions {
-  store: AgentLeaseStore;
-  limit?: number;
-  maxAttempts?: number;
-  now?: Date;
-}
-
-export interface WorkItem {
-  orgId: string;
-  leaseKey: string;
-  task: string;
-  payload: Record<string, unknown>;
-}
+import type { WorkItem, WorkSource, WorkSourceOptions } from "./work-source.types.js";
+export type { WorkItem, WorkSource, WorkSourceOptions } from "./work-source.types.js";
 
 const DAY_MS = 86_400_000;
 
@@ -104,8 +92,6 @@ export async function dispatchWork(limit: number, now: Date): Promise<WorkItem[]
   const seen = new Set(existing.map((row) => row.key));
   return items.filter((item) => !seen.has(item.leaseKey));
 }
-
-export type WorkSource = (limit: number, now: Date) => Promise<WorkItem[]>;
 
 const SOURCES: Partial<Record<AgentId, WorkSource>> = {
   [AGENT_ID.intake]: intakeWork,

@@ -1,8 +1,5 @@
-/**
- * Estimate lifecycle rules shared by staff routes, the customer portal and
- * portal links. Pure: no database or HTTP, so they are unit-tested directly.
- */
-export type EstimateLifecycle = "draft" | "sent" | "approved" | "declined" | "expired";
+import type { EstimateLifecycle } from "./estimate-lifecycle.types.js";
+export type { EstimateLifecycle } from "./estimate-lifecycle.types.js";
 
 /** Sum of an option's line totals, in the estimate's currency minor units. */
 export function estimateOptionTotal(lines: { quantity: number; unitPrice: number }[]) {

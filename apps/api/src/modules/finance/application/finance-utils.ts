@@ -6,8 +6,8 @@ import { sql, eq, and, inArray } from "drizzle-orm";
 import { db, orgs, users } from "@nnact/db";
 import type { BusinessSettings } from "@nnact/shared";
 import { mergeBusinessSettings } from "@nnact/shared";
-
-export type FinanceTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+import type { FinanceTx } from "./finance-utils.types.js";
+export type { FinanceTx } from "./finance-utils.types.js";
 
 export function isOfficeRole(role: string): boolean {
   return role === "owner" || role === "dispatcher";

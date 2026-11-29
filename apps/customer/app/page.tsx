@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import type { ComponentType, SVGProps } from "react";
+
 import {
   AirVent,
   ArrowDown,
@@ -29,8 +29,7 @@ import { OpenStatus } from "@/components/open-status";
 import { MobileBar } from "@/components/mobile-bar";
 import { Reveal } from "@/components/reveal";
 import { customerSiteMetadata } from "@/lib/site-metadata";
-
-type LandingIcon = ComponentType<SVGProps<SVGSVGElement>>;
+import type { LandingIcon } from "./page.types";
 
 const serviceIcons: Record<string, LandingIcon> = {
   AirVent,

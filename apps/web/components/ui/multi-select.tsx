@@ -19,22 +19,12 @@ import {
 } from "./popover"
 import { Badge } from "./badge"
 import { useState } from "react"
+import type { MultiSelectProps } from "./multi-select.types";
+export type { Option } from "./multi-select.types";
 
-export type Option = {
-    label: string
-    value: string
-}
 
-interface MultiSelectProps {
-    options: Option[]
-    selected: string[]
-    onChange: (selected: string[]) => void
-    placeholder?: string
-    searchPlaceholder?: string
-    className?: string
-    allowCreate?: boolean
-    onCreate?: (value: string) => void
-}
+
+
 
 export function MultiSelect({
     options,

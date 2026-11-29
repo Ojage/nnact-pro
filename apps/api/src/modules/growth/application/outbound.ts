@@ -46,24 +46,10 @@ import type { SenderIdentity, SuppressionEntry } from "../domain/send-policy.js"
 import { sendGrowthEmail } from "./delivery.js";
 import { isOrgGrowthSendingPaused } from "./pause.js";
 import { mirrorOutboundToConversation } from "./conversations.js";
+import type { RunCampaignInput, SendOutcome } from "./outbound.types.js";
+export type { RunCampaignInput, SendOutcome } from "./outbound.types.js";
 
 const HOUR_MS = 3_600_000;
-
-export interface RunCampaignInput {
-  orgId: string;
-  campaignId: string;
-  /** Maximum recipients to process in this run. */
-  limit?: number;
-  /** Injected for testing the quiet-hours and delay rules. */
-  now?: Date;
-}
-
-export interface SendOutcome {
-  recipientId: string;
-  stepNumber: number;
-  status: "SENT" | "SUPPRESSED" | "BLOCKED" | "SKIPPED" | "FAILED" | "DUPLICATE" | "NOT_DUE";
-  reason?: string;
-}
 
 /** True when `now` falls inside the campaign's local quiet hours. */
 export function isWithinQuietHours(campaign: { quietHoursStart: number | null; quietHoursEnd: number | null; timezone: string }, now: Date): boolean {

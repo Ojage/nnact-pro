@@ -6,8 +6,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { DiagnosticSessionClient } from "./session-client";
 import { CompletionPanel } from "./completion-panel";
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+import type { SearchParams } from "./page.types";
 
 export default async function DiagnosticSessionPage({
   params,

@@ -1,3 +1,6 @@
+import type { CameroonCarrier } from "./phone.types.js";
+export type { CameroonCarrier } from "./phone.types.js";
+
 export function normalizePhone(input: string): string {
   let digits = input.replace(/[^\d+]/g, "");
   if (digits.startsWith("+")) digits = digits.slice(1);
@@ -5,8 +8,6 @@ export function normalizePhone(input: string): string {
   if (digits.startsWith("00237")) digits = `237${digits.slice(5)}`;
   return digits;
 }
-
-export type CameroonCarrier = "mtn" | "orange" | "camtel";
 
 const CAMEROON_MOBILE_RE = /^6[2-9]\d{7}$/;
 

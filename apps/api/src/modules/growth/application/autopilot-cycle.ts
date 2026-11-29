@@ -12,24 +12,8 @@ import { computeSectorAllocations, type SectorAllocationInput } from "../domain/
 import { loadSectorMetricsFromDb } from "./autopilot-cycle-metrics.js";
 import { isColdSendingEnabled } from "../domain/transport-policy.js";
 import { tickGrowthCampaigns } from "./scheduler.js";
-
-export interface AutopilotCycleResult {
-  cycleId: string;
-  mode: string;
-  decisions: number;
-  coldBlocked: boolean;
-  /** Populated only in AUTOPILOT mode, where the cycle dispatches sends. */
-  dispatched: {
-    ranCampaigns: number;
-    sent: number;
-    suppressed: number;
-    blocked: number;
-    skipped: number;
-    failed: number;
-  } | null;
-  refusals: { campaignId: string; code: string; message: string }[];
-  message: string;
-}
+import type { AutopilotCycleResult } from "./autopilot-cycle.types.js";
+export type { AutopilotCycleResult } from "./autopilot-cycle.types.js";
 
 export async function runAutopilotCycle(orgId: string): Promise<AutopilotCycleResult> {
   const cycleId = randomUUID();

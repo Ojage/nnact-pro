@@ -7,14 +7,7 @@ import { db, publishingConnections } from "@nnact/db";
 import type { PublishingChannel } from "@nnact/shared";
 import type { CredentialStorePort } from "../ports/index.js";
 import { decryptSecret, encryptSecret } from "./encryption.js";
-
-interface CredentialBlob {
-  accessToken: string;
-  refreshToken?: string;
-  accountId?: string;
-  pageId?: string;
-  meta?: Record<string, unknown>;
-}
+import type { CredentialBlob } from "./connection-store.types.js";
 
 export class DbConnectionStore implements CredentialStorePort {
   async get(

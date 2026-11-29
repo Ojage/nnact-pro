@@ -4,24 +4,11 @@
 import { randomUUID } from "node:crypto";
 import type { AgentId } from "@nnact/shared";
 import type { AgentPlatformApi, StartRunInput } from "./api.js";
+import type { CurrentRun, Fields, LogLevel, OfficeStatus } from "./office.types.js";
+export type { OfficeStatus } from "./office.types.js";
 
 const HEARTBEAT_EVERY_MS = 30_000;
 const VERSION = process.env.AGENT_VERSION ?? process.env.npm_package_version ?? "dev";
-
-export type OfficeStatus = "idle" | "working" | "waiting" | "error";
-type LogLevel = "debug" | "info" | "warn" | "error";
-type Fields = Record<string, string | number | boolean | null | undefined>;
-
-interface CurrentRun {
-  runId: string;
-  orgId: string;
-  task: string;
-  label: string;
-  stepName: string | null;
-  stepIndex: number;
-  stepCount: number;
-  startedAt: string;
-}
 
 export class AgentOffice {
   readonly agentId: AgentId;

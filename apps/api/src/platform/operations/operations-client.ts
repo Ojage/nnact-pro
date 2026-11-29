@@ -1,40 +1,8 @@
 import { readFileSync } from "node:fs";
-import {
-  OPERATION_KINDS,
-  OPERATION_STATES,
-  OPERATIONS_ENDPOINTS,
-  type BackupRequest,
-  type ControllerStatus,
-  type MaintenanceEnterRequest,
-  type MaintenanceExitRequest,
-  type OperationList,
-  type OperationRecord,
-  type RestoreCommitRequest,
-  type RestoreProofRequest,
-  type RestoreValidateRequest,
-  type UpgradeRequest,
-} from "@nnact/shared";
+import { OPERATION_KINDS, OPERATION_STATES, OPERATIONS_ENDPOINTS } from "@nnact/shared";
 import { z } from "zod";
-
-export interface OperationsClientOptions {
-  baseUrl: string;
-  secretFile: string;
-  fetch?: typeof fetch;
-  timeoutMs?: number;
-}
-
-export interface OperationsClient {
-  status(): Promise<ControllerStatus>;
-  listOperations(): Promise<OperationList>;
-  getOperation(id: string): Promise<OperationRecord>;
-  backup(body: BackupRequest, idempotencyKey: string): Promise<OperationRecord>;
-  restoreProof(body: RestoreProofRequest, idempotencyKey: string): Promise<OperationRecord>;
-  upgrade(body: UpgradeRequest, idempotencyKey: string): Promise<OperationRecord>;
-  restoreValidate(body: RestoreValidateRequest, idempotencyKey: string): Promise<OperationRecord>;
-  restoreCommit(body: RestoreCommitRequest, idempotencyKey: string): Promise<OperationRecord>;
-  maintenanceEnter(body: MaintenanceEnterRequest, idempotencyKey: string): Promise<OperationRecord>;
-  maintenanceExit(body: MaintenanceExitRequest, idempotencyKey: string): Promise<OperationRecord>;
-}
+import type { OperationsClient, OperationsClientOptions } from "./operations-client.types.js";
+export type { OperationsClient, OperationsClientOptions } from "./operations-client.types.js";
 
 export class OperationsControllerUnavailableError extends Error {}
 

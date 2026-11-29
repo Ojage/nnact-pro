@@ -1,4 +1,5 @@
 import { z } from "zod";
+export type { DueInvoice, PaymentReminderDTO, PaymentReminderWrite } from "./payments.types.js";
 
 export const dueInvoiceSchema = z.object({
   invoiceId: z.string().uuid(),
@@ -30,6 +31,3 @@ export const paymentReminderDTOSchema = z.object({
   createdAt: z.string(),
 });
 
-export type DueInvoice = z.infer<typeof dueInvoiceSchema>;
-export type PaymentReminderWrite = z.infer<typeof paymentReminderWriteSchema>;
-export type PaymentReminderDTO = z.infer<typeof paymentReminderDTOSchema>;

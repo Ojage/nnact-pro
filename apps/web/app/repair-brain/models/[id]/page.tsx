@@ -27,16 +27,7 @@ import {
 import { EditModelButton } from "@/components/repair-brain/edit-model-dialog";
 import { RateButton } from "@/components/repair-brain/rate-widget";
 import { useRepairBrainKnowledgeGapsQuery, useRepairBrainModelProfileQuery } from "@/lib/redux/api";
-
-type Tab =
-  | "overview"
-  | "faults"
-  | "diagnostics"
-  | "repairs"
-  | "parts"
-  | "documents"
-  | "testPoints"
-  | "history";
+import type { Tab } from "./page.types";
 
 function confidenceBadge(status: string) {
   const tones: Record<string, string> = {

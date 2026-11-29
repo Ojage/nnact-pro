@@ -6,12 +6,8 @@ import { db, channelPublications, contentItems } from "@nnact/db";
 import { PublishingProviderRegistry } from "../registry.js";
 import { transitionPublication } from "../infra/publication-repo.js";
 import { contentAudit } from "../infra/audit.js";
-
-export interface UnpublishResult {
-  contentId: string;
-  removedExternal: number;
-  archived: boolean;
-}
+import type { UnpublishResult } from "./unpublish.types.js";
+export type { UnpublishResult } from "./unpublish.types.js";
 
 export class UnpublishContentUseCase {
   constructor(private readonly registry: PublishingProviderRegistry) {}

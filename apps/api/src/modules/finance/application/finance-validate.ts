@@ -7,23 +7,7 @@ import { eq, and, inArray } from "drizzle-orm";
 import { db, expenseCategories, costCenters, jobs, equipment, users } from "@nnact/db";
 import { canAccessJob } from "../../../platform/tenancy/job-access.js";
 import type { BranchScope } from "../../../platform/tenancy/branch-scope.js";
-
-interface RefIds {
-  categoryId?: string | null;
-  costCenterId?: string | null;
-  jobId?: string | null;
-  equipmentId?: string | null;
-  employeeId?: string | null;
-}
-
-interface ValidationOk {
-  ok: true;
-}
-
-interface ValidationErr {
-  ok: false;
-  error: string;
-}
+import type { RefIds, ValidationErr, ValidationOk } from "./finance-validate.types.js";
 
 export async function validateOrgIds(
   orgId: string,

@@ -13,15 +13,9 @@ import {
   supplierBillLines,
   supplierBills,
 } from "@nnact/db";
-import {
-  HISTORICAL_CONFIDENCE_CAP,
-  PRICE_BOOK_DEFAULT_FRESHNESS_DAYS,
-  type HistoricalImportReport,
-  type HistoricalImportRow,
-} from "@nnact/shared";
+import { HISTORICAL_CONFIDENCE_CAP, PRICE_BOOK_DEFAULT_FRESHNESS_DAYS, type HistoricalImportReport } from "@nnact/shared";
 import { matchItemByName } from "../domain/pricing.js";
-
-type RawRow = Omit<HistoricalImportRow, "matchedItemId" | "suggestedName">;
+import type { RawRow } from "./historical.types.js";
 
 async function defaultCategoryId(orgId: string): Promise<string> {
   const [existing] = await db

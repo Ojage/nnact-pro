@@ -32,6 +32,7 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   fromDriver: (value: Buffer) => value,
 });
 import type { PortalLinkScope, PricingSnapshot, WalkthroughProgressMap } from "@nnact/shared";
+export type { VerificationCode } from "./schema.types.js";
 
 export const jobStatus = pgEnum("job_status", [
   "draft",
@@ -146,8 +147,6 @@ export const verificationCodes = pgTable(
     targetPurpose: index("verification_codes_target_purpose_idx").on(t.target, t.purpose),
   }),
 );
-
-export type VerificationCode = typeof verificationCodes.$inferSelect;
 
 export const customers = pgTable(
   "customers",

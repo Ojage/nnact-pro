@@ -13,6 +13,7 @@ import { safeEmitActivity } from "../../../platform/audit/activities.js";
 import { safeEmitEvent } from "../../plugins/index.js";
 import { notifyComebackReportedToOffice } from "../../communications/index.js";
 import { isOfficeRole, orgSettings, withComebackNumber } from "./comebacks.js";
+import type { CaseRow } from "./create-comeback-case.types.js";
 
 export const createCaseBody = z.object({
   originalJobId: z.string().uuid(),
@@ -23,8 +24,6 @@ export const createCaseBody = z.object({
   equipmentId: z.string().uuid().nullable().optional(),
   reportedAt: z.string().datetime().optional(),
 });
-
-type CaseRow = typeof comebackCases.$inferSelect;
 
 /** Evaluate + persist the stored warranty snapshot for a fresh case. */
 async function snapshotWarrantyForOriginalJob(

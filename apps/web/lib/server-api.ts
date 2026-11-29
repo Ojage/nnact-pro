@@ -8,36 +8,9 @@ import type {
   DiagnosticSessionDetail,
   DiagnosticSessionListItem,
 } from "@/lib/diagnostics-api";
+import type { Appointment, Invoice, LineItem } from "./server-api.types";
 
 const BASE = process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
-
-interface Appointment {
-  id: string;
-  jobId: string;
-  technicianId: string | null;
-  startsAt: string;
-  endsAt: string;
-}
-
-interface Invoice {
-  id: string;
-  jobId: string;
-  number: string;
-  status: "draft" | "sent" | "paid" | "void";
-  total: number;
-  dueAt?: string | null;
-  createdAt?: string;
-}
-
-interface LineItem {
-  id: string;
-  jobId: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  unitCost: number;
-  createdAt: string;
-}
 
 export class ServerApiError extends Error {
   constructor(public status: number, body: string) {

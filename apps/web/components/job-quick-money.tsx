@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { CurrencyCode, JobDTO } from "@nnact/shared";
+import type { CurrencyCode } from "@nnact/shared";
 import { CURRENCY_CATALOG, formatMoney, isCurrencyCode } from "@nnact/shared";
 import { useOrgQuery, usePatchJobMutation } from "@/lib/redux/api";
 import { useSession } from "@/lib/session-context";
@@ -9,10 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Input } from "@/components/ui/input";
-
-interface JobQuickMoneyProps {
-  job: JobDTO;
-}
+import type { JobQuickMoneyProps } from "./job-quick-money.types";
 
 const moneyStep = (currency: CurrencyCode) =>
   CURRENCY_CATALOG[currency].minorUnits === 0 ? "1" : "0.01";

@@ -15,16 +15,8 @@ import { and, asc, eq, gt, isNull, or, sql } from "drizzle-orm";
 import { agentOfficeEvents, db } from "@nnact/db";
 import { isAgentId, type AgentId, type AgentOfficeEvent } from "@nnact/shared";
 import { approvalDesk, buildRooms } from "./service.js";
-
-export type OfficeEventType = "agent" | "approvals" | "step" | "log";
-
-export interface StoredEvent {
-  id: number;
-  orgId: string | null;
-  agentId: string;
-  type: OfficeEventType;
-  payload: Record<string, unknown>;
-}
+import type { OfficeEventType, StoredEvent, Subscriber } from "./events.types.js";
+export type { OfficeEventType, StoredEvent, Subscriber } from "./events.types.js";
 
 /** Append to the feed. `agent` events carry no payload: rooms are rebuilt per viewer org. */
 export async function appendEvent(event: {
@@ -88,14 +80,6 @@ export async function materialize(orgId: string, rows: readonly StoredEvent[]): 
   }
   if (approvalsId) out.push({ id: approvalsId, event: { type: "approvals", approvals: await approvalDesk(orgId) } });
   return out.sort((a, b) => a.id - b.id);
-}
-
-export interface Subscriber {
-  orgId: string;
-  userId: string;
-  /** Last event id this subscriber has seen. */
-  cursor: number;
-  send: (id: number, event: AgentOfficeEvent) => void;
 }
 
 export const MAX_STREAMS_PER_USER = 3;

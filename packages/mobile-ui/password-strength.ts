@@ -1,17 +1,6 @@
 import { PASSWORD_MIN_LENGTH } from "@nnact/shared";
-
-export type PasswordRequirement = {
-  id: string;
-  label: string;
-  met: boolean;
-};
-
-export type PasswordStrength = {
-  score: 0 | 1 | 2 | 3 | 4;
-  label: "Too short" | "Weak" | "Fair" | "Good" | "Strong";
-  requirements: PasswordRequirement[];
-  isValid: boolean;
-};
+import type { PasswordRequirement, PasswordStrength } from "./password-strength.types";
+export type { PasswordRequirement, PasswordStrength } from "./password-strength.types";
 
 export function getPasswordRequirements(password: string): PasswordRequirement[] {
   return [

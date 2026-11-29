@@ -23,8 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { SmsSettingsEditor } from "@/components/settings/sms-settings-editor";
 import { buildTeamMemberDefaultPassword } from "@nnact/shared";
 import type { CreateTeamMemberResponseDTO } from "@nnact/shared";
-
-type Tab = "company" | "hours" | "areas" | "branches" | "invoice" | "estimate" | "payments" | "taxes" | "messages" | "numbering" | "portal" | "currency" | "sms" | "team";
+import type { SettingsProps, Tab, User } from "./page.types";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "company", label: "Company" },
@@ -48,17 +47,6 @@ const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
   { label: "Sales & payments", tabs: ["invoice", "estimate", "payments", "taxes", "currency"] },
   { label: "Customer experience", tabs: ["messages", "numbering", "portal", "sms"] },
 ];
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  role: string;
-  title: string | null;
-  about: string | null;
-  profilePictureUrl: string | null;
-}
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>("company");
@@ -1661,11 +1649,6 @@ function TeamTab() {
       )}
     </div>
   );
-}
-
-interface SettingsProps {
-  settings: BusinessSettingsDTO;
-  updateSettings: (settings: BusinessSettingsDTO) => void;
 }
 
 function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab, "team" | "branches"> }) {

@@ -15,10 +15,10 @@
  */
 
 import type { WalkthroughProgressMap, WalkthroughProgressRecord } from "@nnact/shared";
+import type { StorageLike } from "./progress.types";
+export type { StorageLike } from "./progress.types";
 
 export const LOCAL_PROGRESS_KEY = "nnact:walkthrough:progress";
-
-export type StorageLike = Pick<Storage, "getItem" | "setItem"> | null;
 
 export function loadLocalProgress(storage: StorageLike = storageOf()): WalkthroughProgressMap {
   if (!storage) return {};

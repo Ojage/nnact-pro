@@ -4,25 +4,15 @@
 // Adding a provider = register an adapter here (Open/Closed Principle).
 import type { PublishingChannel, PublishingProviderPort } from "@nnact/shared";
 import type { CredentialStorePort } from "./ports/index.js";
-import type { WebsiteAdapterDeps } from "./adapters/website.js";
+
 import { WebsitePublishingAdapter } from "./adapters/website.js";
 import { FakePublishingProvider } from "./adapters/fake.js";
 import { LinkedInPublishingAdapter } from "./adapters/linkedin.js";
 import { FacebookPublishingAdapter } from "./adapters/facebook.js";
 import { InstagramPublishingAdapter } from "./adapters/instagram.js";
 import { connectionStoreFor } from "./infra/connection-store.js";
-
-export interface RegistryDeps {
-  credentialStore: CredentialStorePort;
-  website: WebsiteAdapterDeps;
-  fake?: boolean;
-}
-
-export interface ResolvedCredential {
-  accessToken: string;
-  accountId?: string | null;
-  meta?: Record<string, unknown>;
-}
+import type { RegistryDeps, ResolvedCredential } from "./registry.types.js";
+export type { RegistryDeps, ResolvedCredential } from "./registry.types.js";
 
 export class PublishingProviderRegistry {
   private readonly providers = new Map<string, PublishingProviderPort>();

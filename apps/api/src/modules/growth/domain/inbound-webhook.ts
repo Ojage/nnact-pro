@@ -1,6 +1,8 @@
 // Inbound mail webhook — HMAC verification and event deduplication.
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import type { NormalizedInboundEmail } from "./inbound-webhook.types.js";
+export type { NormalizedInboundEmail } from "./inbound-webhook.types.js";
 
 export class InboundWebhookError extends Error {
   constructor(
@@ -55,16 +57,6 @@ export function verifyGrowthInboundSignature(
   if (!timingSafeEqual(Buffer.from(presented.toLowerCase(), "hex"), Buffer.from(expected, "hex"))) {
     throw new InboundWebhookError("signature mismatch", "bad_signature", 401);
   }
-}
-
-export interface NormalizedInboundEmail {
-  provider: string;
-  externalId: string;
-  fromEmail: string;
-  toEmail: string;
-  subject?: string;
-  bodyText: string;
-  providerMessageId?: string;
 }
 
 /** Accepts Resend-style or generic JSON inbound payloads. */

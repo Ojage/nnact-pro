@@ -3,17 +3,13 @@
 // Only the SHA-256 hash and a short display prefix are persisted.
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 import { PORTAL_LINK_SCOPES, type PortalLinkScope } from "@nnact/shared";
+import type { GeneratedPortalToken, PortalLinkRecord, PortalLinkStatus } from "./portal-links.types.js";
+export type { GeneratedPortalToken, PortalLinkRecord, PortalLinkStatus } from "./portal-links.types.js";
 
 const CIPHER_ALGO = "aes-256-gcm";
 const CIPHER_VERSION = "v1";
 
 export const PORTAL_TOKEN_PREFIX = "pl_";
-
-export interface GeneratedPortalToken {
-  token: string;
-  tokenHash: string;
-  tokenPrefix: string;
-}
 
 export function generatePortalToken(bytes = 32): GeneratedPortalToken {
   const secret = randomBytes(bytes).toString("base64url");
@@ -24,13 +20,6 @@ export function generatePortalToken(bytes = 32): GeneratedPortalToken {
 export function hashPortalToken(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex");
 }
-
-export interface PortalLinkRecord {
-  revokedAt: Date | string | null;
-  expiresAt: Date | string | null;
-}
-
-export type PortalLinkStatus = "active" | "expired" | "revoked";
 
 export function portalLinkStatus(link: PortalLinkRecord, now: number = Date.now()): PortalLinkStatus {
   if (link.revokedAt && new Date(link.revokedAt).getTime() <= now) return "revoked";

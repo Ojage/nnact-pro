@@ -26,14 +26,7 @@ import {
   conflictsForAppointment,
   countConflictPairs,
 } from "@/lib/dispatch-conflicts";
-
-interface DispatchColumn {
-  id: string;
-  technicianId: string | null;
-  title: string;
-  subtitle: string;
-  appointments: AppointmentDTO[];
-}
+import type { DispatchColumn } from "./page.types";
 
 function dateKey(date: Date) {
   const year = date.getFullYear();

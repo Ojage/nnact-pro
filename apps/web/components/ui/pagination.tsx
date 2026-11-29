@@ -6,7 +6,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "./utils";
-import { Button, buttonVariants } from "./button";
+import { buttonVariants } from "./button";
+import type { PaginationLinkProps } from "./pagination.types";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -37,10 +38,7 @@ function PaginationItem({ ...props }: React.ComponentProps<"li">) {
   return <li data-slot="pagination-item" {...props} />;
 }
 
-type PaginationLinkProps = {
-  isActive?: boolean;
-} & Pick<React.ComponentProps<typeof Button>, "size"> &
-  React.ComponentProps<"a">;
+
 
 function PaginationLink({
   className,

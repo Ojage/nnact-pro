@@ -14,11 +14,8 @@ import { normalizeEmail } from "../domain/send-policy.js";
 import { resolveInboundContext } from "./conversations.js";
 import type { NormalizedInboundEmail } from "../domain/inbound-webhook.js";
 import { sha256Hex } from "../domain/inbound-webhook.js";
-
-export type InboundProcessResult =
-  | { status: "duplicate" }
-  | { status: "processed"; threadId: string; messageId: string }
-  | { status: "ignored"; reason: string };
+import type { InboundProcessResult } from "./inbound-process.types.js";
+export type { InboundProcessResult } from "./inbound-process.types.js";
 
 export async function processInboundEmail(
   orgId: string,

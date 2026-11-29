@@ -5,24 +5,10 @@
 // Stable UUIDs so re-running the seed is a no-op upsert. Only touches the
 // NNACT demo organization — no passwords or other demo records are altered.
 import { sql } from "drizzle-orm";
-import {
-  customers,
-  equipment,
-  users,
-  serviceCategories,
-  serviceChecklists,
-  servicePlans,
-  serviceAgreements,
-  serviceAgreementAssets,
-  serviceVisits,
-  type AgreementSnapshot,
-  type BenefitConfig,
-} from "../index.js";
-import type { Queryable } from "../index.js";
-import { NNACT_ORG_ID, NNACT_USER_IDS } from "./ids.js";
+import { customers, equipment, users, serviceCategories, serviceChecklists, servicePlans, serviceAgreements, serviceAgreementAssets, serviceVisits, type AgreementSnapshot } from "../index.js";
 
-// The seed runs against the client or inside a transaction.
-type DbClient = Queryable;
+import { NNACT_ORG_ID, NNACT_USER_IDS } from "./ids.js";
+import type { AgreementDef, ChecklistDef, DbClient, PlanDef } from "./nnact-service-plans.types.js";
 
 async function customerExists(client: DbClient, customerId: string): Promise<boolean> {
   const rows = await client
@@ -104,40 +90,6 @@ function intervalMonths(frequency: string): number {
   }
 }
 
-type PlanDef = {
-  id: string;
-  name: string;
-  code: string;
-  description: string;
-  categoryId: string;
-  coverageCategories: string[];
-  coverageEquipmentTypes: string[];
-  targetCustomerType: string;
-  maxCoveredAssets: number | null;
-  capacityLimits: { scope: string; label: string; max: number; unit: string }[];
-  priceCents: number;
-  setupFeeCents: number;
-  billingFrequency: string;
-  termMonths: number;
-  autoRenew: boolean;
-  renewalType: string;
-  maintenanceFrequency: string;
-  visitsPerTerm: number;
-  primaryVisitType: string;
-  activities: string[];
-  checklistId: string | null;
-  schedulingPriority: string;
-  targetResponseHours: number | null;
-  emergencyCalloutAllowance: number;
-  emergencyCalloutCoverage: string;
-  partsPolicy: string;
-  partsDiscountPercent: number;
-  partsAllowanceCents: number;
-  consumablesPolicy: string;
-  transportIncluded: boolean;
-  benefits: BenefitConfig[];
-};
-
 function snapshotFrom(plan: PlanDef): AgreementSnapshot {
   return {
     planId: plan.id,
@@ -177,17 +129,6 @@ const SERVICE_CATEGORIES = [
   { id: nnactServiceCategoryId(3), name: "Generators & Power", code: "GEN", description: "Diesel generators, transfer switches and standby power systems" },
   { id: nnactServiceCategoryId(4), name: "Home Appliances", code: "APL", description: "Washing machines, refrigerators, freezers and kitchen appliances" },
 ] as const;
-
-// ────────────────────────────────────────────────────────────────────────────
-// Checklist definitions
-// ────────────────────────────────────────────────────────────────────────────
-
-type ChecklistDef = {
-  id: string;
-  name: string;
-  categoryId: string;
-  items: { id: string; label: string; required?: boolean }[];
-};
 
 const SERVICE_CHECKLISTS: ChecklistDef[] = [
   {
@@ -473,23 +414,6 @@ const SERVICE_PLANS: PlanDef[] = [
     ],
   },
 ];
-
-// ────────────────────────────────────────────────────────────────────────────
-// Demo agreements (instances against seeded customers/equipment)
-// ────────────────────────────────────────────────────────────────────────────
-
-type AgreementDef = {
-  id: string;
-  customerIndex: number;
-  planId: string;
-  status: string;
-  paymentStatus: string;
-  startsDaysAgo: number;
-  assetEquipmentIndexes: number[];
-  completedVisits: number;
-  visitsIncluded: number;
-  notes?: string;
-};
 
 const SERVICE_AGREEMENTS: AgreementDef[] = [
   {

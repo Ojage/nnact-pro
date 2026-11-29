@@ -44,10 +44,11 @@ import { AGENT_OFFICE_POLL_MS, useAgentOfficeConnection } from "@/lib/agent-offi
 import { explainRtkError } from "@/lib/redux/api";
 import { CostMeter, StatusLamp } from "./office-bits";
 import styles from "./office.module.css";
+import type { TabId } from "./agent-drawer.types";
 
 export const DETAIL_POLL_MS = 30_000;
 
-const TABS = [
+export const TABS = [
   { id: "now", label: "Now" },
   { id: "runs", label: "Runs" },
   { id: "logs", label: "Logs" },
@@ -55,8 +56,6 @@ const TABS = [
   { id: "config", label: "Config" },
   { id: "controls", label: "Controls" },
 ] as const;
-
-type TabId = (typeof TABS)[number]["id"];
 
 const RUN_STATE_ICON: Record<AgentRunState, typeof Check> = {
   pending: Circle,

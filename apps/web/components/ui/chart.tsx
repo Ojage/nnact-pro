@@ -4,23 +4,15 @@ import * as React from "react";
 import * as RechartsPrimitive from "recharts";
 
 import { cn } from "./utils";
+import type { ChartConfig, ChartContextProps, ChartLegendPayload, ChartTooltipPayload } from "./chart.types";
+export type { ChartConfig } from "./chart.types";
 
 // Format: { THEME_NAME: CSS_SELECTOR }
-const THEMES = { light: "", dark: ".dark" } as const;
+export const THEMES = { light: "", dark: ".dark" } as const;
 
-export type ChartConfig = {
-  [k in string]: {
-    label?: React.ReactNode;
-    icon?: React.ComponentType;
-  } & (
-    | { color?: string; theme?: never }
-    | { color?: never; theme: Record<keyof typeof THEMES, string> }
-  );
-};
 
-type ChartContextProps = {
-  config: ChartConfig;
-};
+
+
 
 const ChartContext = React.createContext<ChartContextProps | null>(null);
 
@@ -110,13 +102,7 @@ ${colorConfig
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
 
-type ChartTooltipPayload = {
-  name?: string;
-  value?: number | string;
-  dataKey?: string | number;
-  color?: string;
-  payload?: Record<string, unknown> & { fill?: string };
-};
+
 
 function ChartTooltipContent({
   active,
@@ -279,11 +265,7 @@ function ChartTooltipContent({
 
 const ChartLegend = RechartsPrimitive.Legend;
 
-type ChartLegendPayload = {
-  value?: string;
-  dataKey?: string | number;
-  color?: string;
-};
+
 
 function ChartLegendContent({
   className,

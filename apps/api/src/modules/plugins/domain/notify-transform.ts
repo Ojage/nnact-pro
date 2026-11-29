@@ -5,13 +5,8 @@
 //
 // Pure + deterministic (no Date.now, no signing) → unit-testable.
 import { formatMoney } from "@nnact/shared";
-
-export type NotifyTransform = "slack" | "discord" | "ntfy";
-
-export interface DeliveryRequest {
-  headers: Record<string, string>;
-  body: string;
-}
+import type { DeliveryRequest, NotifyTransform } from "./notify-transform.types.js";
+export type { DeliveryRequest, NotifyTransform } from "./notify-transform.types.js";
 
 /** Is this plugin a native notifier (vs the default signed-envelope delivery)? */
 export function isNotifyTransform(t: string): t is NotifyTransform {

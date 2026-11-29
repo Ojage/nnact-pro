@@ -1,4 +1,6 @@
 import type { DepositMode } from "@nnact/shared";
+import type { DepositSummary } from "./estimates.types.js";
+export type { DepositSummary } from "./estimates.types.js";
 
 export function estimateNumber(seq: number, prefix = "EST", nextNumber = 1000): string {
   return `${prefix}-${String(nextNumber + seq).padStart(4, "0")}`;
@@ -19,13 +21,6 @@ export function depositAmountFor(optionTotal: number, mode: DepositMode, value: 
   if (mode === "fixed") return Math.round(value);
   if (mode === "percent") return Math.round((optionTotal * value) / 100);
   return 0;
-}
-
-export interface DepositSummary {
-  requiredCents: number;
-  collectedCents: number;
-  remainingCents: number;
-  collected: boolean;
 }
 
 /** Collected deposit can never exceed the required amount. */

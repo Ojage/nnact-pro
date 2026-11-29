@@ -15,13 +15,13 @@ import { renderSmsTemplate } from "./templates.js";
 import { sendSms } from "./sms.js";
 import { resolveCategorySender, sendEmail } from "../email/mailer.js";
 import { renderPasswordResetOtpEmailHtml, renderSecurityOtpEmailHtml } from "../email/templates.js";
+import type { OtpPurpose, OtpRequestResult, OtpVerificationResult } from "./otp.types.js";
+export type { OtpPurpose, OtpRequestResult, OtpVerificationResult } from "./otp.types.js";
 
 export const OTP_TTL_MS = 10 * 60 * 1000;
 export const OTP_MAX_ATTEMPTS = 5;
 export const OTP_RESEND_COOLDOWN_MS = 60 * 1000;
 export const OTP_HOURLY_LIMIT = 5;
-
-export type OtpPurpose = "login" | "password_reset";
 
 function smsText(purpose: OtpPurpose, code: string): string {
   const companyName = process.env.SMS_ALIAS ?? "NNACT";
@@ -30,17 +30,6 @@ function smsText(purpose: OtpPurpose, code: string): string {
     return renderSmsTemplate("otp_password_reset", { code, companyName, ttlMinutes });
   }
   return renderSmsTemplate("otp_login", { code, companyName, ttlMinutes });
-}
-
-export interface OtpRequestResult {
-  sent: boolean;
-  /** Only populated in non-production when the delivery channel is unconfigured. */
-  devCode?: string;
-}
-
-export interface OtpVerificationResult {
-  ok: boolean;
-  reason?: "expired" | "too_many_attempts" | "not_found" | "invalid";
 }
 
 function hashCode(code: string): string {

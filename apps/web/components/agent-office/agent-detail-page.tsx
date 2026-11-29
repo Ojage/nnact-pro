@@ -28,8 +28,9 @@ import {
 } from "./agent-drawer";
 import { StatusLamp } from "./office-bits";
 import styles from "./office.module.css";
+import type { SectionId } from "./agent-detail-page.types";
 
-const SECTIONS = [
+export const SECTIONS = [
   { id: "overview", label: "Overview", liveOnly: true },
   { id: "runs", label: "Runs", liveOnly: true },
   { id: "logs", label: "Logs", liveOnly: true },
@@ -37,7 +38,6 @@ const SECTIONS = [
   { id: "config", label: "Configuration", liveOnly: false },
   { id: "controls", label: "Controls", liveOnly: true },
 ] as const;
-type SectionId = (typeof SECTIONS)[number]["id"];
 
 const toolbarButton =
   "inline-flex h-9 items-center gap-2 rounded-[6px] px-2.5 text-sm font-medium text-[var(--shell-accent-text)] hover:bg-[var(--shell-tint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--shell-focus)] disabled:opacity-50";

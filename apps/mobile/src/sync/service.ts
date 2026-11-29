@@ -21,6 +21,8 @@ import {
   retryWithBackoff,
   toApiError,
 } from "../net/resilience";
+import type { CachedAtRow, ComebackCacheRow, ComebackDetailCacheRow, CountRow, FieldPackage, FieldSyncResult, JsonRow, MediaCacheRow, MediaDecision, MediaIndexRow, MediaOutboxItem, MediaOutboxRow, NotificationIdRow, NotificationRow, OfflineOpKind, OfflineOperation, OutboxDecision, OutboxResult, OutboxRow, PackageRow, SyncServiceOptions } from "./service.types";
+export type { FieldPackage, FieldSyncResult, MediaOutboxItem, OfflineOpKind, OfflineOperation, SyncServiceOptions } from "./service.types";
 
 const REQUEST_TIMEOUT_MS = 12_000;
 const MEDIA_FLUSH_LIMIT = 10;
@@ -40,95 +42,6 @@ async function fetchWithTimeout(url: string, init?: RequestInit): Promise<Respon
     clearTimeout(timeout);
   }
 }
-
-export interface SyncServiceOptions {
-  apiUrl: string;
-  orgId: string;
-  token: string;
-  branchPublicId?: string;
-}
-
-export type OfflineOpKind =
-  | "measurement.create"
-  | "session.create"
-  | "session.patch"
-  | "correction.create"
-  | "job.status"
-  | "comeback.create";
-
-export interface OfflineOperation {
-  opId: string;
-  kind: OfflineOpKind;
-  payload: Record<string, unknown>;
-}
-
-export interface FieldPackage {
-  packageVersion: number;
-  generatedAt: string;
-  job: Record<string, unknown>;
-  customer: Record<string, unknown> | null;
-  equipment: Record<string, unknown> | null;
-  session: Record<string, unknown> | null;
-  workflow: Record<string, unknown> | null;
-  steps: Array<Record<string, unknown>>;
-  measurements: Array<Record<string, unknown>>;
-  lineItems: Array<Record<string, unknown>>;
-  statusHistory: Array<Record<string, unknown>>;
-  activity: Array<Record<string, unknown>>;
-  supportState: string;
-  downloadReady: boolean;
-}
-
-export interface MediaOutboxItem {
-  mediaId: string;
-  kind: "photo" | "voice_note";
-  jobId: string;
-  localUri: string;
-  durationMs: number | null;
-  attempts: number;
-  createdAt: string;
-}
-
-export interface FieldSyncResult {
-  downloaded: number;
-  queuedBeforeFlush: number;
-  flushed: number;
-  failed: number;
-  flushedMedia: number;
-  mediaFailed: number;
-  queuedMedia: number;
-  cachedJobs: string[];
-  rbModels: number;
-  cachedComebacks: number;
-}
-
-interface OutboxRow {
-  op_id: string;
-  kind: OfflineOpKind;
-  payload_json: string;
-  attempts: number;
-}
-
-interface OutboxResult {
-  opId?: string;
-  ok?: boolean;
-  duplicate?: boolean;
-  conflict?: { currentVersion: number };
-  code?: string;
-  retryable?: boolean;
-  error?: string | { code?: string; message?: string; kind?: string; retryable?: boolean } | null;
-}
-
-type OutboxDecision = {
-  opId: string;
-  status: "delete" | "defer" | "quarantine";
-  message?: string;
-};
-
-type MediaDecision = {
-  status: "success" | "duplicate" | "defer" | "quarantine";
-  message?: string;
-};
 
 function resultInfo(result: OutboxResult): { code?: string; message: string; retryable: boolean; kind?: string } {
   const error = result.error;
@@ -176,65 +89,6 @@ function errorCode(error: ApiError): string {
 
 function shouldQuarantineBatchError(error: ApiError): boolean {
   return ["VALIDATION_FAILED", "BAD_REQUEST", "PERMISSION_DENIED", "NOT_FOUND"].includes(errorCode(error));
-}
-
-interface PackageRow {
-  payload_json: string;
-}
-
-interface MediaOutboxRow {
-  media_id: string;
-  kind: string;
-  job_id: string;
-  file_uri: string;
-  duration_ms: number | null;
-  attempts: number;
-  last_error: string | null;
-  created_at: string;
-}
-
-interface JsonRow {
-  payload_json: string;
-}
-
-interface CachedAtRow {
-  cached_at: string;
-}
-
-interface CountRow {
-  count: number;
-}
-
-interface NotificationRow {
-  id: string;
-  payload_json: string;
-  read: number;
-  flushed: number;
-}
-
-interface NotificationIdRow {
-  id: string;
-}
-
-interface MediaCacheRow {
-  file_key: string;
-  local_uri: string;
-}
-
-interface MediaIndexRow {
-  payload_json: string;
-}
-
-interface ComebackCacheRow {
-  id: string;
-  payload_json: string;
-  cached_at: string;
-}
-
-interface ComebackDetailCacheRow {
-  id: string;
-  payload_json: string;
-  cached_at: string;
 }
 
 function makeId(): string {

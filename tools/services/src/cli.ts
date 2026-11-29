@@ -10,13 +10,14 @@
 //
 // Services keep running when Claude Code or this command exits.
 import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
-import { ConfigError, loadConfig, requireService, type ServicesConfig } from "./config.ts";
-import { ensureDaemon, request } from "./client.ts";
-import { runDaemon } from "./daemon.ts";
-import { DEFAULT_CONFIG, defaultHome, logFile, pathsFor, type Paths } from "./paths.ts";
-import { sleep } from "./proc.ts";
-import { runService } from "./runner.ts";
-import type { ActionResult, ServiceState, ServiceStatus } from "./supervisor.ts";
+import { ConfigError, loadConfig, requireService, type ServicesConfig } from "./config.ts.js";
+import { ensureDaemon, request } from "./client.ts.js";
+import { runDaemon } from "./daemon.ts.js";
+import { DEFAULT_CONFIG, defaultHome, logFile, pathsFor, type Paths } from "./paths.ts.js";
+import { sleep } from "./proc.ts.js";
+import { runService } from "./runner.ts.js";
+import type { ActionResult, ServiceState, ServiceStatus } from "./supervisor.ts.js";
+import type { Args } from "./cli.types.js";
 
 const LAMP: Record<ServiceState, string> = {
   running: "● running",
@@ -26,17 +27,6 @@ const LAMP: Record<ServiceState, string> = {
   stopped: "○ stopped",
   stopping: "◌ stopping",
 };
-
-interface Args {
-  command: string;
-  name: string | null;
-  json: boolean;
-  quiet: boolean;
-  follow: boolean;
-  lines: number;
-  config: string;
-  home: string | null;
-}
 
 function parseArgs(argv: string[]): Args {
   const args: Args = { command: "status", name: null, json: false, quiet: false, follow: false, lines: 200, config: DEFAULT_CONFIG, home: null };

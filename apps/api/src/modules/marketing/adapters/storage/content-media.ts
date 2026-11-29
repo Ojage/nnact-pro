@@ -5,11 +5,13 @@ import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { Transform, type Readable } from "node:stream";
+import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileTypeFromBuffer } from "file-type";
 import { and, eq } from "drizzle-orm";
 import { db, contentMedia, orgs } from "@nnact/db";
+import type { SaveContentMediaInput } from "./content-media.types.js";
+export type { SaveContentMediaInput } from "./content-media.types.js";
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",
@@ -40,23 +42,6 @@ function uploadDir() {
 
 function httpError(statusCode: number, message: string): Error & { statusCode: number } {
   return Object.assign(new Error(message), { statusCode });
-}
-
-export interface SaveContentMediaInput {
-  orgId: string;
-  stream: Readable;
-  filenameHint?: string | null;
-  source?: string | null;
-  approvedForMarketing?: boolean;
-  uploadedBy?: string | null;
-  /** Gallery label: which kind of automated post this asset illustrates. */
-  useFor?: string | null;
-  /** Alt text. Social platforms index it and Instagram has no caption field. */
-  altText?: string | null;
-  /** Free-form subject tags, lower-confidence matching signal. */
-  tags?: string[];
-  /** Only set for `ai_generated`: the prompt the image was built from. */
-  aiPrompt?: string | null;
 }
 
 export async function saveContentMedia(

@@ -74,6 +74,7 @@ import {
 import type { NavRole } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 import { useSessionUser } from "@/lib/use-session-user";
+import type { BrowserState, ModuleLayout } from "./modules-browser.types";
 
 const ICONS: Record<ModuleIconName, LucideIcon> = {
   activity: Activity,
@@ -115,16 +116,6 @@ const ROLE_LABELS: Record<NavRole, string> = {
   secretary: "Secretary",
   technician: "Technician",
 };
-
-type ModuleLayout = "grid" | "list";
-
-interface BrowserState {
-  query: string;
-  sections: string[];
-  filter: ModuleFilter;
-  sort: ModuleSort;
-  layout: ModuleLayout;
-}
 
 function parseFilter(value: string | null): ModuleFilter {
   return value === "favorites" || value === "recent" ? value : "all";

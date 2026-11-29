@@ -9,7 +9,7 @@ import { DispatchScreen } from "./Dispatch";
 import { CustomersScreen, CustomerDetailScreen } from "./Customers";
 import { BillingScreen, EstimateScreen, InvoiceScreen } from "./Billing";
 import { JobsScreen } from "./Jobs";
-import { EstimateDocumentScreen, type DocumentKind } from "./EstimateDocument";
+import { EstimateDocumentScreen } from "./EstimateDocument";
 import { PlansScreen } from "./Plans";
 import { FinanceScreen } from "./Finance";
 import { TeamScreen } from "./Team";
@@ -17,27 +17,8 @@ import { BusinessSettingsScreen } from "./BusinessSettings";
 import { ReportsScreen } from "./Reports";
 import { ContentStudioScreen, ContentDetailScreen } from "./ContentStudio";
 import { ContentPublicationsScreen, ContentAutomationScreen, NewsletterScreen } from "./ContentOps";
-
-export type OfficeRoute =
-  | { name: "home" }
-  | { name: "dispatch" }
-  | { name: "customers" }
-  | { name: "customer"; customerId: string }
-  | { name: "billing" }
-  | { name: "estimate"; estimateId: string }
-  | { name: "invoice"; invoiceId: string }
-  | { name: "document"; kind: DocumentKind; documentId: string }
-  | { name: "jobs" }
-  | { name: "plans" }
-  | { name: "finance" }
-  | { name: "team" }
-  | { name: "settings" }
-  | { name: "reports" }
-  | { name: "content" }
-  | { name: "contentItem"; contentId: string }
-  | { name: "contentDeliveries" }
-  | { name: "contentAutomation" }
-  | { name: "newsletter" };
+import type { OfficeRoute } from "./OfficeNavigator.types";
+export type { OfficeRoute } from "./OfficeNavigator.types";
 
 export function OfficeNavigator({
   colors,

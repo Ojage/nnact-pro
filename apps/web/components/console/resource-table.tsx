@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+
 import { ArrowDown, ArrowUp, ChevronDown, Filter, MoreVertical, X } from "lucide-react";
 import {
   DropdownMenu,
@@ -15,34 +15,8 @@ import {
 import { Pagination } from "@/components/pagination";
 import { cn } from "@/lib/utils";
 import { iconButton } from "./styles";
-
-export type SortDir = "asc" | "desc";
-
-export type Column<T> = {
-  id: string;
-  header: ReactNode;
-  /** Plain-text header for announcements when `header` is not a string. */
-  headerText?: string;
-  cell: (row: T) => ReactNode;
-  /** Value to sort on; columns without it are not sortable. */
-  sortValue?: (row: T) => string | number | null | undefined;
-  align?: "left" | "right";
-  className?: string;
-  headerClassName?: string;
-  /** Hide below this breakpoint (keeps phone tables short). */
-  hideBelow?: "sm" | "md" | "lg";
-};
-
-export type Facet<T> = {
-  id: string;
-  label: string;
-  options: { value: string; label: string }[];
-  value: (row: T) => string | null | undefined;
-};
-
-export type RowMenuItem =
-  | { label: string; icon?: LucideIcon; onSelect: () => void; danger?: boolean; disabled?: boolean }
-  | "separator";
+import type { Column, Facet, RowMenuItem, SortDir } from "./resource-table.types";
+export type { Column, Facet, RowMenuItem, SortDir } from "./resource-table.types";
 
 const HIDE: Record<NonNullable<Column<unknown>["hideBelow"]>, string> = {
   sm: "hidden sm:table-cell",

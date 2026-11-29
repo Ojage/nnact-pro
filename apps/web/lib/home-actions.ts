@@ -3,33 +3,8 @@
 // table in lib/nav.ts, so the home page never offers a page the role cannot
 // open (the server enforces access regardless).
 import { canAccessRoute, type NavRole } from "@/lib/nav";
-
-export interface HomeAction {
-  href: string;
-  label: string;
-  /** lucide icon name, resolved by the component. */
-  icon: HomeIconName;
-}
-
-export type HomeIconName =
-  | "plus"
-  | "dispatch"
-  | "drafts"
-  | "quotes"
-  | "invoice"
-  | "agents"
-  | "schedule"
-  | "closeout"
-  | "customers"
-  | "estimates"
-  | "diagnostics"
-  | "jobs"
-  | "finance"
-  | "pricebook"
-  | "brain"
-  | "reports"
-  | "growth"
-  | "settings";
+import type { HomeAction } from "./home-actions.types";
+export type { HomeAction, HomeIconName } from "./home-actions.types";
 
 const ACTIONS: Record<NavRole, HomeAction[]> = {
   owner: [

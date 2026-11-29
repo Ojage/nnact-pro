@@ -8,14 +8,8 @@ import {
   type GrowthKnowledgeProvenance,
   type GrowthKnowledgeStatus,
 } from "@nnact/shared";
-
-export type KnowledgeFactLike = {
-  category: string;
-  subject: string;
-  status: string;
-  provenance: string;
-  manuallyCorrected?: boolean;
-};
+import type { KnowledgeFactLike } from "./knowledge.types.js";
+export type { KnowledgeFactLike } from "./knowledge.types.js";
 
 /** Stable key for deduplication across ingest passes. */
 export function knowledgeFactKey(category: string, subject: string): string {

@@ -1,16 +1,5 @@
-export interface AppointmentWindow {
-  startsAt: Date;
-  endsAt: Date;
-}
-
-export interface AppointmentWindowPatch {
-  startsAt?: string;
-  endsAt?: string;
-}
-
-export type AppointmentWindowResult =
-  | { ok: true; startsAt: Date; endsAt: Date }
-  | { ok: false; error: string };
+import type { AppointmentWindow, AppointmentWindowPatch, AppointmentWindowResult } from "./appointment-window.types.js";
+export type { AppointmentWindow, AppointmentWindowPatch, AppointmentWindowResult } from "./appointment-window.types.js";
 
 /**
  * Uses half-open intervals: [start, end). Two visits that touch at the boundary

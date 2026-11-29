@@ -10,8 +10,7 @@
 // and typeahead suggestions.
 
 import { Redis } from "ioredis";
-
-type RedisClient = Redis;
+import type { RedisClient } from "./repair-brain-cache.types.js";
 
 let client: RedisClient | null = null;
 let enabled = false;

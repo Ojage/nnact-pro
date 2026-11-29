@@ -1,13 +1,10 @@
 // Pure money math, shared by job/estimate/invoice totals. Cents in, cents out.
 // Kept dependency-free of the database so it's unit-testable without one.
 import { formatMoney } from "@nnact/shared";
+import type { LineLike, PricingTotals, SavedDiscountLike } from "./totals.types.js";
+export type { DiscountKind, LineLike, PricingTotals, SavedDiscountLike } from "./totals.types.js";
 
 export { formatMoney }; // shared formatter: org currency (default Central African CFA franc, XAF)
-export interface LineLike {
-  quantity: number;
-  unitPrice: number; // cents (revenue side)
-  unitCost?: number; // cents (cost side; optional so old callers unaffected)
-}
 
 export function lineTotal(l: LineLike): number {
   return Math.round(l.quantity * l.unitPrice);
@@ -36,28 +33,6 @@ export function jobCost(lines: LineLike[], laborCostCents: number): number {
 // downstream code never needs to clamp to zero (which would hide losses).
 export function jobMargin(total: number, cost: number): number {
   return total - cost;
-}
-
-// ── Discounts and taxes ────────────────────────────────────────────────────
-// Pure money math only: settings-aware resolution lives in pricing.ts so this
-// module stays dependency-free and unit-testable.
-
-export type DiscountKind = "fixed" | "percent";
-
-export interface SavedDiscountLike {
-  id?: string;
-  name?: string;
-  type: DiscountKind;
-  /** Fixed discounts: cents. Percent discounts: basis points (0–10000). */
-  value: number;
-}
-
-export interface PricingTotals {
-  subtotal: number;
-  discountCents: number;
-  taxableCents: number;
-  taxCents: number;
-  total: number;
 }
 
 /**

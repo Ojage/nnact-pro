@@ -1,14 +1,5 @@
-// Competitor discovery heuristics — foreign HVAC references are not local competitors.
-
-export interface CompetitorSuggestion {
-  name: string;
-  websiteDomain: string;
-  classification: "DIRECT_LOCAL" | "REGIONAL" | "INTERNATIONAL_REFERENCE" | "UNRELATED";
-  reviewStatus: "SUGGESTED";
-  geography?: string;
-  evidenceSummary: string;
-  sourceUrls: string[];
-}
+import type { CompetitorSuggestion } from "./competitors-intel.types.js";
+export type { CompetitorSuggestion } from "./competitors-intel.types.js";
 
 /** Known reference domains from other projects — never auto-approved as Cameroon competitors. */
 export const REFERENCE_FOREIGN_DOMAINS = ["acehvacrepair.com", "onehourairftworth.com"];

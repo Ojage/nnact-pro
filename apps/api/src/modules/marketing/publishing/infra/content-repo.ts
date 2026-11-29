@@ -21,6 +21,8 @@ import type {
   ChannelVariantDTO,
   ContentCategoryDTO,
 } from "@nnact/shared";
+import type { ContentListParams, CreateContentInput, MediaRow, UpdateContentInput } from "./content-repo.types.js";
+export type { ContentListParams, CreateContentInput, UpdateContentInput } from "./content-repo.types.js";
 
 function iso(v: Date | null | undefined): string | undefined {
   return v ? v.toISOString() : undefined;
@@ -69,15 +71,6 @@ export async function getTagIdsForContent(contentId: string): Promise<string[]> 
   return rows.map((r) => r.tagId);
 }
 
-export interface ContentListParams {
-  orgId: string;
-  skip: number;
-  take: number;
-  status?: string;
-  type?: string;
-  search?: string;
-}
-
 export async function listContent(params: ContentListParams): Promise<{ items: ContentItemDTO[]; total: number }> {
   const conditions = [eq(contentItems.orgId, params.orgId)];
   if (params.status) conditions.push(eq(contentItems.status, params.status as never));
@@ -111,32 +104,6 @@ export async function getContentBySlug(orgId: string, slug: string): Promise<Con
   const [row] = await db.select().from(contentItems).where(and(eq(contentItems.orgId, orgId), eq(contentItems.slug, slug))).limit(1);
   if (!row) return null;
   return mapContentItem(row, await getTagIdsForContent(row.id));
-}
-
-export interface CreateContentInput {
-  orgId: string;
-  authorId: string;
-  type: string;
-  title: string;
-  slug: string;
-  summary?: string | null;
-  body?: string | null;
-  bodyDocument?: unknown | null;
-  bodyHtml?: string | null;
-  bodyMarkdown?: string | null;
-  categoryId?: string | null;
-  tagIds?: string[];
-  featuredMediaId?: string | null;
-  visibility?: string;
-  language?: string;
-  seo?: {
-    seoTitle?: string | null;
-    seoDescription?: string | null;
-    canonicalUrl?: string | null;
-    openGraphTitle?: string | null;
-    openGraphDescription?: string | null;
-    openGraphMediaId?: string | null;
-  };
 }
 
 export async function createContent(input: CreateContentInput) {
@@ -182,31 +149,6 @@ export async function createContent(input: CreateContentInput) {
     });
     return mapContentItem(row, input.tagIds ?? []);
   });
-}
-
-export interface UpdateContentInput {
-  orgId: string;
-  contentId: string;
-  editorId: string;
-  body?: string;
-  bodyDocument?: unknown | null;
-  bodyHtml?: string | null;
-  bodyMarkdown?: string | null;
-  summary?: string | null;
-  type?: string;
-  visibility?: string;
-  language?: string;
-  featuredMediaId?: string | null;
-  categoryId?: string | null;
-  tagIds?: string[];
-  seo?: {
-    seoTitle?: string | null;
-    seoDescription?: string | null;
-    canonicalUrl?: string | null;
-    openGraphTitle?: string | null;
-    openGraphDescription?: string | null;
-    openGraphMediaId?: string | null;
-  };
 }
 
 export async function updateContent(input: UpdateContentInput): Promise<ContentItemDTO> {
@@ -329,8 +271,6 @@ export async function listTags(orgId: string): Promise<{ id: string; orgId: stri
 export function mediaUrl(publicApiBaseUrl: string, mediaId: string): string {
   return `${publicApiBaseUrl.replace(/\/$/, "")}/api/v1/public/media/${mediaId}`;
 }
-
-type MediaRow = typeof contentMedia.$inferSelect;
 
 /**
  * The gallery needs an absolute URL, which the row does not carry, so the base

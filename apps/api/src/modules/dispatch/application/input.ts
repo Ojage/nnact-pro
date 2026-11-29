@@ -5,6 +5,7 @@ import { and, eq, gte, inArray, isNull, lt, sql } from "drizzle-orm";
 import { appointments, db, jobs, repairOutcomes, serviceVisits, technicianProfiles, technicianSkills, users } from "@nnact/db";
 import type { DispatchEligibleJob, DispatchRankingInput, DispatchRankingTechnician } from "@nnact/shared";
 import { buildDispatchJobFingerprint } from "../domain/ranking.js";
+import type { JobRow } from "./input.types.js";
 
 /** A visit with no end time is assumed to take this long. */
 const DEFAULT_VISIT_MS = 2 * 3_600_000;
@@ -18,8 +19,6 @@ export function dispatchAgentEnabled(env: NodeJS.ProcessEnv = process.env): bool
 export function dispatchShadowMode(env: NodeJS.ProcessEnv = process.env): boolean {
   return env.DISPATCH_AGENT_SHADOW !== "false";
 }
-
-type JobRow = typeof jobs.$inferSelect;
 
 export function eligibleJobFromRow(row: JobRow): DispatchEligibleJob {
   const base: Omit<DispatchEligibleJob, "fingerprint"> = {

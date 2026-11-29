@@ -11,8 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
-
-type ViewMode = "day" | "week" | "month";
+import type { ViewMode } from "./page.types";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 

@@ -31,8 +31,7 @@ import {
   useCreateRepairProcedureMutation,
   useCreateTestPointMutation,
 } from "@/lib/redux/api";
-
-type Kind = "fault" | "procedure" | "part" | "testpoint";
+import type { Kind } from "./add-knowledge-dialog.types";
 
 const KIND_OPTIONS: { value: Kind; label: string }[] = [
   { value: "fault", label: "Known fault" },

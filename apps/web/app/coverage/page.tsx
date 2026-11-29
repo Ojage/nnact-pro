@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import type { SearchParams } from "./page.types";
 
 const EMPTY: CoverageResponse = {
   workflows: [],
@@ -42,8 +43,6 @@ function severityPill(severity: string) {
   if (severity === "medium") return "border-yellow/30 bg-yellow/5 text-yellow";
   return "border-border bg-surface-300 text-fg-muted";
 }
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function CoveragePage({ searchParams }: { searchParams?: SearchParams }) {
   const params = (await searchParams) ?? {};

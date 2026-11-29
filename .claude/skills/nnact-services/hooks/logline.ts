@@ -1,14 +1,5 @@
-// Turns one raw log line into terminal columns: time, level, source, message.
-// The services write a mix of pino JSON (api, worker), tsx/Next.js text and
-// the supervisor's own `--- <time> ...` markers; ANSI codes are stripped.
-
-export type LogLevel = 'trace' | 'debug' | 'info' | 'warn' | 'error' | 'fatal' | 'sys'
-
-export type LogRow = {
-  time: string
-  level: LogLevel
-  text: string
-}
+import type { LogLevel, LogRow } from "./logline.types";
+export type { LogLevel, LogRow } from "./logline.types";
 
 const PINO_LEVELS: Record<number, LogLevel> = { 10: 'trace', 20: 'debug', 30: 'info', 40: 'warn', 50: 'error', 60: 'fatal' }
 

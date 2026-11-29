@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { serverApi } from "@/lib/server-api";
 import type { DiagnosticOverview, DiagnosticSessionListItem } from "@/lib/diagnostics-api";
+import type { SearchParams } from "./page.types";
 
 const EMPTY_OVERVIEW: DiagnosticOverview = {
   activeSessions: 0,
@@ -27,8 +28,6 @@ function statusTone(status: string) {
   if (["workflow_ready", "testing"].includes(status)) return "border-blue/30 bg-blue/5 text-blue";
   return "border-border bg-surface-300 text-fg-muted";
 }
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function DiagnosticsPage({ searchParams }: { searchParams?: SearchParams }) {
   const params = (await searchParams) ?? {};

@@ -7,14 +7,7 @@ import { resolveBranchScope } from "../../../../platform/tenancy/branch-scope.js
 import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { resolveOrgIdWithQueryToken, verifiedClaimsForQueryToken } from "../../../../platform/auth/query-token.js";
 import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
-
-interface PhotoParams {
-  jobId: string;
-}
-
-interface PhotoIdParams {
-  photoId: string;
-}
+import type { PhotoIdParams, PhotoParams } from "./photos.types.js";
 
 function multipartMaxBytes(): number {
   const raw = process.env.NNPUPLOAD_MAX_BYTES;

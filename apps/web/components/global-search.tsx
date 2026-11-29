@@ -5,26 +5,8 @@ import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useLazyGlobalSearchQuery } from "@/lib/redux/api";
-import type { CoreSearchResults } from "@/lib/redux/api";
 
-type Results = CoreSearchResults;
-
-interface SearchRow {
-  id: string;
-  label: string;
-  sub?: string;
-  badge?: string;
-  icon: string;
-  href: string;
-  avatar?: string | null;
-}
-
-interface SectionDef {
-  key: string;
-  label: string;
-  icon: string;
-  rows: SearchRow[];
-}
+import type { Results, SearchRow, SectionDef } from "./global-search.types";
 
 const RECENT_KEY = "nnact:topsearch:recent";
 const MAX_RECENT = 6;

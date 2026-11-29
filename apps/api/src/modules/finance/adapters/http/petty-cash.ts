@@ -9,6 +9,7 @@ import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { isOfficeRole, officeWriter } from "../../application/finance-utils.js";
 import { validateOrgIds } from "../../application/finance-validate.js";
 import { safeEmitActivity } from "../../../../platform/audit/activities.js";
+import type { FundRow } from "./petty-cash.types.js";
 
 const createFund = z.object({
   name: z.string().trim().min(1).max(120),
@@ -38,8 +39,6 @@ const closeBody = z.object({
   returnAmountCents: z.number().int().nonnegative().optional(),
   description: z.string().trim().max(1000).optional().nullable(),
 });
-
-type FundRow = typeof pettyCashFunds.$inferSelect;
 
 async function hydrateFunds(orgId: string, rows: FundRow[]): Promise<PettyCashFundDTO[]> {
   if (!rows.length) return [];

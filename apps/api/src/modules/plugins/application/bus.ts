@@ -9,19 +9,11 @@
 import { and, eq } from "drizzle-orm";
 import { db, plugins, pluginInstalls, pluginEvents } from "@nnact/db";
 import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "../domain/delivery.js";
+import type { InstallRow } from "./bus.types.js";
 
 // Canonical event vocabulary lives in the SDK so emitter and receivers share one
 // contract; re-exported for internal callers.
 export { PLUGIN_EVENTS, type PluginEventKind } from "@nnact/plugin-sdk";
-
-interface InstallRow {
-  installId: string;
-  webhookUrl: string | null;
-  manifestWebhook: string | null;
-  secret: string;
-  events: string[];
-  transform: string;
-}
 
 /**
  * Publish a domain event to all subscribed, enabled installs in `orgId`.

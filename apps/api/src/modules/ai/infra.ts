@@ -39,6 +39,7 @@ import type {
   ReserveItemDTO,
 } from "./ports.js";
 import { CLAIMABLE_RUN_STATES, TERMINAL_RUN_STATES, WIP_RUN_STATES } from "./ports.js";
+import type { DecryptedConfig } from "./infra.types.js";
 
 function claimableState() {
   return inArray(aiGenerationRuns.state, [...CLAIMABLE_RUN_STATES]);
@@ -130,16 +131,6 @@ export class DbProviderConfigStore implements AiProviderConfigStorePort {
     await db.update(aiProviderConfigs).set({ status: status as never, lastError: last, lastCheckedAt: new Date(), updatedAt: new Date() }).where(and(eq(aiProviderConfigs.orgId, orgId), eq(aiProviderConfigs.provider, provider as never)));
   }
 }
-
-type DecryptedConfig = {
-  provider: AiProviderId;
-  apiKey: string;
-  baseUrl: string | null;
-  timeoutMs: number;
-  defaultTextModel: string | null;
-  defaultImageModel: string | null;
-  options: Record<string, unknown>;
-};
 
 // ── Automation settings ────────────────────────────────────────────────────
 const SETTINGS_DEFAULTS = {

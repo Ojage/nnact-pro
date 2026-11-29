@@ -10,6 +10,8 @@ import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { branchesForUser } from "../../../../platform/tenancy/branches-access.js";
 
 import type { BranchDTO } from "../../../../platform/tenancy/branches-access.js";
+import type { MyBranchesDTO } from "./branches.types.js";
+export type { MyBranchesDTO } from "./branches.types.js";
 export type { BranchDTO } from "../../../../platform/tenancy/branches-access.js";
 export { branchesForUser } from "../../../../platform/tenancy/branches-access.js";
 
@@ -17,16 +19,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const createBranchSchema = z.object({
   name: z.string().trim().min(1).max(120),
 });
-
-export interface MyBranchesDTO {
-  org: { id: string; name: string; shortName: string; publicId: string };
-  branches: BranchDTO[];
-  requestedBranchId: string | null;
-  /** The branch this session works in. With one branch, it is that branch. */
-  activeBranchId: string | null;
-  /** Adding branches arrives with branch-scoped data; until then it is off. */
-  canAddBranch: false;
-}
 
 export async function branchRoutes(app: FastifyInstance) {
   app.post("/branches", async (req, reply) => {

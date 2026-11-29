@@ -36,9 +36,7 @@ import { EmptyState } from "@/components/empty-state";
 import { EstimateStatusBadge } from "@/components/status-badge";
 import { MessageSendDialog } from "@/components/message-send-dialog";
 import { emitWalkthroughDone } from "@/lib/walkthroughs/events";
-
-type ConfirmAction = "sent" | "decline" | "approve" | null;
-type LineModal = { mode: "add" } | { mode: "edit"; lineId: string } | null;
+import type { ConfirmAction, LineModal } from "./page.types";
 
 function formatDate(value?: string | null) {
   if (!value) return "—";

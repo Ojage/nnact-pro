@@ -20,11 +20,10 @@ import {
   TextField,
 } from "../components/ui";
 import { fonts, spacing, type Palette } from "../theme";
+import type { Notice } from "./BookScreen.types";
 
 const DEFAULT_ORG_ID = getDefaultOrgId() || undefined;
 const CACHE_KEY = `booking:${DEFAULT_ORG_ID ?? "default"}`;
-
-type Notice = { tone: "success" | "error" | "warning" | "info"; title: string; message?: string };
 
 function firstCategoryId(config: PublicBookingConfigDTO, initialCategory?: string): string {
   const matched = initialCategory

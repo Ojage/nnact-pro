@@ -23,6 +23,8 @@ import { formatDocumentCents, invoiceDocumentData, estimateDocumentData, fieldDo
 import { mergeBusinessSettings } from "@nnact/shared";
 import { getOrgLogo, getOrgSignature, getOrgStamp } from "../../jobs/index.js";
 import { renderFieldDocumentPdf } from "../adapters/pdf/render-document-pdf.js";
+import type { DocumentHubEntry, DocumentKind, StoredDocument } from "./documents.types.js";
+export type { DocumentHubEntry, DocumentKind, StoredDocument } from "./documents.types.js";
 
 export { renderFieldDocumentPdf } from "../adapters/pdf/render-document-pdf.js";
 
@@ -78,38 +80,6 @@ async function documentDataWithInlineBranding(data: FieldDocumentData, orgId: st
 async function renderStoredDocumentPdf(data: FieldDocumentData, orgId: string): Promise<Buffer> {
   const branded = await documentDataWithInlineBranding(data, orgId);
   return renderFieldDocumentPdf(branded);
-}
-
-// ── DB-backed store ──
-
-export type DocumentKind = "invoice" | "estimate";
-
-export interface StoredDocument {
-  id: string;
-  kind: DocumentKind;
-  documentId: string;
-  filename: string;
-  mime: string;
-  sizeBytes: number;
-  sha256: string;
-  createdAt: string;
-}
-
-export interface DocumentHubEntry {
-  kind: DocumentKind;
-  documentId: string;
-  number: string;
-  status: string;
-  total: number;
-  customerName: string | null;
-  customerId: string | null;
-  jobId: string;
-  jobTitle: string | null;
-  createdAt: string;
-  stored: StoredDocument | null;
-  emailsSent: number;
-  lastEmailAt: string | null;
-  lastEmailStatus: "pending" | "sent" | "failed" | null;
 }
 
 export function documentView(row: typeof documents.$inferSelect): StoredDocument {

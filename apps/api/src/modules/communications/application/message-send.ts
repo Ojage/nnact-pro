@@ -17,25 +17,15 @@ import {
   payments,
 } from "@nnact/db";
 import { formatMoney, mergeBusinessSettings } from "@nnact/shared";
-import {
-  renderEstimateMessage,
-  renderInvoiceMessage,
-  type TemplateVariables,
-} from "../domain/message-templates.js";
-import { resolveCategorySender, sendEmail, type EmailAttachment, type SendResult } from "../adapters/email/mailer.js";
+import { renderEstimateMessage, renderInvoiceMessage } from "../domain/message-templates.js";
+import { resolveCategorySender, sendEmail } from "../adapters/email/mailer.js";
 import { renderDocumentMessageHtml, renderEstimateEmailHtml, renderInvoiceEmailHtml } from "../adapters/email/templates.js";
+import type { AttachmentResolver, DeliveryOutcome, EmailDraft, MessageDelivery, MessageKind, MessageLogDTO, MessageStatus } from "./message-send.types.js";
+export type { AttachmentResolver, DeliveryOutcome, EmailDraft, MessageDelivery, MessageKind, MessageLogDTO, MessageStatus } from "./message-send.types.js";
 
 export const MESSAGE_KINDS = ["invoice", "estimate"] as const;
-export type MessageKind = (typeof MESSAGE_KINDS)[number];
 
 export const MESSAGE_STATUSES = ["pending", "sent", "failed"] as const;
-export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
-
-export interface DeliveryOutcome {
-  ok: boolean;
-  messageId?: string;
-  error?: string;
-}
 
 /**
  * Pure: computes the next stored state after one delivery attempt. Kept apart
@@ -68,23 +58,6 @@ export function canRetryMessage(status: string): boolean {
   return status === "failed";
 }
 
-export interface MessageLogDTO {
-  id: string;
-  kind: MessageKind;
-  documentId: string;
-  customerId: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  status: MessageStatus;
-  attempts: number;
-  messageId: string | null;
-  error: string | null;
-  sentAt: string | null;
-  lastAttemptAt: string | null;
-  createdAt: string;
-}
-
 export function messageLogView(row: typeof messageLogs.$inferSelect): MessageLogDTO {
   return {
     id: row.id,
@@ -102,24 +75,6 @@ export function messageLogView(row: typeof messageLogs.$inferSelect): MessageLog
     lastAttemptAt: row.lastAttemptAt ? row.lastAttemptAt.toISOString() : null,
     createdAt: row.createdAt.toISOString(),
   };
-}
-
-export interface MessageDelivery {
-  orgId: string;
-  kind: MessageKind;
-  documentId: string;
-  customerId: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  /** Branded HTML body; falls back to a branded wrap of `body` when absent. */
-  html?: string;
-  /** Organization display name used by the fallback HTML frame's footer. */
-  companyName?: string;
-  /** Optional durable document attached to the email. */
-  attachments?: EmailAttachment[];
-  /** Injected for tests; defaults to the real SMTP mailer. */
-  deliver?: () => Promise<SendResult | null>;
 }
 
 async function attemptDelivery(
@@ -175,9 +130,6 @@ export async function deliverMessage(delivery: MessageDelivery): Promise<Message
   return attemptDelivery(log, delivery);
 }
 
-/** Retries a failed delivery on the same recipient/subject/body snapshot. */
-export type AttachmentResolver = (log: typeof messageLogs.$inferSelect) => Promise<EmailAttachment[] | undefined>;
-
 /** Retries a failed delivery, re-attaching the durable document when present. */
 export async function retryMessage(
   orgId: string,
@@ -223,22 +175,6 @@ export function listMessages(
     .where(and(...clauses))
     .orderBy(desc(messageLogs.createdAt));
 }
-
-// ── Document email drafts ──
-
-export type EmailDraft =
-  | {
-      ok: true;
-      customerId: string;
-      recipient: string;
-      recipientName: string;
-      subject: string;
-      body: string;
-      /** Branded HTML rendering of the email. */
-      html: string;
-      variables: TemplateVariables;
-    }
-  | { ok: false; statusCode: number; error: string };
 
 async function customerForJob(orgId: string, jobId: string) {
   const [job] = await db.select().from(jobs).where(visibleJobsWhere(and(eq(jobs.orgId, orgId), eq(jobs.id, jobId))));

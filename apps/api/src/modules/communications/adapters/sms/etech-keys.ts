@@ -14,20 +14,10 @@ import { etechKeysSettingsStore } from "./etech-keys-store.js";
 import { normalizePhone } from "./phone.js";
 import type { EtechKeysConfig } from "./etech-keys-config.js";
 import { normalizeEtechKeysBaseUrl as normalizeBaseUrl } from "./etech-keys-config.js";
+import type { SmsApiResponse } from "./etech-keys.types.js";
+export type { SendSmsResult } from "./etech-keys.types.js";
 
 const DEFAULT_TIMEOUT_MS = 15_000;
-
-interface SmsApiResponse {
-  success?: boolean;
-  id?: string;
-  credits_used?: number;
-  error?: string;
-}
-
-export interface SendSmsResult {
-  id: string;
-  creditsUsed: number;
-}
 
 export class EtechKeysService implements ISmsSender {
   private bearerToken: string | null = null;

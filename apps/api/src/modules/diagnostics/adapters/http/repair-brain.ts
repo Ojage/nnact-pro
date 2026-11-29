@@ -69,6 +69,7 @@ import {
 } from "../../application/repair-brain-cache.js";
 import { semanticSearch, warmSemanticIndex } from "../../application/repair-brain-semantic.js";
 import { patchOf } from "../../../../platform/validation/zod-patch.js";
+import type { ModelProfileResult, RepairBrainSearchResult } from "./repair-brain.types.js";
 
 const modelCreateSchema = z.object({
   manufacturer: z.string().min(1),
@@ -159,8 +160,6 @@ async function resolveUserId(req: Parameters<typeof resolveOrgId>[0]): Promise<s
   }
 }
 
-type RepairBrainSearchResult = Awaited<ReturnType<typeof searchRepairBrain>>;
-
 async function seedSuggestions(
   orgId: string,
   query: string,
@@ -180,19 +179,6 @@ async function seedSuggestions(
   for (const p of result.parts.slice(0, 5)) {
     await suggestAdd(orgId, "part", p.partName);
   }
-}
-
-interface ModelProfileResult {
-  model: typeof equipmentModels.$inferSelect;
-  faults: Array<typeof knownFaults.$inferSelect>;
-  repairProcedures: Array<typeof repairProcedures.$inferSelect>;
-  parts: Array<typeof modelParts.$inferSelect>;
-  testPoints: Array<typeof testPoints.$inferSelect>;
-  documents: Array<typeof technicalDocuments.$inferSelect>;
-  explodedViews: Array<typeof explodedViews.$inferSelect>;
-  diagnosticWorkflows: Array<typeof diagnosticWorkflows.$inferSelect>;
-  repairStats: Awaited<ReturnType<typeof getModelRepairStats>>;
-  instanceCount: number;
 }
 
 async function buildModelProfile(orgId: string, id: string): Promise<ModelProfileResult> {

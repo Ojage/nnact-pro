@@ -21,16 +21,8 @@
 // are refused rather than silently falling back to Resend.
 
 import { resolveSmtpConfig, type SmtpConfig } from "../../communications/index.js";
-
-/**
- * `reply` is a response to someone who wrote to us, so it is permitted on the
- * same transport as opted-in marketing and is never subject to cold-approval
- * rules. It is kept as its own value so the send log distinguishes a staff
- * reply from a campaign step.
- */
-export type MessagePurpose = "transactional" | "permission_marketing" | "cold_outreach" | "reply";
-
-export type TransportId = "resend" | "cold_transport";
+import type { ColdTransportConfig, MessagePurpose, TransportId } from "./transport-policy.types.js";
+export type { ColdTransportConfig, MessagePurpose, TransportId } from "./transport-policy.types.js";
 
 /** Purposes each transport is permitted to carry. */
 export const TRANSPORT_PERMITTED_PURPOSES: Readonly<Record<TransportId, readonly MessagePurpose[]>> =
@@ -97,15 +89,6 @@ export function transportForPurpose(purpose: MessagePurpose): TransportId {
     );
   }
   return match;
-}
-
-export interface ColdTransportConfig {
-  host: string;
-  port: number;
-  secure: boolean;
-  user: string;
-  pass: string;
-  from: string;
 }
 
 /**

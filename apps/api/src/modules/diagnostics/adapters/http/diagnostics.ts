@@ -33,6 +33,7 @@ import {
   UNITS,
 } from "../../domain/diagnostic-meta.js";
 import { patchOf } from "../../../../platform/validation/zod-patch.js";
+import type { WorkflowIssue } from "./diagnostics.types.js";
 
 export const workflowProductTypes = PRODUCT_TYPES;
 export const workflowRouteKinds = ROUTE_KINDS;
@@ -231,11 +232,6 @@ async function getWorkflowBundle(orgId: string, workflowId: string) {
       routes: routes.filter((route) => route.stepId === step.id),
     })),
   };
-}
-
-interface WorkflowIssue {
-  step: string;
-  message: string;
 }
 
 function collectWorkflowIssues(bundle: NonNullable<Awaited<ReturnType<typeof getWorkflowBundle>>>): WorkflowIssue[] {

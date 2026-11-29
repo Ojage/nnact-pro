@@ -6,10 +6,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import { db, contentItems, contentMedia } from "@nnact/db";
 import type { PublishMediaItem } from "@nnact/shared";
 import type { MediaProviderPort } from "../ports/index.js";
-
-export interface MediaProviderDeps {
-  publicApiBaseUrl: string;
-}
+import type { MediaProviderDeps } from "./media.types.js";
+export type { MediaProviderDeps } from "./media.types.js";
 
 export class DbMediaProvider implements MediaProviderPort {
   constructor(private readonly deps: MediaProviderDeps) {}

@@ -7,9 +7,10 @@
 // access token"), so the page token is required — never a fallback.
 import type { ConnectionValidationResult, ContentValidationIssue, ProviderCapabilities, PublishRequest, PublishResult, PublishingProviderPort } from "@nnact/shared";
 import { PROVIDER_CAPABILITIES } from "@nnact/shared";
-import type { CredentialStorePort } from "../ports/index.js";
+
 import { providerFetch, ProviderError, type HttpResponse } from "../infra/http.js";
 import { normalizeError } from "../domain/errors.js";
+import type { FacebookDeps } from "./facebook.types.js";
 
 /**
  * Graph version is env-tunable so a Meta upgrade never needs a code change.
@@ -27,12 +28,6 @@ export const DEFAULT_GRAPH_VERSION = "v25.0";
 export function graphVersionFor(env: NodeJS.ProcessEnv = process.env): string {
   const raw = env.META_GRAPH_VERSION?.trim();
   return raw ? (raw.startsWith("v") ? raw : `v${raw}`) : DEFAULT_GRAPH_VERSION;
-}
-
-interface FacebookDeps {
-  credentialStore: CredentialStorePort;
-  baseUrl?: string;
-  graphVersion?: string;
 }
 
 export class FacebookPublishingAdapter implements PublishingProviderPort {

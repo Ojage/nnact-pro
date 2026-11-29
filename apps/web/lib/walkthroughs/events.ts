@@ -15,32 +15,15 @@
  * harness both listen.
  */
 
-import type { AdvanceTag, WalkthroughStep } from "@nnact/shared";
+import type { AdvanceTag } from "@nnact/shared";
+import type { WalkthroughAnalyticEvent } from "./events.types";
+export type { WalkthroughAnalyticEvent } from "./events.types";
 
 export const ADVANCE_EVENT = "nnact:walkthrough:advance";
 export const START_TOUR_EVENT = "nnact:walkthrough:start";
 export const OPEN_LEARN_EVENT = "nnact:walkthrough:learn";
 const ANALYTICS_KEY = "nnact:walkthrough:events";
 const ANALYTICS_CAP = 250;
-
-export interface WalkthroughAnalyticEvent {
-  kind:
-    | "tour_started"
-    | "tour_resumed"
-    | "tour_step"
-    | "tour_completed"
-    | "tour_skipped"
-    | "tour_closed"
-    | "tour_restarted"
-    | "action_fulfilled"
-    | "target_missing"
-    | "target_timeout";
-  tourId: string;
-  stepIndex?: number;
-  stepKind?: WalkthroughStep["kind"];
-  route?: string;
-  at: string;
-}
 
 function readJournal(): WalkthroughAnalyticEvent[] {
   if (typeof localStorage === "undefined") return [];

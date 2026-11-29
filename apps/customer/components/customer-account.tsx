@@ -31,8 +31,9 @@ import { Input } from "@/components/ui/input";
 import { customerApi, customerFileUrl } from "@/lib/customer-api";
 import { clearCustomerSession, loadCustomerSession, saveCustomerSession, sessionOrgId, type CustomerSession } from "@/lib/customer-session";
 import { cn } from "@/lib/utils";
+import type { TabId } from "./customer-account.types";
 
-const TABS = [
+export const TABS = [
   { id: "overview", label: "Overview" },
   { id: "appointments", label: "Appointments" },
   { id: "estimates", label: "Estimates" },
@@ -48,8 +49,6 @@ const TABS = [
   { id: "profile", label: "Profile" },
   { id: "preferences", label: "Preferences" },
 ] as const;
-
-type TabId = (typeof TABS)[number]["id"];
 
 const API_CURRENCY: CurrencyCode = "XAF";
 

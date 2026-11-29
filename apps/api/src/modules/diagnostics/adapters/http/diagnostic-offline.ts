@@ -27,6 +27,7 @@ import {
 } from "../../domain/diagnostics.js";
 import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import { createComebackCaseCore } from "../../../jobs/index.js";
+import type { OfflineOp, OfflineResult } from "./diagnostic-offline.types.js";
 
 const measurementOp = z.object({
   opId: z.string().min(1).max(100),
@@ -126,7 +127,7 @@ const comebackCreateOp = z.object({
   }),
 });
 
-const batchSchema = z.object({
+export const batchSchema = z.object({
   ops: z
     .array(
       z.discriminatedUnion("kind", [
@@ -146,15 +147,6 @@ export const diagnosticOfflineBatchSchema = batchSchema;
 export const diagnosticOfflineSessionCreateOp = sessionCreateOp;
 export const diagnosticOfflineJobStatusOp = jobStatusOp;
 export const diagnosticOfflineComebackCreateOp = comebackCreateOp;
-
-type OfflineOp = z.infer<typeof batchSchema>["ops"][number];
-
-type OfflineResult = {
-  opId: string;
-  ok: boolean;
-  conflict?: { currentVersion: number };
-  error?: string;
-};
 
 async function loadPackage(orgId: string, jobId: string) {
   const [job] = await db

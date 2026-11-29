@@ -3,6 +3,8 @@
 // one place so a delivery and a re-delivery are byte-identical.
 import { signWebhook } from "./crypto.js";
 import { isNotifyTransform, toNotificationDelivery } from "./notify-transform.js";
+import type { AttemptResult, DeliveryParams } from "./delivery.types.js";
+export type { AttemptResult, DeliveryParams } from "./delivery.types.js";
 
 const DELIVERY_TIMEOUT_MS = 8_000;
 
@@ -15,14 +17,6 @@ const CAP_MS = Number(process.env.PLUGIN_RETRY_CAP_MS ?? 3_600_000); // 1h ceili
 /** Delay before the next attempt, given how many attempts have been made (>=1). */
 export function backoffMs(attempts: number): number {
   return Math.min(CAP_MS, BASE_MS * 2 ** Math.max(0, attempts - 1));
-}
-
-export interface DeliveryParams {
-  transform: string;
-  kind: string;
-  orgId: string;
-  payload: Record<string, unknown>;
-  secret: string;
 }
 
 /**
@@ -43,12 +37,6 @@ export function buildDeliveryRequest(p: DeliveryParams): { headers: Record<strin
     },
     body,
   };
-}
-
-export interface AttemptResult {
-  ok: boolean;
-  status: number | null; // null = transport error (timeout/DNS/refused), no HTTP response
-  error: string | null;
 }
 
 /** POST a prepared request. Never throws — transport failures come back as ok:false. */

@@ -1,7 +1,7 @@
 import type { AppDispatch } from "@/lib/redux/store";
 import { prefetchRoute, warmAppCaches } from "@/lib/prefetch-route";
-
-export type ListDetailKind = "jobs" | "customers" | "invoices" | "estimates";
+import type { ListDetailKind } from "./prefetch-list-details.types";
+export type { ListDetailKind } from "./prefetch-list-details.types";
 
 const MAX_PREFETCH = 40;
 

@@ -9,6 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { orgs, customers, jobs, appointments } from "./schema.js";
 import { customerAccounts } from "./auth-accounts.js";
+export type { CustomerAppointmentRequest, CustomerNotificationRead, CustomerPortalPreference, CustomerSupportRequest } from "./customer-portal.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const orgId = () =>
@@ -119,9 +120,4 @@ export const customerNotificationReads = pgTable(
     customer: index("customer_notification_reads_customer_idx").on(t.orgId, t.customerId),
   }),
 );
-
-export type CustomerPortalPreference = typeof customerPortalPreferences.$inferSelect;
-export type CustomerAppointmentRequest = typeof customerAppointmentRequests.$inferSelect;
-export type CustomerSupportRequest = typeof customerSupportRequests.$inferSelect;
-export type CustomerNotificationRead = typeof customerNotificationReads.$inferSelect;
 

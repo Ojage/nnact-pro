@@ -2,16 +2,9 @@ import { useRef } from 'react';
 import { Upload, X, FileText, Image as ImageIcon } from 'lucide-react';
 import { Button } from './button';
 import { cn } from './utils';
+import type { FileUploadProps } from "./file-upload.types";
 
-interface FileUploadProps {
-  value?: File[];
-  onChange: (files: File[]) => void;
-  accept?: string;
-  multiple?: boolean;
-  placeholder?: string;
-  maxFiles?: number;
-  disabled?: boolean;
-}
+
 
 export function FileUpload({
   value = [],

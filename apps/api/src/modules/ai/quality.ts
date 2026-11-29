@@ -3,10 +3,11 @@
 // blockers always win: a model hallucination cannot outvote a detected safety
 // violation or a near-duplicate of a recent title.
 import type { ImageQualityAssessmentDTO, QualityAssessmentDTO } from "@nnact/shared";
-import type { AiProviderId } from "@nnact/shared";
-import type { AiProviderRegistry } from "./registry.js";
+
 import type { QualityAssessorPort } from "./ports.js";
 import { buildQualityPrompt } from "./prompts.js";
+import type { QualityDeps, UrlSafeProvider } from "./quality.types.js";
+export type { QualityDeps } from "./quality.types.js";
 
 // A blocker fires only when the unsafe phrasing is NOT negated. The writer is
 // explicitly instructed to warn people away from unsafe work and to refer them
@@ -147,12 +148,6 @@ function mergeAssessment(rule: Partial<QualityAssessmentDTO> & { set: QualityAss
   };
 }
 
-export interface QualityDeps {
-  registry: AiProviderRegistry;
-  reviewOrder: AiProviderId[];
-  threshold: number;
-}
-
 export class HybridQualityAssessor implements QualityAssessorPort {
   constructor(private readonly deps: QualityDeps) {}
 
@@ -205,4 +200,3 @@ export class HybridQualityAssessor implements QualityAssessorPort {
   }
 }
 
-type UrlSafeProvider = NonNullable<Parameters<QualityDeps["registry"]["visionFactory"]>[1]>;

@@ -3,6 +3,8 @@ import { appendBranchToPath } from "./branch-query";
 import type { StoredStaffSession } from "./auth-storage";
 import { getApiUrl } from "./env";
 import { apiErrorFromResponse, resilientFetch } from "./net/resilience";
+import type { OtpRequestResult } from "./auth-api.types";
+export type { OtpRequestResult } from "./auth-api.types";
 
 const FETCH_TIMEOUT_MS = 12_000;
 
@@ -36,12 +38,6 @@ export async function staffLoginWithPhone(phone: string, password: string): Prom
     body: JSON.stringify({ phone, password }),
   });
   return await toStoredSession(payload);
-}
-
-export interface OtpRequestResult {
-  sent: boolean;
-  devCode?: string;
-  message?: string;
 }
 
 export async function staffRequestOtp(phone: string): Promise<OtpRequestResult> {

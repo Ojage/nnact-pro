@@ -2,23 +2,9 @@
 // Provider configs (decrypted view), scheduling logic for Africa/Douala-style
 // fixed-offset zones, slot idempotency keys, and cheap deterministic hashing
 // used by the fake provider and the duplicate detector. No HTTP and no DB here.
-import type {
-  AiAutomationSettingsDTO,
-  AiProviderId,
-  AiSlot,
-  TextGenerationResult,
-} from "@nnact/shared";
-
-/** Runtime view of a stored provider config with the API key decrypted. */
-export interface DecryptedProviderConfig {
-  provider: AiProviderId;
-  apiKey: string;
-  baseUrl: string | null;
-  timeoutMs: number;
-  defaultTextModel: string | null;
-  defaultImageModel: string | null;
-  options: Record<string, unknown>;
-}
+import type { AiAutomationSettingsDTO, AiSlot, TextGenerationResult } from "@nnact/shared";
+import type { SlotSchedule, WallParts } from "./domain.types.js";
+export type { AiAttemptFailure, DecryptedProviderConfig, SlotSchedule, WallParts } from "./domain.types.js";
 
 export function slotKey(orgId: string, isoDate: string, slot: AiSlot): string {
   return `${orgId}:${isoDate}:${slot}`;
@@ -53,15 +39,6 @@ export function zoneOffsetMinutes(timezone: string | null | undefined): number {
   return 0;
 }
 
-export interface WallParts {
-  year: number;
-  month: number; // 1-12
-  day: number; // 1-31
-  dayName: string; // MON..SUN
-  hour: number;
-  minute: number;
-}
-
 export function wallParts(utc: Date, offsetMinutes: number): WallParts {
   const shifted = new Date(utc.getTime() + offsetMinutes * 60_000);
   const dayName = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][shifted.getUTCDay()];
@@ -81,12 +58,6 @@ export function toUtc(wall: { year: number; month: number; day: number }, hour: 
 
 function isoDate(wall: { year: number; month: number; day: number }): string {
   return `${wall.year}-${String(wall.month).padStart(2, "0")}-${String(wall.day).padStart(2, "0")}`;
-}
-
-export interface SlotSchedule {
-  isoDate: string;
-  slot: AiSlot;
-  dueAt: Date;
 }
 
 /**
@@ -183,14 +154,6 @@ export function estimateCostCents(model: string, inputTokens: number, outputToke
     total += (options.imageCount ?? 0) * (model.includes("dall-e") ? 4.0 * 100 : 4.5 * 100) / 100;
   }
   return Math.max(1, Math.round(total));
-}
-
-// ── Normalized failure helpers ─────────────────────────────────────────────
-export interface AiAttemptFailure {
-  provider: AiProviderId;
-  model: string;
-  message: string;
-  closed: boolean; // structural / auth — no value retrying a different provider
 }
 
 export function classifyTextSuccess(result: TextGenerationResult): boolean {

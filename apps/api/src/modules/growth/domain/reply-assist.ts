@@ -1,13 +1,7 @@
 // AI-assisted reply routing — identity verification and commitments go to humans.
 
-import type { GrowthReplyIntent } from "@nnact/shared";
-
-export interface ReplyClassification {
-  intent: GrowthReplyIntent;
-  requiresHuman: boolean;
-  humanRouteReason?: string;
-  verificationRequested: boolean;
-}
+import type { ReplyClassification } from "./reply-assist.types.js";
+export type { ReplyClassification } from "./reply-assist.types.js";
 
 const VERIFICATION_PATTERNS =
   /\b(do you work|are you (really|actually)|employed at|from nnact|who are you|is this legitimate|verify|scam)\b/i;

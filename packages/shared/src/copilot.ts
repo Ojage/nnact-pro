@@ -1,4 +1,5 @@
 import { z } from "zod";
+export type { CopilotSuggestionDTO, CopilotSuggestionWrite } from "./copilot.types.js";
 
 export const copilotSuggestionWriteSchema = z.object({
   jobId: z.string().uuid(),
@@ -36,5 +37,3 @@ export const copilotRejectRequestSchema = z.object({
   reason: z.string().trim().min(5).max(500),
 });
 
-export type CopilotSuggestionWrite = z.infer<typeof copilotSuggestionWriteSchema>;
-export type CopilotSuggestionDTO = z.infer<typeof copilotSuggestionDTOSchema>;

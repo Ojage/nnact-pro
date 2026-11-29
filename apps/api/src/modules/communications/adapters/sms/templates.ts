@@ -12,6 +12,8 @@ import {
   type TemplateVariables,
 } from "@nnact/shared";
 import { sendSms } from "./sms.js";
+import type { SmsTemplateVariables } from "./templates.types.js";
+export type { SmsTemplateVariables } from "./templates.types.js";
 
 export {
   SMS_TEMPLATE_CATALOG,
@@ -21,8 +23,6 @@ export {
   lookupSmsTemplate,
   renderSmsTemplate,
 };
-
-export type SmsTemplateVariables = Record<string, string | number | null | undefined>;
 
 /** Renders and sends a catalog SMS template as a single message. */
 export async function sendSmsTemplate(

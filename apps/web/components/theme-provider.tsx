@@ -7,8 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-
-type Theme = "dark" | "light";
+import type { Theme } from "./theme-provider.types";
 
 const ThemeContext = createContext<{
   theme: Theme;

@@ -21,6 +21,7 @@ import { notifyExpenseSubmittedToOffice } from "../../../communications/index.js
 import { validateOrgIds } from "../../application/finance-validate.js";
 import { saveFinanceReceipt, receiptPublicUrl } from "../storage/finance-files.js";
 import { budgetGuard } from "./budgets.js";
+import type { ExpenseRow } from "./expenses.types.js";
 
 const createBody = z.object({
   title: z.string().trim().min(1).max(200),
@@ -52,8 +53,6 @@ const patchBody = z.object({
 const transitionReason = z.object({
   reason: z.string().trim().min(1).max(2000),
 });
-
-type ExpenseRow = typeof expenses.$inferSelect;
 
 export async function hydrate(
   orgId: string,

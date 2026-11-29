@@ -2,6 +2,8 @@
 // Enforced so a draft can't be published, a rejected piece can't slip through,
 // etc.
 import type { ContentStatus } from "@nnact/shared";
+import type { ContentTransitionTarget } from "./content-status.types.js";
+export type { ContentTransitionTarget } from "./content-status.types.js";
 
 const TRANSITIONS: Record<ContentStatus, ContentStatus[]> = {
   DRAFT: ["IN_REVIEW", "PUBLISHING", "ARCHIVED"],
@@ -13,10 +15,6 @@ const TRANSITIONS: Record<ContentStatus, ContentStatus[]> = {
   ARCHIVED: ["DRAFT"],
   REJECTED: ["DRAFT", "IN_REVIEW"],
 } as unknown as Record<ContentStatus, ContentStatus[]>;
-
-// PUBLISHING_FAILED is a derived display state; we model the failure on channel
-// publications. Map any unknown target to a safe fallback.
-export type ContentTransitionTarget = ContentStatus | "FAILED_PUBLISH";
 
 export function canTransitionContent(from: ContentStatus, to: ContentTransitionTarget): boolean {
   if (from === to) return true;

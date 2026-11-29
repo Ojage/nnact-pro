@@ -2,6 +2,8 @@ import type { ISmsSender, SmsProvider } from "./types.js";
 import { SmsError } from "./types.js";
 import { etechKeysService } from "./etech-keys.js";
 import { etechKeysSettingsStore } from "./etech-keys-store.js";
+import type { SendTestSmsResult } from "./sms.types.js";
+export type { SendTestSmsResult } from "./sms.types.js";
 
 const providers: Record<SmsProvider, ISmsSender> = {
   etechkeys: etechKeysService,
@@ -44,12 +46,6 @@ export async function sendSms(
   await sender.sendSMS({ to, message, from: options?.from });
   // Fire a tick on the store so any DB-persisted provider state is read next send.
   if (!options?.provider) await etechKeysSettingsStore.resolve();
-}
-
-export interface SendTestSmsResult {
-  provider: SmsProvider;
-  id?: string;
-  creditsUsed?: number;
 }
 
 export async function sendTestSms(

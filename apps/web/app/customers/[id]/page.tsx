@@ -28,14 +28,9 @@ import { EditCustomerDialog } from "./edit-dialog";
 import { CustomerEquipment } from "./customer-equipment";
 import { CustomerServicePlans } from "./customer-service-plans";
 import { CustomerPortalLinks } from "./customer-portal-links";
+import type { TabId } from "./page.types";
+import { TABS } from "./tabs";
 
-const TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "jobs", label: "Jobs" },
-  { id: "portal", label: "Portal links" },
-  { id: "activity", label: "Activity" },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
 
 function CustomerDetail() {
   const params = useParams<{ id: string }>();

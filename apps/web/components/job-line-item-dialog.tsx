@@ -6,25 +6,8 @@ import { CURRENCY_CATALOG, formatMoney } from "@nnact/shared";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-
-export interface JobLineItemDraft {
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  unitCost: number;
-}
-
-interface JobLineItemDialogProps {
-  open: boolean;
-  mode: "add" | "edit";
-  initial?: JobLineItemDraft | null;
-  submitting?: boolean;
-  error?: string | null;
-  currency?: CurrencyCode;
-  defaultDescription?: string;
-  onClose: () => void;
-  onSubmit: (draft: JobLineItemDraft) => void;
-}
+import type { JobLineItemDialogProps } from "./job-line-item-dialog.types";
+export type { JobLineItemDraft } from "./job-line-item-dialog.types";
 
 const inputStep = (currency: CurrencyCode | undefined) =>
   CURRENCY_CATALOG[currency ?? "XAF"].minorUnits === 0 ? "1" : "0.01";

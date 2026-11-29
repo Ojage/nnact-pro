@@ -3,17 +3,8 @@ import { eq } from "drizzle-orm";
 import { db, whatsappConfigs } from "@nnact/db";
 import { decryptSecret } from "../../../marketing/index.js";
 import { getJson, postJson, TransportError, extractErrorDetail } from "../../../ai/index.js";
-
-export interface WhatsAppConfig {
-  orgId: string;
-  phoneNumberId: string;
-  businessAccountId: string | null;
-  accessToken: string;
-  appSecret: string;
-  verifyToken: string;
-  mediaRetentionDays: number;
-  source: "database" | "environment";
-}
+import type { DownloadedMedia, WhatsAppConfig } from "./whatsapp.types.js";
+export type { DownloadedMedia, WhatsAppConfig } from "./whatsapp.types.js";
 
 /** Database config wins; env vars are a safe fallback for single-org deployments. */
 export async function getWhatsappConfig(orgId: string): Promise<WhatsAppConfig | null> {
@@ -65,12 +56,6 @@ export function verifyWhatsappSignature(rawBody: Buffer, header: string | undefi
 }
 
 const GRAPH_API = (process.env.AGENT_WHATSAPP_GRAPH_VERSION ?? "v21.0").replace(/^\/+|\/+$/g, "");
-
-export interface DownloadedMedia {
-  buffer: Buffer;
-  contentType: string;
-  fileName: string | null;
-}
 
 /** Download from Meta into memory. Size is capped before the caller writes to private storage. */
 export async function downloadWhatsappMedia(mediaId: string, config: WhatsAppConfig): Promise<DownloadedMedia> {

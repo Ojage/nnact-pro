@@ -27,8 +27,8 @@ import {
 } from "@nnact/shared";
 import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import { patchOf } from "../../../../platform/validation/zod-patch.js";
+import type { PlanInsert } from "./service-plans.types.js";
 
-type PlanInsert = typeof servicePlans.$inferInsert;
 function planValues(orgId: string, data: Record<string, unknown>): PlanInsert {
   return { orgId, ...data } as unknown as PlanInsert;
 }

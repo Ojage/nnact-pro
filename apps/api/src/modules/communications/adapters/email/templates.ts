@@ -5,15 +5,8 @@
 // in the branded frame; purpose-built emails generate their own copy.
 
 import { emailShell, escapeHtml, textToHtml, EMAIL_HERO_URL, emailAssetUrl, type EmailCta } from "./layout.js";
-
-export interface EmailRender {
-  html: string;
-  text: string;
-}
-
-interface EnvDate {
-  env?: NodeJS.ProcessEnv;
-}
+import type { EmailRender, EnvDate, MarketingCampaignInput } from "./templates.types.js";
+export type { EmailRender, MarketingCampaignInput } from "./templates.types.js";
 
 const BRAND_MUTED = "#64748b";
 
@@ -204,17 +197,6 @@ export function renderReviewRequestEmailHtml(
   });
   const text = `${input.body}\n\nLeave a review here: ${input.reviewHref}\n\n${input.companyName}`;
   return { html, text };
-}
-
-// ── Marketing campaign templates ──────────────────────────────────────────
-
-export interface MarketingCampaignInput extends EnvDate {
-  companyName: string;
-  headline: string;
-  body: string;
-  cta: EmailCta;
-  ctaCaption?: string;
-  kicker?: string;
 }
 
 /** Hero-led promotional campaign email. */

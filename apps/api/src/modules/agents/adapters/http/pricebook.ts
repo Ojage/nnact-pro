@@ -13,6 +13,8 @@ import { db, priceBookCategories, priceBookItems, priceObservations, supplierBil
 import { AGENT_SCOPES, isAgentClaims, requireAgentScope, type AgentScope } from "@nnact/shared";
 import { appendEvent } from "../../application/office/events.js";
 import { matchItemByName } from "../../../price-book/index.js";
+import type { BillLineMatch, StaleItem } from "./pricebook.types.js";
+export type { BillLineMatch, StaleItem } from "./pricebook.types.js";
 
 const AGENT = "pricebook-agent";
 const LOOKBACK_DAYS = 120;
@@ -30,23 +32,6 @@ async function agentClaims(req: FastifyRequest, reply: FastifyReply, scope: Agen
     return null;
   }
   return claims;
-}
-
-export interface StaleItem {
-  itemId: string;
-  name: string;
-  category: string;
-  freshnessDays: number;
-  lastObservedAt: string | null;
-  daysStale: number | null;
-}
-
-export interface BillLineMatch {
-  itemId: string;
-  billLineId: string;
-  description: string;
-  unitPriceCents: number;
-  issueDate: string;
 }
 
 /** Items whose newest confirmed price is older than their category allows, or that have none. */

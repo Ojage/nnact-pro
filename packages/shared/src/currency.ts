@@ -1,3 +1,6 @@
+import type { CurrencyCode, CurrencyInfo } from "./currency.types.js";
+export type { CurrencyCode, CurrencyInfo } from "./currency.types.js";
+
 // Currency support shared by api, web, and mobile.
 // Values are held as integer cents; each catalog entry describes how to render them.
 
@@ -19,20 +22,6 @@ export const CURRENCY_CODES = [
   "CNY",
   "JPY",
 ] as const;
-
-export type CurrencyCode = (typeof CURRENCY_CODES)[number];
-
-export interface CurrencyInfo {
-  code: CurrencyCode;
-  /** Preferred display symbol (not necessarily ISO 4217). */
-  symbol: string;
-  /** Human-readable name. */
-  name: string;
-  /** Locale used for digit grouping and decimals. */
-  locale: string;
-  /** Decimals normally shown for the currency (XAF / XOF / JPY / KES = 0). */
-  minorUnits: number;
-}
 
 export const CURRENCY_CATALOG: Record<CurrencyCode, CurrencyInfo> = {
   XAF: { code: "XAF", symbol: "FCFA", name: "Central African CFA franc", locale: "fr-CM", minorUnits: 0 },

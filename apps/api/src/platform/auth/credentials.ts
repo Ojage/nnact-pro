@@ -1,6 +1,8 @@
 import { scrypt, randomBytes, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { AUTH_AUDIENCES, type AgentJwtClaims } from "@nnact/shared";
+import type { CustomerJwtClaims, StaffJwtClaims } from "./credentials.types.js";
+export type { CustomerJwtClaims, JwtClaims, StaffJwtClaims } from "./credentials.types.js";
 
 const scryptAsync = promisify(scrypt);
 const KEYLEN = 64;
@@ -19,25 +21,6 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const derived = (await scryptAsync(password, salt, KEYLEN)) as Buffer;
   return derived.length === expected.length && timingSafeEqual(derived, expected);
 }
-
-export interface StaffJwtClaims {
-  aud: typeof AUTH_AUDIENCES.staff;
-  userId: string;
-  orgId: string;
-  role: string;
-  name?: string;
-  email?: string;
-  mustChangePassword?: boolean;
-}
-
-export interface CustomerJwtClaims {
-  aud: typeof AUTH_AUDIENCES.customer;
-  accountId: string;
-  name?: string;
-  email?: string;
-}
-
-export type JwtClaims = StaffJwtClaims;
 
 export function isStaffClaims(claims: unknown): claims is StaffJwtClaims {
   if (!claims || typeof claims !== "object") return false;

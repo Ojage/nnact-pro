@@ -19,14 +19,7 @@ import {
   useRejectDraftJobMutation,
   type DraftJobDTO,
 } from "@/lib/redux/api";
-
-interface DraftFields {
-  [key: string]: string;
-  title: string;
-  description: string;
-  serviceAddress: string;
-  preferredTime: string;
-}
+import type { DraftFields } from "./page.types";
 
 function confidenceVariant(value?: number | null) {
   if (value == null) return "draft" as const;

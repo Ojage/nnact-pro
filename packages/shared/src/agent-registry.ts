@@ -1,3 +1,6 @@
+import type { AgentDefinition, AgentDefinitionInput, AgentId, AgentScope } from "./agent-registry.types.js";
+export type { AgentAutonomyTier, AgentDefinition, AgentId, AgentScope, AgentStage } from "./agent-registry.types.js";
+
 export const AGENT_SCOPES = {
   draftJobsCreate: "draft-jobs:create",
   jobsRead: "jobs:read",
@@ -20,8 +23,6 @@ export const AGENT_SCOPES = {
   agentRunsWrite: "agent-runs:write",
 } as const;
 
-export type AgentScope = (typeof AGENT_SCOPES)[keyof typeof AGENT_SCOPES];
-
 export const AGENT_ID = {
   intake: "intake-agent",
   quoting: "quoting-agent",
@@ -33,8 +34,6 @@ export const AGENT_ID = {
   payments: "payments-agent",
 } as const;
 
-export type AgentId = (typeof AGENT_ID)[keyof typeof AGENT_ID];
-
 export const AGENT_IDS = Object.values(AGENT_ID) as AgentId[];
 
 export const AGENT_AUTONOMY_TIERS = {
@@ -44,30 +43,8 @@ export const AGENT_AUTONOMY_TIERS = {
   T3: "T3",
 } as const;
 
-export type AgentAutonomyTier = (typeof AGENT_AUTONOMY_TIERS)[keyof typeof AGENT_AUTONOMY_TIERS];
-
 /** Delivery stage. Only `live` agents run; the others are shown as vacant offices. */
 export const AGENT_STAGES = ["live", "building", "planned"] as const;
-
-export type AgentStage = (typeof AGENT_STAGES)[number];
-
-interface AgentDefinitionInput {
-  id: AgentId;
-  displayName: string;
-  scopes: readonly AgentScope[];
-  tier: AgentAutonomyTier;
-  taskLabels: readonly string[];
-  costCapEnv: string;
-  featureFlagKey: string;
-  never: readonly string[];
-  stage: AgentStage;
-}
-
-export interface AgentDefinition extends AgentDefinitionInput {
-  autonomyTier: AgentAutonomyTier;
-  tasks: readonly string[];
-  neverList: readonly string[];
-}
 
 function defineAgent(input: AgentDefinitionInput): AgentDefinition {
   return { ...input, autonomyTier: input.tier, tasks: input.taskLabels, neverList: input.never };

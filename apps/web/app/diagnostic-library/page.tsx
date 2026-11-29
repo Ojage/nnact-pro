@@ -39,6 +39,7 @@ import { LimitedTextarea } from "@/components/ui/limited-textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/components/ui/utils";
+import type { StepFormState } from "./page.types";
 
 // ── Shared helpers ────────────────────────────────────────────────────
 
@@ -329,37 +330,6 @@ function WorkflowForm({
       </div>
     </form>
   );
-}
-
-// ── Step editor (create + edit) ────────────────────────────────────────
-
-interface StepFormState {
-  stepKey: string;
-  publicLabel: string;
-  stepType: string;
-  mode: string;
-  purpose: string;
-  safetyState: string;
-  powerState: string;
-  powerStateCustom: string;
-  operatingCondition: string;
-  operatingConditionCustom: string;
-  meterMode: string;
-  meterModeCustom: string;
-  point1Label: string;
-  point1Endpoint: string;
-  point2Label: string;
-  point2Endpoint: string;
-  connector: string;
-  pin: string;
-  wireColor: string;
-  expectedText: string;
-  unit: string;
-  unitCustom: string;
-  passInterpretation: string;
-  failInterpretation: string;
-  accessibilityNote: string;
-  validationStatus: string;
 }
 
 function emptyStepForm(): StepFormState {

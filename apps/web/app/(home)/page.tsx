@@ -6,6 +6,7 @@ import { JobStatusBadge } from "@/components/status-badge";
 import { SponsorSlot } from "@/components/sponsor-slot";
 import { Welcome } from "@/components/home/welcome";
 import { RouteFirst } from "@/components/home/route-first";
+import type { SearchParams } from "./page.types";
 
 const panel = "min-w-0 rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-panel)]";
 
@@ -15,8 +16,6 @@ function sessionTone(status: string) {
   if (["diagnosed", "completed"].includes(status)) return "bg-green/10 text-green";
   return "bg-blue/10 text-blue";
 }
-
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function TodayPage({ searchParams }: { searchParams?: SearchParams }) {
   const params = (await searchParams) ?? {};

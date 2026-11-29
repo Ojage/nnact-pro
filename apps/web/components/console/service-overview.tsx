@@ -8,9 +8,8 @@ import { ChevronRight } from "lucide-react";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { cn } from "@/lib/utils";
 import { focusRing } from "./styles";
-
-export type QuickAction = { label: string; href: string; icon: LucideIcon };
-export type LearnLink = { label: string; href?: string; onClick?: () => void };
+import type { LearnLink, ProductTile, QuickAction, ResourceRow } from "./service-overview.types";
+export type { LearnLink, ProductTile, QuickAction, ResourceRow } from "./service-overview.types";
 
 const chip =
   "inline-flex h-9 items-center gap-2 rounded-[8px] border border-[var(--shell-border)] px-3 text-sm font-medium text-fg no-underline transition-colors hover:border-[var(--shell-accent-bar)] hover:bg-[var(--shell-tint)] hover:no-underline " +
@@ -150,8 +149,6 @@ export function ServiceOverviewHero({
   );
 }
 
-export type ProductTile = { href: string; icon: LucideIcon; name: string; description: string; meta?: string };
-
 /** The section's sub-pages as product tiles, the way GCP lists a service's features. */
 export function ProductTiles({ title = "Products in this section", tiles }: { title?: string; tiles: ProductTile[] }) {
   const id = useId();
@@ -185,8 +182,6 @@ export function ProductTiles({ title = "Products in this section", tiles }: { ti
     </section>
   );
 }
-
-export type ResourceRow = { id: string; href: string; primary: string; secondary?: ReactNode; trailing?: ReactNode; status?: ReactNode };
 
 /** Compact list of recent / attention items inside a panel. */
 export function ResourceList({ rows, empty }: { rows: ResourceRow[]; empty: string }) {

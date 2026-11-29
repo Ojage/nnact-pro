@@ -11,16 +11,7 @@ import { FormSelect } from "@/components/ui/form-select";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface EquipmentForm {
-  type: string;
-  make: string;
-  model: string;
-  serialNumber: string;
-  installDate: string;
-  warrantyExpiry: string;
-  notes: string;
-}
+import type { EquipmentForm } from "./customer-equipment.types";
 
 const EQUIPMENT_TYPES = ["furnace", "ac_unit", "water_heater", "heat_pump", "boiler", "other"];
 

@@ -1,21 +1,7 @@
 // Prospect discovery — lawful sources only; never invent contact emails.
 
-import type { GrowthProspectSource } from "@nnact/shared";
-
-export interface DiscoveryFitInput {
-  sectorSlug?: string;
-  city?: string;
-  country?: string;
-  industry?: string;
-  equipmentNeeds?: string;
-  companyName: string;
-}
-
-export interface DiscoveryFitResult {
-  score: number;
-  summary: string;
-  evidence: { type: string; detail: string }[];
-}
+import type { CsvProspectRow, DiscoveryFitInput, DiscoveryFitResult } from "./discovery.types.js";
+export type { CsvProspectRow, DiscoveryFitInput, DiscoveryFitResult } from "./discovery.types.js";
 
 const SECTOR_KEYWORDS: Record<string, string[]> = {
   hotels: ["hotel", "hospitality", "lodging", "guest"],
@@ -61,20 +47,6 @@ export function scoreProspectFit(input: DiscoveryFitInput): DiscoveryFitResult {
       : `Fit score ${score}; add industry or equipment notes to strengthen evidence.`,
     evidence,
   };
-}
-
-export interface CsvProspectRow {
-  companyName: string;
-  email?: string;
-  phone?: string;
-  city?: string;
-  country?: string;
-  industry?: string;
-  equipmentNeeds?: string;
-  sectorSlug?: string;
-  websiteDomain?: string;
-  contactLabel?: string;
-  source?: GrowthProspectSource;
 }
 
 export function parseCsvProspects(text: string): CsvProspectRow[] {

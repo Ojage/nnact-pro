@@ -7,19 +7,10 @@ import { detectLanguage, detectSafetyFlags, notifySafetyFlag } from "../../appli
 import { storeAgentMedia } from "../storage/media-storage.js";
 import { downloadWhatsappMedia, getWhatsappConfig, verifyWhatsappSignature } from "../whatsapp/whatsapp.js";
 import type { AgentMessageMediaRef } from "@nnact/db";
+import type { WhatsAppMessage } from "./whatsapp-webhook.types.js";
 
 const orgParam = z.string().uuid();
 const MAX_PER_SENDER_PER_HOUR = 20;
-
-interface WhatsAppMessage {
-  id?: string;
-  from?: string;
-  timestamp?: string;
-  type?: string;
-  text?: { body?: string };
-  image?: { id?: string; caption?: string; mime_type?: string };
-  audio?: { id?: string; mime_type?: string };
-}
 
 /** Meta sends the same event on retries: dedupe on the WhatsApp message id. */
 export async function whatsappWebhookRoutes(app: FastifyInstance) {

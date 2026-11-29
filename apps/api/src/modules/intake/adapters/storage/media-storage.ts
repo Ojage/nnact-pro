@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import type { StoredAgentMedia } from "./media-storage.types.js";
+export type { StoredAgentMedia } from "./media-storage.types.js";
 
 const MAX_BYTES = 25 * 1024 * 1024;
 
@@ -36,12 +38,6 @@ function extensionFor(contentType: string): string {
     "audio/webm": "webm",
   };
   return map[contentType.split(";")[0]?.trim().toLowerCase() ?? ""] ?? "bin";
-}
-
-export interface StoredAgentMedia {
-  objectKey: string;
-  byteSize: number;
-  sha256: string;
 }
 
 export async function storeAgentMedia(input: {

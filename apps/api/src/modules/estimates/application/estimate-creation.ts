@@ -1,25 +1,10 @@
 import { sql } from "drizzle-orm";
-import {
-  db,
-  estimateOptionLineItems,
-  estimateOptions,
-  estimates,
-  jobs,
-  orgs,
-} from "@nnact/db";
+import { estimateOptionLineItems, estimateOptions, estimates, jobs, orgs } from "@nnact/db";
 import { mergeBusinessSettings } from "@nnact/shared";
 import { defaultEstimateExpiresAt, estimateNumber } from "../domain/estimates.js";
 import { buildPricingSnapshot } from "../../invoicing/index.js";
-
-type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
-
-export interface EstimateCreationLine {
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  unitCost?: number;
-  unit?: string | null;
-}
+import type { EstimateCreationLine, Tx } from "./estimate-creation.types.js";
+export type { EstimateCreationLine } from "./estimate-creation.types.js";
 
 /**
  * The single creation path for customer-facing estimates. Quote approval

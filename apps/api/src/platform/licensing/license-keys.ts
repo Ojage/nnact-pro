@@ -8,6 +8,8 @@ import {
   verify as cryptoVerify,
 } from "node:crypto";
 import { z } from "zod";
+import type { SupportEntitlement, VerificationResult } from "./license-keys.types.js";
+export type { SupportEntitlement, VerificationFailure, VerificationResult, VerificationSuccess } from "./license-keys.types.js";
 
 const TOKEN_PREFIX = "ofp1";
 const DEFAULT_CLOCK_SKEW_MS = 5 * 60 * 1000;
@@ -25,22 +27,6 @@ export const supportEntitlementSchema = z
     features: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
   })
   .strict();
-
-export type SupportEntitlement = z.infer<typeof supportEntitlementSchema>;
-
-export interface VerificationSuccess {
-  valid: true;
-  payload: SupportEntitlement;
-  keyFingerprint: string;
-}
-
-export interface VerificationFailure {
-  valid: false;
-  reason: string;
-  keyFingerprint?: string;
-}
-
-export type VerificationResult = VerificationSuccess | VerificationFailure;
 
 function encode(value: string | Buffer) {
   return Buffer.from(value).toString("base64url");

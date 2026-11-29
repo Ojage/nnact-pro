@@ -1,9 +1,7 @@
 import { createHmac } from "node:crypto";
-import {
-  AUTH_AUDIENCES,
-  SAFETY_TERMS,
-  type AgentScope,
-} from "@nnact/shared";
+import { AUTH_AUDIENCES, SAFETY_TERMS } from "@nnact/shared";
+import type { AgentTokenInput } from "./helpers.types.js";
+export type { AgentTokenInput } from "./helpers.types.js";
 
 const FORBIDDEN_PRICE_KEYS = new Set([
   "price",
@@ -76,16 +74,6 @@ export function quotePrompt(input: {
 
 function base64url(value: string | Buffer): string {
   return Buffer.from(value).toString("base64url");
-}
-
-export interface AgentTokenInput {
-  orgId: string;
-  agentId: string;
-  legacyAgentId: string;
-  scopes: AgentScope[];
-  secret?: string;
-  now?: number;
-  ttlSeconds?: number;
 }
 
 export function createAgentToken(input: AgentTokenInput): string {

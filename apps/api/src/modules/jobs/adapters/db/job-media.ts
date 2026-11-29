@@ -3,28 +3,13 @@ import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { Transform, type Readable } from "node:stream";
+import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { eq, and } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { db, jobs, photos } from "@nnact/db";
-
-export interface PhotoRecord {
-  id: string;
-  orgId: string;
-  jobId: string;
-  objectKey: string;
-  contentType: string;
-  fileName: string | null;
-  fileSize: number | null;
-  uploadedAt: Date;
-  createdAt: Date;
-}
-
-export interface SavePhotoInput {
-  stream: Readable;
-  filenameHint?: string | null;
-}
+import type { OrgBrandingAsset, PhotoRecord, SavePhotoInput } from "./job-media.types.js";
+export type { OrgBrandingAsset, PhotoRecord, SavePhotoInput } from "./job-media.types.js";
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",
@@ -63,8 +48,6 @@ function safePathSegment(value: string) {
   if (!value || basename(value) !== value) throw httpError(400, "invalid organization id");
   return value;
 }
-
-export type OrgBrandingAsset = "logo" | "signature" | "stamp";
 
 async function saveOrgBrandingAsset(
   orgId: string,

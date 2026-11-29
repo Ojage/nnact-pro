@@ -18,9 +18,7 @@ import {
   isValidCameroonMobile,
   normalizePhone,
 } from "@nnact/shared";
-
-type LoginMode = "password" | "otp";
-type OtpStage = "phone" | "code";
+import type { LoginMode, OtpStage } from "./page.types";
 
 const OTP_DIGITS = 6;
 const RESEND_COOLDOWN_SECONDS = 60;

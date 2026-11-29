@@ -7,26 +7,13 @@ import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { Transform, type Readable } from "node:stream";
+import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileTypeFromBuffer } from "file-type";
 import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import { verifiedClaims } from "../../../../platform/auth/authorization.js";
-
-export interface SaveFinanceReceiptInput {
-  stream: Readable;
-  filenameHint?: string | null;
-}
-
-interface FinanceReceiptRecord {
-  fileId: string;
-  orgId: string;
-  objectKey: string;
-  contentType: string;
-  fileName: string | null;
-  fileSize: number;
-  uploadedAt: string;
-}
+import type { FinanceReceiptRecord, SaveFinanceReceiptInput } from "./finance-files.types.js";
+export type { SaveFinanceReceiptInput } from "./finance-files.types.js";
 
 const ALLOWED_MIME = new Set([
   "image/jpeg",

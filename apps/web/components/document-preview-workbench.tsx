@@ -6,19 +6,8 @@ import { FormSelect } from "@/components/ui/form-select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
-
-export interface DocumentPreviewVariant {
-  id: string;
-  label: string;
-  html: string;
-}
-
-export interface DocumentPreviewItem {
-  id: string;
-  label: string;
-  html: string;
-  variants?: DocumentPreviewVariant[];
-}
+import type { DocumentPreviewItem } from "./document-preview-workbench.types";
+export type { DocumentPreviewItem, DocumentPreviewVariant } from "./document-preview-workbench.types";
 
 export function DocumentPreviewWorkbench({
   documents,

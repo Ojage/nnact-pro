@@ -21,30 +21,11 @@
 import { eq, inArray, lte, or, and, sql } from "drizzle-orm";
 import { db, growthCampaigns } from "@nnact/db";
 import { runCampaignSend } from "./outbound.js";
+import type { SchedulerResult, StartedScheduler, TickOptions } from "./scheduler.types.js";
+export type { SchedulerResult, StartedScheduler, TickOptions } from "./scheduler.types.js";
 
 /** Arbitrary but stable key so only this scheduler contends for this lock. */
 const ADVISORY_LOCK_KEY = 8_147_230_551_002_001n;
-
-export interface SchedulerResult {
-  ranCampaigns: number;
-  sent: number;
-  suppressed: number;
-  blocked: number;
-  skipped: number;
-  failed: number;
-  /** Campaigns that were due but refused, with the reason. */
-  refusals: { campaignId: string; code: string; message: string }[];
-  /** True when another replica held the lock and this tick did nothing. */
-  lockUnavailable: boolean;
-}
-
-export interface TickOptions {
-  /** Per-campaign recipient budget for this tick. */
-  limit?: number;
-  now?: Date;
-  /** Maximum campaigns to process in one tick. */
-  maxCampaigns?: number;
-}
 
 /** Returns the org ids that have a campaign due to run. */
 export async function findDueCampaigns(now: Date, maxCampaigns: number) {
@@ -131,10 +112,6 @@ export async function tickGrowthCampaigns(options: TickOptions = {}): Promise<Sc
   } finally {
     await db.execute(sql`select pg_advisory_unlock(${ADVISORY_LOCK_KEY}::bigint)`);
   }
-}
-
-export interface StartedScheduler {
-  stop: () => void;
 }
 
 /**

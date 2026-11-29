@@ -31,7 +31,7 @@ import {
   customerSupportRequests,
   customerNotificationReads,
 } from "@nnact/db";
-import { formatMoney, mergeBusinessSettings, validatePasswordStrength, type CurrencyCode } from "@nnact/shared";
+import { formatMoney, mergeBusinessSettings, validatePasswordStrength } from "@nnact/shared";
 import { hashPassword, verifyPassword, isCustomerClaims, type CustomerJwtClaims } from "../../../../platform/auth/credentials.js";
 import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/http/rate-limit.js";
 import { revokeAllRefreshTokens } from "../../../../platform/auth/refresh-tokens.js";
@@ -39,6 +39,7 @@ import { safeEmitActivity } from "../../../../platform/audit/activities.js";
 import { safeNotifyUser } from "../../../communications/index.js";
 import { ensureEstimateDocument, ensureInvoiceDocument } from "../../../documents/index.js";
 import { getPhotoFile } from "../../../jobs/index.js";
+import type { CustomerContext, PortalNotification } from "./customer-portal.types.js";
 
 const propertyBody = z.object({
   address: z.string().trim().min(3).max(300),
@@ -93,15 +94,6 @@ const writeRateLimit = createFixedWindowRateLimit({
   windowMs: 60 * 60 * 1000,
   key: (request: FastifyRequest) => `${requestIpKey(request)}:customer-portal-write`,
 });
-
-type CustomerContext = {
-  claims: CustomerJwtClaims;
-  account: typeof customerAccounts.$inferSelect;
-  link: typeof customerAccountLinks.$inferSelect;
-  customer: typeof customers.$inferSelect;
-  org: typeof orgs.$inferSelect;
-  currency: CurrencyCode;
-};
 
 function iso(value: Date | string | null | undefined): string | null {
   if (!value) return null;
@@ -551,16 +543,6 @@ async function loadPlanRows(ctx: CustomerContext) {
   const plans = await Promise.all(rows.map((row) => loadPlanRow(ctx, row.id)));
   return plans.filter((plan): plan is NonNullable<typeof plan> => plan !== null);
 }
-
-type PortalNotification = {
-  id: string;
-  kind: string;
-  title: string;
-  body: string | null;
-  link: string | null;
-  createdAt: string;
-  read: boolean;
-};
 
 async function buildNotifications(ctx: CustomerContext): Promise<PortalNotification[]> {
   const [invoiceRows, estimateRows, appointmentRows, visitRows, supportRows, reviewRows, reads] = await Promise.all([

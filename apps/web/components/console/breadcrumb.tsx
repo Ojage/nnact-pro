@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
-
-export type Crumb = { label: string; href?: string };
+import type { Crumb } from "./breadcrumb.types";
+export type { Crumb } from "./breadcrumb.types";
 
 /** Console breadcrumb: ancestors are links, the last item is the current page. */
 export function Breadcrumb({ items }: { items: Crumb[] }) {

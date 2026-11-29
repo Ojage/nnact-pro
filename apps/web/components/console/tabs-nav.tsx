@@ -3,8 +3,8 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { cn } from "@/lib/utils";
-
-export type TabItem<Id extends string = string> = { id: Id; label: string; count?: number };
+import type { TabItem } from "./tabs-nav.types";
+export type { TabItem } from "./tabs-nav.types";
 
 /**
  * Read the current ?tab= value, falling back to the first tab. Needs a

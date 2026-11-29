@@ -11,15 +11,7 @@
 // agent_runs rows (task names are real, content is fake and marked simulated).
 import { createHmac, randomUUID } from "node:crypto";
 import { AGENT_IDS, AGENT_REGISTRY, AGENT_SCOPES, type AgentId } from "@nnact/shared";
-
-interface Options {
-  apiUrl: string;
-  orgId: string | null;
-  once: boolean;
-  speed: number;
-  errorRate: number;
-  includePlanned: boolean;
-}
+import type { Options, Script } from "./agent-office-simulator.types.js";
 
 function parseOptions(argv: string[]): Options {
   const options: Options = {
@@ -59,12 +51,6 @@ function agentToken(agentId: AgentId, orgId: string): string {
   });
   const signature = createHmac("sha256", secret).update(`${header}.${payload}`).digest("base64url");
   return `${header}.${payload}.${signature}`;
-}
-
-interface Script {
-  task: string;
-  label: string;
-  steps: Array<{ name: string; label: string; summary?: string; fields?: Record<string, unknown> }>;
 }
 
 const SCRIPTS: Record<AgentId, Script[]> = {

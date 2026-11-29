@@ -1,20 +1,5 @@
-// Read-only Explee import adapter — preview or import prospects without write-back.
-
-export interface ExpleeProspectRow {
-  companyName: string;
-  email?: string;
-  phone?: string;
-  websiteDomain?: string;
-  industry?: string;
-  city?: string;
-  notes?: string;
-}
-
-export interface ExpleeFetchResult {
-  rows: ExpleeProspectRow[];
-  source: "api" | "fixture" | "unconfigured";
-  error?: string;
-}
+import type { ExpleeFetchResult, ExpleeProspectRow } from "./explee-import.types.js";
+export type { ExpleeFetchResult, ExpleeProspectRow } from "./explee-import.types.js";
 
 /** Fetches read-only prospect rows from Explee when configured. */
 export async function fetchExpleeProspects(env: NodeJS.ProcessEnv = process.env): Promise<ExpleeFetchResult> {

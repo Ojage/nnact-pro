@@ -28,9 +28,7 @@ import {
 } from "../components/ui";
 import { fonts, spacing, type Palette } from "../theme";
 import type { AppSearchFonts } from "@nnact/mobile-ui";
-
-type ActivityTab = "overview" | "estimates" | "billing" | "history";
-type ToastNotice = { tone: "success" | "error" | "warning"; title: string; message?: string };
+import type { ActivityTab, ToastNotice } from "./ActivityScreen.types";
 
 async function withFreshSession<T>(
   session: StoredCustomerSession,

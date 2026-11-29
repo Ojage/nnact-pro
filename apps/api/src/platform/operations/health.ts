@@ -4,25 +4,8 @@ import { createConnection } from "node:net";
 import { join } from "node:path";
 import { sql, type SQL } from "drizzle-orm";
 import { db } from "@nnact/db";
-
-type ComponentStatus = "ok" | "failed" | "skipped";
-type ComponentName = "postgres" | "uploads" | "migrations" | "redis";
-
-export type HealthProbe = () => Promise<void>;
-
-export interface HealthProbes {
-  postgres: HealthProbe;
-  uploads: HealthProbe;
-  migrations: HealthProbe;
-  redis?: HealthProbe;
-}
-
-export type HealthSqlExecutor = (query: SQL) => Promise<unknown>;
-
-export interface HealthReport {
-  ok: boolean;
-  components: Record<ComponentName, ComponentStatus>;
-}
+import type { ComponentStatus, HealthProbe, HealthProbes, HealthReport, HealthSqlExecutor } from "./health.types.js";
+export type { HealthProbe, HealthProbes, HealthReport, HealthSqlExecutor } from "./health.types.js";
 
 const MIN_TIMEOUT_MS = 100;
 const MAX_TIMEOUT_MS = 10_000;

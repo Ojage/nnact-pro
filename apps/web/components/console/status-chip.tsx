@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import { Ban, CheckCircle2, CircleDashed, CircleDot, Clock, Info, Loader, Send, TriangleAlert, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export type ChipTone = "success" | "info" | "warning" | "danger" | "neutral" | "progress";
+import type { ChipTone } from "./status-chip.types";
+export type { ChipTone } from "./status-chip.types";
 
 const TONE_INK: Record<ChipTone, string> = {
   success: "text-[var(--console-success-fg)]",

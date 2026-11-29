@@ -1,14 +1,7 @@
 import { resolveSmtpConfig } from "../../communications/index.js";
 import { isColdSendingEnabled, resolveColdTransportConfig } from "../domain/transport-policy.js";
-
-export type ReadinessLevel = "ok" | "warn" | "blocked";
-
-export interface EnvReadinessItem {
-  id: string;
-  level: ReadinessLevel;
-  label: string;
-  detail: string;
-}
+import type { EnvReadinessItem } from "./env-readiness.types.js";
+export type { EnvReadinessItem, ReadinessLevel } from "./env-readiness.types.js";
 
 /** Non-secret deployment checklist for Growth & core mail (owner ops view). */
 export function getGrowthDeploymentReadiness(env: NodeJS.ProcessEnv = process.env): EnvReadinessItem[] {

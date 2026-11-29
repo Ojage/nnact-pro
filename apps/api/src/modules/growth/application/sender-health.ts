@@ -1,18 +1,7 @@
 import { and, count, countDistinct, eq, gte, isNotNull, or } from "drizzle-orm";
 import { db, growthCampaignRecipients, growthOutboundMessages, growthSenderIdentities } from "@nnact/db";
-
-export interface SenderHealthRow {
-  senderId: string;
-  displayName: string;
-  email: string;
-  verificationState: string;
-  coldApproved: boolean;
-  sent30d: number;
-  failed30d: number;
-  blocked30d: number;
-  bounceSignals: number;
-  alerts: string[];
-}
+import type { SenderHealthRow } from "./sender-health.types.js";
+export type { SenderHealthRow } from "./sender-health.types.js";
 
 export async function computeSenderHealth(orgId: string): Promise<SenderHealthRow[]> {
   const since = new Date(Date.now() - 30 * 86_400_000);

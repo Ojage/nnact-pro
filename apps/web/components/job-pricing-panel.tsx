@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { CurrencyCode, JobDTO } from "@nnact/shared";
+import type { CurrencyCode } from "@nnact/shared";
 import { CURRENCY_CATALOG, formatMoney, isCurrencyCode } from "@nnact/shared";
 import { api } from "@/lib/api";
 import {
@@ -24,12 +24,7 @@ import { Input } from "@/components/ui/input";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { InvoiceStatusBadge } from "@/components/status-badge";
 import { JobLineItemDialog, type JobLineItemDraft } from "@/components/job-line-item-dialog";
-
-interface JobPricingPanelProps {
-  job: JobDTO;
-}
-
-type LineModal = { mode: "add"; description?: string } | { mode: "edit"; lineId: string; draft: JobLineItemDraft } | null;
+import type { JobPricingPanelProps, LineModal } from "./job-pricing-panel.types";
 
 const moneyStep = (currency: CurrencyCode) =>
   CURRENCY_CATALOG[currency].minorUnits === 0 ? "1" : "0.01";

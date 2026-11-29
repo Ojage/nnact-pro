@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { ConnectionDTO } from "@/lib/redux/api";
 import { ChannelLogo } from "@/components/channel-logo";
 import { cn } from "@/lib/utils";
+import type { PageOption, StatusView } from "./page.types";
 
 const CHANNEL_INFO: Record<string, { label: string; blurb: string }> = {
   WEBSITE: { label: "Website", blurb: "Your NNACT Webapp blog — always available, no auth required." },
@@ -16,13 +17,6 @@ const CHANNEL_INFO: Record<string, { label: string; blurb: string }> = {
   FACEBOOK: { label: "Facebook", blurb: "Publish to your Facebook business page." },
   INSTAGRAM: { label: "Instagram", blurb: "Publish to Instagram via the Meta Graph API." },
 };
-
-/**
- * Status is a lifecycle state, not a queue name: the raw enum read "CONNECTED"
- * / "DISCONNECTED" in caps, which is both ugly and ambiguous next to a channel
- * that is authenticated but not yet pointed at a Page.
- */
-type StatusView = { label: string; dot: string; text: string; chip: string };
 
 const STATUS: Record<string, StatusView> = {
   CONNECTED: {
@@ -68,15 +62,6 @@ function capabilityLine(conn?: ConnectionDTO): string | null {
   ].filter(Boolean);
   if (kinds.length === 0) return null;
   return `${kinds.join(" · ")}${caps.supportsScheduling ? " · Scheduled" : ""}`;
-}
-
-
-interface PageOption {
-  id: string;
-  name: string;
-  picture?: string | null;
-  canPublish: boolean;
-  tasks?: string[];
 }
 
 function pageOptions(conn?: ConnectionDTO): PageOption[] {

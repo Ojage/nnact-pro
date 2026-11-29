@@ -1,3 +1,6 @@
+import type { EtechKeysConfig, EtechKeysSettingsRow } from "./etech-keys-config.types.js";
+export type { EtechKeysConfig, EtechKeysSettingsRow } from "./etech-keys-config.types.js";
+
 /**
  * Configuration for the EtechKeys SMS provider.
  * Persisted in the `etech_keys_settings` table with environment-variable
@@ -14,31 +17,6 @@
  */
 export function normalizeEtechKeysBaseUrl(url: string): string {
   return url.trim().replace(/\/+$/, "").replace(/\/api\/v1$/, "");
-}
-
-export interface EtechKeysConfig {
-  baseUrl: string;
-  legacyBaseUrl: string;
-  username?: string;
-  password?: string;
-  apiKey?: string;
-  senderId?: string;
-  isActive: boolean;
-}
-
-export interface EtechKeysSettingsRow {
-  id: string;
-  name: string;
-  baseUrl: string;
-  legacyBaseUrl: string;
-  username: string | null;
-  password: string | null;
-  apiKey: string | null;
-  senderId: string | null;
-  isActive: boolean;
-  providerType: string;
-  createdAt: Date;
-  updatedAt: Date;
 }
 
 export function defaultEtechKeysConfig(): EtechKeysConfig {

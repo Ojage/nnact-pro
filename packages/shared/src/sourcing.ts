@@ -1,4 +1,5 @@
 import { z } from "zod";
+export type { SourcingCandidate, SourcingSuggestionDTO, SourcingSuggestionWrite } from "./sourcing.types.js";
 
 export const sourcingSuggestionLineWriteSchema = z.object({
   itemId: z.string().uuid(),
@@ -64,10 +65,6 @@ export const sourcingSuggestionDTOSchema = z.object({
   missingInformation: z.array(z.string()),
   createdAt: z.string(),
 });
-
-export type SourcingSuggestionWrite = z.infer<typeof sourcingSuggestionWriteSchema>;
-export type SourcingSuggestionDTO = z.infer<typeof sourcingSuggestionDTOSchema>;
-export type SourcingCandidate = z.infer<typeof sourcingCandidateSchema>;
 
 export const sourcingOutcomeRequestSchema = z.object({
   state: z.enum(["accepted", "changed", "ignored"]),

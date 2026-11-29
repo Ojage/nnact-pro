@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { card, cardHead, cardTitle } from "./styles";
+import type { Fact } from "./panel.types";
+export type { Fact } from "./panel.types";
 
 /** A framed console card with a titled header bar and optional header actions. */
 export function Panel({
@@ -42,8 +44,6 @@ export function Panel({
     </section>
   );
 }
-
-export type Fact = [term: string, value: ReactNode];
 
 /** Key-value rows in the console "Details" style. Empty values show an em dash. */
 export function Facts({ rows, termWidth = "10rem" }: { rows: Fact[]; termWidth?: string }) {

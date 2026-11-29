@@ -7,16 +7,10 @@ import type {
   EstimateConversionReport,
   RevenueTrendPoint,
 } from "@nnact/shared";
+import type { ArInvoiceLike, EstimateLike, PaymentLike } from "./report-math.types.js";
+export type { ArInvoiceLike, EstimateLike, PaymentLike } from "./report-math.types.js";
 
 export const AR_AGING_LABELS: ArAgingBucketLabel[] = ["current", "1-30", "31-60", "61-90", "90+"];
-
-export interface ArInvoiceLike {
-  total: number;
-  paid: number;
-  /** Invoice issue/sent anchor; when null the invoice ages from `createdAt`. */
-  dueAt?: Date | string | null;
-  createdAt?: Date | string | null;
-}
 
 function toDate(value: Date | string | null | undefined): Date | null {
   if (!value) return null;
@@ -61,12 +55,6 @@ export function arAgingReport(invoices: ArInvoiceLike[], now = new Date()): ArAg
     totalOutstandingCents,
     invoiceCount,
   };
-}
-
-export interface EstimateLike {
-  status: string;
-  sentAt?: Date | string | null;
-  acceptedAt?: Date | string | null;
 }
 
 /**
@@ -114,11 +102,6 @@ export function estimateConversionReport(
       : null,
     windowDays,
   };
-}
-
-export interface PaymentLike {
-  paidAt?: Date | string | null;
-  amount: number;
 }
 
 function monthLabel(date: Date): string {

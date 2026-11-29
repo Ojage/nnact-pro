@@ -2,13 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/site-metadata";
-
-type BrandMarkProps = {
-  href?: string;
-  size?: "sm" | "md" | "lg";
-  showSubtitle?: boolean;
-  className?: string;
-};
+import type { BrandMarkProps } from "./brand-mark.types";
 
 const sizeClasses = {
   sm: { logo: "h-8 w-8", title: "text-sm", subtitle: "text-[10px]" },

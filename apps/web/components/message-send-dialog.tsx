@@ -5,15 +5,7 @@ import { api, type EmailPreviewDTO, type MessageLogDTO } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface MessageSendDialogProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  kind: "invoice" | "estimate";
-  documentId: string;
-  title: string;
-  description?: string;
-}
+import type { MessageSendDialogProps } from "./message-send-dialog.types";
 
 function logState(log: MessageLogDTO): { label: string; className: string } {
   if (log.status === "sent") return { label: "Delivered", className: "bg-green/10 text-green" };

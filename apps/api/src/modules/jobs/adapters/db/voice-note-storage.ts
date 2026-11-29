@@ -9,19 +9,8 @@ import { eq, and, desc, isNull, ne } from "drizzle-orm";
 import { fileTypeFromBuffer } from "file-type";
 import { db, jobs, jobVoiceNotes, users } from "@nnact/db";
 import type { JobVoiceNoteDTO } from "@nnact/shared";
-
-export interface VoiceNoteRecord {
-  id: string;
-  orgId: string;
-  jobId: string;
-  authorUserId: string;
-  objectKey: string;
-  contentType: string;
-  fileName: string | null;
-  fileSize: number | null;
-  durationMs: number;
-  createdAt: Date;
-}
+import type { VoiceNoteRecord } from "./voice-note-storage.types.js";
+export type { VoiceNoteRecord } from "./voice-note-storage.types.js";
 
 const ALLOWED_MIME = new Set([
   "audio/m4a",

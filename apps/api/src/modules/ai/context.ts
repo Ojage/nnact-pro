@@ -7,6 +7,8 @@ import { visibleJobsWhere } from "../jobs/index.js";
 import { and, count, desc, eq, gte, sql } from "drizzle-orm";
 import { db, contentMedia, contentItems, customers, jobs, orgs } from "@nnact/db";
 import { NNACT_COMPANY, NNACT_SERVICE_BUCKETS, mergeBusinessSettings } from "@nnact/shared";
+import type { AiCandidateMedia, BusinessContext, MarketingKnowledge, MediaContext } from "./context.types.js";
+export type { AiCandidateMedia, BusinessContext, MarketingKnowledge, MediaContext } from "./context.types.js";
 
 const MAX_CONTEXT_CHARS = 8_000;
 const MAX_MEDIA_LIST = 24;
@@ -31,21 +33,6 @@ function asString(value: unknown): string {
   } catch {
     return String(value);
   }
-}
-
-export interface BusinessContext {
-  companyName: string;
-  tagline: string | null;
-  contactSummary: string;
-  /** The org's configured services/categories, or the canonical NNACT Service Buckets. */
-  servicesAndCategories: string[];
-  /** Every NNACT Service Bucket with its services — always centered in the article. */
-  serviceBuckets: string[];
-  /** Valid places the business serves — content must only mention these. */
-  serviceAreas: string[];
-  specialization: string;
-  fieldStorySummaries: string[];
-  customerCount: number;
 }
 
 export async function buildBusinessContext(orgId: string): Promise<BusinessContext> {
@@ -105,15 +92,6 @@ function truncateContext(context: BusinessContext): BusinessContext {
   return text.length <= MAX_CONTEXT_CHARS ? context : { ...context, fieldStorySummaries: [] };
 }
 
-// ── Marketing knowledge (curated, trustworthy, evergreen) ─────────────────
-export interface MarketingKnowledge {
-  companyName: string;
-  brandVoice: string;
-  guarantees: string[];
-  evergreenFacts: string[];
-  audience: string;
-}
-
 export function buildMarketingKnowledge(context: BusinessContext): MarketingKnowledge {
   const areas = context.serviceAreas.length > 0 ? context.serviceAreas.join(", ") : "the surrounding region";
   return {
@@ -137,27 +115,6 @@ export function buildMarketingKnowledge(context: BusinessContext): MarketingKnow
     ],
     audience: `Homeowners and businesses across ${areas} who need repairs and maintenance for appliances, air conditioning, HVAC, vehicles, electrical and mechanical equipment.`,
   };
-}
-
-// ── Media context (approved marketing assets only) ────────────────────────
-export interface AiCandidateMedia {
-  id: string;
-  url: string;
-  kind: "photo" | "gallery" | "logo";
-  contentType: string;
-  altText: string | null;
-  usageCount: number;
-  lastUsed: string | null;
-  /** Which kind of automated post this asset was labelled for; null = any. */
-  useFor: string | null;
-  /** Free-form subject tags set by the operator in the gallery. */
-  tags: string[];
-}
-
-export interface MediaContext {
-  approved: AiCandidateMedia[];
-  logoUrl: string | null;
-  canGenerateImages: boolean;
 }
 
 export async function buildMediaContext(orgId: string, publicApiBaseUrl: string, imageGeneratorsAvailable: boolean): Promise<MediaContext> {

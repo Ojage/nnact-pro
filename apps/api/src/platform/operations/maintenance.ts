@@ -1,12 +1,6 @@
 import { readFileSync } from "node:fs";
-
-export interface MaintenanceState {
-  active: boolean;
-}
-
-export interface MaintenanceReader {
-  read(): MaintenanceState;
-}
+import type { MaintenanceReader, MaintenanceState } from "./maintenance.types.js";
+export type { MaintenanceReader, MaintenanceState } from "./maintenance.types.js";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const EXEMPT_MUTATIONS = new Set([

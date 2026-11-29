@@ -7,22 +7,12 @@ import type { VisionAnalysisRequest, VisionAnalysisResult, ImageGenerationReques
 import { AI_PROVIDERS } from "@nnact/shared";
 import { classifyTextSuccess } from "./domain.js";
 import type { DecryptedProviderConfig } from "./domain.js";
-import type { AiAdapterFactory, AiProviderConfigStorePort, AiProviderProbeResult } from "./ports.js";
+import type { AiAdapterFactory, AiProviderProbeResult } from "./ports.js";
 import { fakeAiFactory, factoryFor } from "./adapters.js";
-import type { AiUsageStorePort } from "./ports.js";
+
 import { costCentsForAudio, costCentsForImage, costCentsForTextResult, costCentsForVision } from "./usage.js";
-
-export interface AiRegistryDeps {
-  configStore: AiProviderConfigStorePort;
-  usage?: AiUsageStorePort | null;
-  fake?: boolean;
-}
-
-export interface AiProviderAttempt {
-  provider: AiProviderId;
-  ok: boolean;
-  error?: string | null;
-}
+import type { AiProviderAttempt, AiRegistryDeps } from "./registry.types.js";
+export type { AiProviderAttempt, AiRegistryDeps } from "./registry.types.js";
 
 export class AiProviderRegistry {
   constructor(private readonly deps: AiRegistryDeps) {}

@@ -4,20 +4,15 @@
 // adapter returns a normalized AUTH_EXPIRED error; it never fakes a post.
 import type { ConnectionValidationResult, ContentValidationIssue, ProviderCapabilities, PublishRequest, PublishResult, PublishingProviderPort } from "@nnact/shared";
 import { PROVIDER_CAPABILITIES } from "@nnact/shared";
-import type { CredentialStorePort } from "../ports/index.js";
+
 import { providerFetch, ProviderError } from "../infra/http.js";
 import { normalizeError } from "../domain/errors.js";
+import type { LinkedInDeps } from "./linkedin.types.js";
 
 /** LinkedIn rejects feedshare images over 10 MB. */
 const LINKEDIN_MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 /** Reading our own media and PUTting it must not outlive the publication attempt. */
 const LINKEDIN_MEDIA_FETCH_TIMEOUT_MS = 30_000;
-
-interface LinkedInDeps {
-  credentialStore: CredentialStorePort;
-  /** Overridable in tests; defaults to the official API base. */
-  baseUrl?: string;
-}
 
 export class LinkedInPublishingAdapter implements PublishingProviderPort {
   readonly channel = "LINKEDIN" as const;

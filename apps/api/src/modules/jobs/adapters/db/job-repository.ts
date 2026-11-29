@@ -1,11 +1,10 @@
 import { eq, max, sql } from "drizzle-orm";
-import { jobStatusHistory, jobs, orgs, type Queryable } from "@nnact/db";
+import { jobStatusHistory, jobs, orgs } from "@nnact/db";
 import { mergeBusinessSettings } from "@nnact/shared";
 import { createJob } from "../../application/create-job.js";
 import { jobNumber } from "../../domain/job-status.js";
 import type { CreateJobInput, JobWriter } from "../../ports/job-repository.js";
-
-type Tx = Queryable;
+import type { Tx } from "./job-repository.types.js";
 
 export type { CreateJobInput } from "../../ports/job-repository.js";
 

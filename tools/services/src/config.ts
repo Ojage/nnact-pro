@@ -2,42 +2,11 @@
 // supervisor runs comes from anywhere else, and nothing is run through a shell.
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
+import type { Healthcheck, ServiceDefinition, ServicesConfig, StopSignal } from "./config.types.js";
+export type { Healthcheck, ServiceDefinition, ServicesConfig, StopSignal } from "./config.types.js";
 
 export const SERVICE_NAME = /^[a-z][a-z0-9-]{0,31}$/;
-const STOP_SIGNALS = ["SIGTERM", "SIGINT"] as const;
-export type StopSignal = (typeof STOP_SIGNALS)[number];
-
-export type Healthcheck =
-  | { type: "http"; url: string }
-  | { type: "tcp"; port: number }
-  | { type: "process" };
-
-export interface ServiceDefinition {
-  name: string;
-  description: string;
-  /** Absolute, resolved, and inside the repository root. */
-  cwd: string;
-  command: string;
-  args: string[];
-  port: number | null;
-  healthcheck: Healthcheck;
-  /** Absolute path of a KEY=VALUE file whose values are passed in and redacted from logs. */
-  envFile: string | null;
-  env: Record<string, string>;
-  autostart: boolean;
-  dependsOn: string[];
-  stopSignal: StopSignal;
-  stopTimeoutMs: number;
-}
-
-export interface ServicesConfig {
-  /** The file this came from. */
-  file: string;
-  /** Absolute repository root every relative path resolves against. */
-  root: string;
-  logs: { maxBytes: number; keep: number };
-  services: ServiceDefinition[];
-}
+export const STOP_SIGNALS = ["SIGTERM", "SIGINT"] as const;
 
 export class ConfigError extends Error {}
 

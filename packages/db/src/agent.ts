@@ -11,8 +11,10 @@ import {
   index,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
-import type { AgentLanguage, AgentUrgency, JobDraft } from "@nnact/shared";
+
 import { customers, jobs } from "./schema.js";
+import type { AgentMessageMediaRef, AgentRunIO } from "./agent.types.js";
+export type { AgentControl, AgentDeadLetter, AgentLanguageCode, AgentLease, AgentMedia, AgentMessage, AgentMessageMediaRef, AgentRun, AgentRunIO, AgentUrgencyCode, Conversation, WhatsAppConfig } from "./agent.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const orgId = () => uuid("org_id").notNull();
@@ -79,14 +81,6 @@ export const conversations = pgTable(
   }),
 );
 
-export interface AgentMessageMediaRef {
-  id: string;
-  kind: "image" | "audio";
-  contentType: string;
-  fileName: string | null;
-  waMediaId: string | null;
-}
-
 export const messages = pgTable(
   "messages",
   {
@@ -145,13 +139,6 @@ export const agentMedia = pgTable(
     message: index("agent_media_message_idx").on(t.messageId),
   }),
 );
-
-export interface AgentRunIO {
-  draft?: JobDraft;
-  prompt?: string;
-  transcript?: string;
-  [key: string]: unknown;
-}
 
 export const agentRuns = pgTable(
   "agent_runs",
@@ -248,13 +235,3 @@ export const agentDeadLetters = pgTable(
   }),
 );
 
-export type WhatsAppConfig = typeof whatsappConfigs.$inferSelect;
-export type Conversation = typeof conversations.$inferSelect;
-export type AgentMessage = typeof messages.$inferSelect;
-export type AgentMedia = typeof agentMedia.$inferSelect;
-export type AgentRun = typeof agentRuns.$inferSelect;
-export type AgentLease = typeof agentLeases.$inferSelect;
-export type AgentControl = typeof agentControls.$inferSelect;
-export type AgentDeadLetter = typeof agentDeadLetters.$inferSelect;
-export type AgentLanguageCode = AgentLanguage;
-export type AgentUrgencyCode = AgentUrgency;

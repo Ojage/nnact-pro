@@ -4,17 +4,13 @@
 import { and, eq, inArray, lt, lte, or, isNull } from "drizzle-orm";
 import { db, plugins, pluginInstalls, pluginEvents } from "@nnact/db";
 import { buildDeliveryRequest, attemptDelivery, backoffMs, MAX_ATTEMPTS } from "../domain/delivery.js";
+import type { RetrySummary } from "./retry.types.js";
+export type { RetrySummary } from "./retry.types.js";
 
 // Statuses eligible for (re)delivery: a transient failure, or a row that was
 // journaled but whose first attempt never recorded a result (process crash).
 const RETRYABLE = ["failed", "pending"];
 const BATCH = 100;
-
-export interface RetrySummary {
-  due: number;
-  delivered: number;
-  dead: number;
-}
 
 export async function retryDueDeliveries(now: Date = new Date()): Promise<RetrySummary> {
   const summary: RetrySummary = { due: 0, delivered: 0, dead: 0 };

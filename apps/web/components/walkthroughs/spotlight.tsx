@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { WalkthroughPlacement } from "@nnact/shared";
+import type { SpotlightRect } from "./spotlight.types";
+export type { SpotlightRect } from "./spotlight.types";
 
 /**
  * Dims the page around a [data-tour] target. Uses the classic driver-style
@@ -14,13 +16,6 @@ import type { WalkthroughPlacement } from "@nnact/shared";
  */
 
 const DIM = "rgba(2, 6, 23, 0.55)";
-
-export interface SpotlightRect {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-}
 
 export function rectOf(el: Element): SpotlightRect {
   const rect = el.getBoundingClientRect();

@@ -5,32 +5,14 @@
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@nnact/db";
 import { channelPublications, contentItems, publicationOutbox } from "@nnact/db";
-import type { ChannelPublicationDTO, PublishingChannel } from "@nnact/shared";
-import type { PublishingProviderRegistry } from "../registry.js";
-import type { MediaProviderPort } from "../ports/index.js";
+import type { ChannelPublicationDTO } from "@nnact/shared";
+
 import { getContentItem, getVariants } from "../infra/content-repo.js";
 import { mapPublication } from "../infra/publication-repo.js";
 import { assertContentTransition, type ContentTransitionTarget } from "./content-status.js";
 import { contentAudit } from "../infra/audit.js";
-
-export interface PublishUseCaseDeps {
-  registry: PublishingProviderRegistry;
-  media: MediaProviderPort;
-}
-
-export interface PublishNowInput {
-  orgId: string;
-  contentId: string;
-  actorId: string;
-  channels: PublishingChannel[];
-  scheduledAt?: Date | null;
-}
-
-export interface PublishOutcome {
-  contentId: string;
-  status: ContentTransitionTarget;
-  publications: ChannelPublicationDTO[];
-}
+import type { PublishNowInput, PublishOutcome, PublishUseCaseDeps } from "./publish.types.js";
+export type { PublishNowInput, PublishOutcome, PublishUseCaseDeps } from "./publish.types.js";
 
 export class PublishContentUseCase {
   constructor(private readonly deps: PublishUseCaseDeps) {}

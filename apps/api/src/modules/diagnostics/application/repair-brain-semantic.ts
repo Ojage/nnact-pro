@@ -9,19 +9,12 @@
 import { db, knownFaults, repairProcedures, modelParts } from "@nnact/db";
 import { eq } from "drizzle-orm";
 import { cacheGetJSON, cacheSetJSON } from "./repair-brain-cache.js";
+import type { IndexItem, SemanticHit } from "./repair-brain-semantic.types.js";
+export type { SemanticHit } from "./repair-brain-semantic.types.js";
 
 const DIM = 256;
 const NGRAM = 3;
 const VECTOR_TTL = 60 * 60 * 24; // 24h
-
-export interface SemanticHit {
-  kind: "fault" | "procedure" | "part";
-  id: string;
-  equipmentModelId: string | null;
-  title: string;
-  snippet: string;
-  score: number;
-}
 
 // ── Embedding primitives ──────────────────────────────────────────────
 
@@ -70,16 +63,6 @@ function cosine(a: number[], b: number[]): number {
 
 // Storing a 256-dim float array as JSON ~ a few KB per item; acceptable.
 const vectorKey = (orgId: string) => `rb:emb:${orgId}:items`;
-
-// ── Index building ────────────────────────────────────────────────────
-
-interface IndexItem {
-  kind: "fault" | "procedure" | "part";
-  id: string;
-  equipmentModelId: string | null;
-  title: string;
-  text: string;
-}
 
 async function buildIndex(orgId: string): Promise<IndexItem[]> {
   const [faults, procedures, parts] = await Promise.all([

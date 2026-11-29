@@ -8,26 +8,15 @@ import { db } from "@nnact/db";
 import { channelPublications, contentItems, channelVariants, publicationOutbox } from "@nnact/db";
 import type { PublishingChannel, PublishingProviderPort, PublishRequest } from "@nnact/shared";
 import { bodyDocumentToChannelPayload } from "@nnact/shared";
-import type { PublishingProviderRegistry } from "../registry.js";
+
 import { publicSiteUrl } from "../registry.js";
-import type { MediaProviderPort } from "../ports/index.js";
+
 import { DbPublicationRepository, claimDueOutbox, markOutboxProcessed, markOutboxFailed, transitionPublication } from "../infra/publication-repo.js";
 import { getContentItem } from "../infra/content-repo.js";
 import { backoffMs, MAX_ATTEMPTS, isRetryableCode } from "../domain/errors.js";
 import { contentAudit } from "../infra/audit.js";
-
-export interface WorkerDeps {
-  registry: PublishingProviderRegistry;
-  media: MediaProviderPort;
-  publicationRepo?: DbPublicationRepository;
-}
-
-export interface WorkerSummary {
-  processed: number;
-  succeeded: number;
-  failed: number;
-  promoted: number;
-}
+import type { WorkerDeps, WorkerSummary } from "./worker.types.js";
+export type { WorkerDeps, WorkerSummary } from "./worker.types.js";
 
 export class PublicationWorker {
   private readonly repo: DbPublicationRepository;

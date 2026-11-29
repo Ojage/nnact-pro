@@ -8,21 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-
-interface CatalogEntry {
-  id: string;
-  slug: string;
-  name: string;
-  description: string | null;
-  version: string;
-  events: string[];
-  scopes: string[];
-  transform: string;
-  firstParty: boolean;
-  installed: boolean;
-  installId: string | null;
-  enabled: boolean;
-}
+import type { CatalogEntry, DeliveryEvent } from "./page.types";
 
 // Tailored placeholder so notifier installs know exactly what URL to paste.
 const WEBHOOK_PLACEHOLDER: Record<string, string> = {
@@ -30,16 +16,6 @@ const WEBHOOK_PLACEHOLDER: Record<string, string> = {
   discord: "https://discord.com/api/webhooks/…",
   ntfy: "https://ntfy.sh/your-topic",
 };
-
-interface DeliveryEvent {
-  id: string;
-  installId: string;
-  kind: string;
-  status: string;
-  responseStatus: number | null;
-  error: string | null;
-  createdAt: string;
-}
 
 const STATUS_VARIANT: Record<string, "completed" | "canceled" | "draft" | "sent"> = {
   delivered: "completed",

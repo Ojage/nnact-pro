@@ -7,6 +7,8 @@ import {
   retryAfterMs,
   statusFallbackCode,
 } from "@nnact/shared";
+import type { CachedResponse, ErrorWithExtras, ResilienceHookOptions, StandardErrorBody, StandardErrorFields } from "./resilience.types.js";
+export type { ResilienceHookOptions, StandardErrorBody, StandardErrorFields } from "./resilience.types.js";
 
 const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1_000;
 const MAX_CACHE_BODY_BYTES = 1_048_576;
@@ -14,51 +16,10 @@ const MAX_CACHE_ENTRIES = 5_000;
 const REPLAY_HEADERS = ["content-type", "cache-control", "location", "etag"] as const;
 const VALID_REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
 
-interface CachedResponse {
-  statusCode: number;
-  headers: Record<string, string>;
-  body: string;
-  expiresAt: number;
-}
-
-interface ErrorWithExtras {
-  statusCode?: number;
-  code?: string;
-  message?: string;
-  retryable?: boolean;
-  retryAfterSeconds?: number;
-  retryAfter?: number | string;
-  requestId?: string;
-  fieldErrors?: Record<string, string[]>;
-  details?: unknown;
-  validation?: Array<{ instancePath?: string; message?: string; params?: { missingProperty?: string } }>;
-}
-
 const requestIds = new WeakMap<FastifyRequest, string>();
 const idempotencyKeys = new WeakMap<FastifyRequest, string | null>();
 const responses = new Map<string, CachedResponse>();
 let lastPruneAt = 0;
-
-export interface StandardErrorFields {
-  status: number;
-  message?: string;
-  code?: string;
-  retryable?: boolean;
-  retryAfterSeconds?: number;
-  requestId?: string;
-  fieldErrors?: Record<string, string[]>;
-  details?: unknown;
-}
-
-export interface StandardErrorBody {
-  error: string;
-  code: string;
-  retryable: boolean;
-  requestId?: string;
-  retryAfterSeconds?: number;
-  fieldErrors?: Record<string, string[]>;
-  details?: unknown;
-}
 
 function normalizeStatus(value: unknown): number {
   return typeof value === "number" && Number.isInteger(value) && value >= 400 && value <= 599 ? value : 500;
@@ -309,10 +270,6 @@ export function resilienceNotFoundHandler(request: FastifyRequest, reply: Fastif
       requestId: getRequestId(request),
     }),
   );
-}
-
-export interface ResilienceHookOptions {
-  requestId?: boolean;
 }
 
 export function registerRequestIdHook(app: FastifyInstance): void {

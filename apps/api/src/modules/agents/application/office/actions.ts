@@ -5,12 +5,8 @@ import { agentAuditLog, agentControls, agentDeadLetters, agentLeases, agentRuns,
 import type { AgentId } from "@nnact/shared";
 import { appendEvent } from "./events.js";
 import { RETRYABLE_TASKS, getRun } from "./service.js";
-
-export interface Actor {
-  orgId: string;
-  userId: string;
-  name: string | null;
-}
+import type { Actor, RetryResult } from "./actions.types.js";
+export type { Actor, RetryResult } from "./actions.types.js";
 
 /** Flip the kill switch and record who did it and why, in one transaction. */
 export async function setAgentEnabled(agentId: AgentId, enabled: boolean, reason: string, actor: Actor): Promise<{ changed: boolean }> {
@@ -34,8 +30,6 @@ export async function setAgentEnabled(agentId: AgentId, enabled: boolean, reason
   if (changed) await appendEvent({ orgId: null, agentId, type: "agent" });
   return { changed };
 }
-
-export type RetryResult = { ok: true; runId: string } | { ok: false; status: 404 | 409; error: string };
 
 /**
  * Re-queue the lease behind a failed run. Only tasks in RETRYABLE_TASKS can be

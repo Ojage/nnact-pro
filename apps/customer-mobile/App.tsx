@@ -31,8 +31,7 @@ import { BookScreen } from "./src/screens/BookScreen";
 import { ActivityScreen } from "./src/screens/ActivityScreen";
 import { LoginScreen } from "./src/screens/LoginScreen";
 import { SignupScreen } from "./src/screens/SignupScreen";
-
-type Overlay = "login" | "signup" | "book" | null;
+import type { Overlay } from "./App.types";
 
 function GlobalStatus({
   network,

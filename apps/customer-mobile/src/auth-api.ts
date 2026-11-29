@@ -33,6 +33,8 @@ import {
   type HttpMethod,
 } from "./net/http";
 import { enqueueSafeWrite } from "./net/outbox";
+import type { AuthedRequestOptions, OtpRequestResult } from "./auth-api.types";
+export type { AuthedRequestOptions, OtpRequestResult } from "./auth-api.types";
 
 function apiBase() {
   return getApiUrl();
@@ -53,11 +55,6 @@ function normalizeBody(body: unknown): unknown {
   } catch {
     return body;
   }
-}
-
-export interface AuthedRequestOptions {
-  idempotencyKey?: string;
-  queueOffline?: boolean;
 }
 
 export function toStoredSession(payload: CustomerAuthResponseDTO): StoredCustomerSession {
@@ -98,12 +95,6 @@ export async function customerLoginWithPhone(phone: string, password: string): P
     method: "POST",
     body: JSON.stringify({ phone, password }),
   }));
-}
-
-export interface OtpRequestResult {
-  sent: boolean;
-  devCode?: string;
-  message?: string;
 }
 
 export async function customerRequestOtp(phone: string): Promise<OtpRequestResult> {
@@ -244,7 +235,6 @@ export async function customerSearch(session: StoredCustomerSession, orgId: stri
     `/api/customer-auth/orgs/${orgId}/search?${params}`,
   );
 }
-
 
 function orgPath(orgId: string, suffix: string) {
   return `/api/customer-auth/orgs/${orgId}${suffix}`;

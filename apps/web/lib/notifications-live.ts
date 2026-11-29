@@ -1,4 +1,4 @@
-import type { LiveUserEvent, NotificationDTO } from "@nnact/shared";
+import type { LiveUserEvent } from "@nnact/shared";
 import { api } from "./api";
 import { appendBranchToPath, getActiveBranchFromLocation } from "./branch-query";
 import { BRANCH_CHANGE_EVENT } from "./branches";
@@ -7,14 +7,10 @@ import {
   listenForegroundMessages,
   registerWebPushToken,
 } from "./firebase-client";
+import type { LiveNotificationHandlers } from "./notifications-live.types";
+export type { LiveNotificationHandlers } from "./notifications-live.types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
-
-export type LiveNotificationHandlers = {
-  onUnreadCount?: (count: number) => void;
-  onNotification?: (notification: NotificationDTO) => void;
-  onFieldRefresh?: (reason: string, jobId?: string) => void;
-};
 
 export function connectNotificationStream(
   accessToken: string,

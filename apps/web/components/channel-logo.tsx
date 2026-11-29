@@ -9,8 +9,7 @@ import Image from "next/image";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 import { SITE_CONFIG } from "@/lib/site-metadata";
-
-type ChannelBrand = "WEBSITE" | "LINKEDIN" | "FACEBOOK" | "INSTAGRAM";
+import type { ChannelBrand } from "./channel-logo.types";
 
 /** Brand tints for the logo tile, tuned to stay legible on light and dark. */
 const TILE_TINT: Record<ChannelBrand, string> = {

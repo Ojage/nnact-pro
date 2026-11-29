@@ -1,30 +1,7 @@
-import {
-  RETRY_POLICY,
-  RESILIENCE_MESSAGES,
-  createCircuitBreaker,
-  parseApiErrorBody,
-  retryAfterMs,
-  retryDelayMs,
-  shouldRetryRequest,
-  type ApiErrorFields,
-  type CircuitBreaker,
-  type CircuitBreakerState,
-  type RetryOptions,
-} from "@nnact/shared";
+import { RETRY_POLICY, RESILIENCE_MESSAGES, createCircuitBreaker, parseApiErrorBody, retryAfterMs, retryDelayMs, shouldRetryRequest, type ApiErrorFields, type CircuitBreaker, type CircuitBreakerState } from "@nnact/shared";
 import { getApiUrl } from "../env";
-
-export type ApiErrorKind = "http" | "network" | "timeout" | "offline" | "circuit";
-export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-export type ConnectionState = "online" | "degraded" | "offline";
-
-export interface NetworkSnapshot {
-  state: ConnectionState;
-  online: boolean;
-  degraded: boolean;
-  consecutiveFailures: number;
-  lastSuccessAt: number | null;
-  lastFailureAt: number | null;
-}
+import type { ApiErrorKind, ApiFetchOptions, ConnectionState, NetworkSnapshot } from "./http.types";
+export type { ApiErrorKind, ApiFetchOptions, ConnectionState, HttpMethod, NetworkSnapshot } from "./http.types";
 
 export class ApiError extends Error implements ApiErrorFields {
   readonly status?: number;
@@ -56,18 +33,6 @@ export function isApiError(value: unknown): value is ApiError {
 
 export function isOfflineError(value: unknown): boolean {
   return isApiError(value) && (value.kind === "offline" || value.kind === "network" || value.kind === "timeout");
-}
-
-export interface ApiFetchOptions {
-  method?: HttpMethod | string;
-  body?: unknown;
-  headers?: Record<string, string>;
-  baseUrl?: string;
-  timeoutMs?: number;
-  retries?: boolean;
-  idempotencyKey?: string;
-  retryOptions?: RetryOptions;
-  signal?: AbortSignal;
 }
 
 const DEFAULT_TIMEOUT_MS = 10_000;

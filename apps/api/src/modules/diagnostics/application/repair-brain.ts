@@ -33,23 +33,10 @@ import {
   type KnowledgeConfidence,
   type KnowledgeProposalStatus,
 } from "@nnact/shared";
+import type { CreateEquipmentModelInput, ProposalDraftInput } from "./repair-brain.types.js";
+export type { CreateEquipmentModelInput, ProposalDraftInput } from "./repair-brain.types.js";
 
 export { normalizeModelIdentifier, normalizeFaultCode, normalizeSymptomLabel };
-
-export interface CreateEquipmentModelInput {
-  manufacturer: string;
-  brand?: string;
-  modelNumber: string;
-  modelName?: string;
-  variant?: string;
-  category: string;
-  subcategory?: string;
-  productFamily?: string;
-  manufactureYears?: { from?: number; to?: number };
-  specifications?: Record<string, unknown>;
-  aliases?: string[];
-  notes?: string;
-}
 
 /** Promote confidence after repeated successful repairs (full ladder — manual use only). */
 export function nextConfidenceAfterSuccess(current: KnowledgeConfidence): KnowledgeConfidence {
@@ -127,35 +114,6 @@ export function rankFaultsBySymptoms(
       matchedSymptoms: scores.get(f.id)!.matchedSymptoms,
     }))
     .sort((a, b) => b.score - a.score);
-}
-
-export interface ProposalDraftInput {
-  jobId: string;
-  equipmentId?: string;
-  equipmentModelId?: string;
-  session?: {
-    id: string;
-    customerComplaint?: string | null;
-    summary?: string | null;
-    errorCodes?: string[];
-    knownFaultId?: string | null;
-  } | null;
-  outcomes: Array<{
-    outcome: string;
-    whatWasDone?: string | null;
-    partsUsed?: Array<{ partName: string; oemPartNumber?: string; quantity?: number }>;
-    conclusion?: string | null;
-    isFailedAttempt?: boolean;
-  }>;
-  measurements: Array<{
-    parameter: string;
-    observedValue?: string | null;
-    unit?: string | null;
-    result: string;
-    expectedMin?: string | null;
-    expectedMax?: string | null;
-  }>;
-  knownFault?: { id: string; title: string; faultCode?: string | null } | null;
 }
 
 /** Build a pre-filled knowledge proposal payload from job field data. */

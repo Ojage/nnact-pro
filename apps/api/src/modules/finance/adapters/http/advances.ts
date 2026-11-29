@@ -30,6 +30,7 @@ import {
   notifyReimbursementSubmittedToOffice,
 } from "../../../communications/index.js";
 import { saveFinanceReceipt, receiptPublicUrl } from "../storage/finance-files.js";
+import type { AdvanceRow, ReimbursementRow } from "./advances.types.js";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Cash advances
@@ -63,8 +64,6 @@ const settleBody = z.object({
   description: z.string().trim().max(2000).optional().nullable(),
   expenseIds: z.array(z.string().uuid()).default([]),
 });
-
-type AdvanceRow = typeof cashAdvances.$inferSelect;
 
 /** Lazily flip disbursed-but-unsettled advances past due into OVERDUE. */
 async function refreshOverdueAdvances(orgId: string, now = new Date()) {
@@ -482,8 +481,6 @@ const reimbursementPatch = z.object({
   description: z.string().trim().max(2000).optional().nullable(),
   jobId: z.string().uuid().optional().nullable(),
 });
-
-type ReimbursementRow = typeof reimbursements.$inferSelect;
 
 async function hydrateReimbursements(orgId: string, rows: ReimbursementRow[]): Promise<ReimbursementDTO[]> {
   if (!rows.length) return [];

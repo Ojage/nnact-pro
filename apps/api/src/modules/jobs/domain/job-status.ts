@@ -1,6 +1,6 @@
 import type { JobStatus } from "@nnact/shared";
-
-export type JobRole = "owner" | "dispatcher" | "technician";
+import type { JobRole } from "./job-status.types.js";
+export type { JobRole } from "./job-status.types.js";
 
 export function jobNumber(seq: number, prefix = "JOB", nextNumber = 1000): string {
   return `${prefix}-${String(nextNumber + seq).padStart(4, "0")}`;

@@ -3,10 +3,8 @@
 import { toast } from "sonner";
 import { RESILIENCE_MESSAGES } from "@nnact/shared";
 import { resilienceToastMessage } from "@/lib/resilience";
-
-type ToastOptions = Parameters<typeof toast.error>[1];
-
-export type ResilienceToastKind = "success" | "error" | "warning" | "info";
+import type { ResilienceToastKind, ToastOptions } from "./toasts.types";
+export type { ResilienceToastKind } from "./toasts.types";
 
 export function resilienceToast(
   kind: ResilienceToastKind,

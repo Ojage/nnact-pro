@@ -19,6 +19,8 @@ import {
 } from "@nnact/shared";
 import { currentRange, proposalTotals, validateSelections } from "../domain/pricing.js";
 import type { ObservationLike } from "../domain/pricing.js";
+import type { PricedLineInsert } from "./service.types.js";
+export type { PricedLineInsert } from "./service.types.js";
 
 export function categoryDTO(row: typeof priceBookCategories.$inferSelect): PriceBookCategoryDTO {
   return {
@@ -132,25 +134,6 @@ export async function pricedCandidates(
 
 export function candidatePrices(candidates: PricedCandidateDTO[]) {
   return new Map(candidates.map((candidate) => [candidate.itemId ?? candidate.rateId ?? "", candidate]));
-}
-
-export interface PricedLineInsert {
-  orgId: string;
-  proposalId: string;
-  kind: "part" | "labor" | "transport" | "diagnostic";
-  itemId: string | null;
-  rateId: string | null;
-  description: string;
-  quantity: number;
-  unit: string;
-  unitPriceLowCents: number | null;
-  unitPriceHighCents: number | null;
-  lineLowCents: number | null;
-  lineHighCents: number | null;
-  confidence: number;
-  source: { candidateId: string; source: "price_book_item" | "rate_table"; observationIds: string[]; note: string | null };
-  needsManualPrice: boolean;
-  stale: boolean;
 }
 
 /**

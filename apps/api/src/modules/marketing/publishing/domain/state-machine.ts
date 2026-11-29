@@ -2,8 +2,7 @@
 // Application code must go through this to change a publication's status so we
 // can never silently jump between arbitrary states.
 import type { ChannelPublicationStatus } from "@nnact/shared";
-
-type ValidTransition = { from: ChannelPublicationStatus[]; to: ChannelPublicationStatus };
+import type { ValidTransition } from "./state-machine.types.js";
 
 export const PUBLICATION_TRANSITIONS: ValidTransition[] = [
   { from: ["DRAFT", "READY", "FAILED", "SCHEDULED"], to: "SCHEDULED" },

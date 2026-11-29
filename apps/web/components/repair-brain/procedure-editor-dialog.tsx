@@ -21,14 +21,7 @@ import {
   usePatchRepairProcedureMutation,
 } from "@/lib/redux/api";
 import type { RepairProcedure } from "@/lib/repair-brain-api";
-
-interface StepDraft {
-  sequence: number;
-  instruction: string;
-  warning: string;
-  tool: string;
-  verification: string;
-}
+import type { StepDraft } from "./procedure-editor-dialog.types";
 
 const SKILL_LEVELS = ["beginner", "intermediate", "advanced", "expert"].map((s) => ({
   value: s,

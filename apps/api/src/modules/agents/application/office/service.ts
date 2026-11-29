@@ -41,6 +41,7 @@ import {
   type AgentRunSummaryDTO,
   type AgentRunsPageDTO,
 } from "@nnact/shared";
+import type { HeartbeatRow, RunRow } from "./service.types.js";
 
 const HOURS = 24;
 const HOUR_MS = 3_600_000;
@@ -95,21 +96,6 @@ function toRunState(value: string): AgentRunState {
 
 function toLevel(value: string): AgentLogLevel {
   return (["debug", "info", "warn", "error"] as const).includes(value as AgentLogLevel) ? (value as AgentLogLevel) : "info";
-}
-
-interface HeartbeatRow {
-  agentId: string;
-  status: string;
-  currentRunId: string | null;
-  currentTask: string | null;
-  currentLabel: string | null;
-  stepName: string | null;
-  stepIndex: number;
-  stepCount: number;
-  runStartedAt: Date | null;
-  version: string | null;
-  promptVersion: string | null;
-  lastSeenAt: Date;
 }
 
 /** Freshest heartbeat per agent; a working instance outranks an idle one seen at the same time. */
@@ -402,8 +388,6 @@ export async function buildDetail(orgId: string, agentId: AgentId, now = new Dat
   }));
   return { agent: room!, metrics, config, controlHistory };
 }
-
-type RunRow = typeof agentRuns.$inferSelect;
 
 function runSummary(run: RunRow): AgentRunSummaryDTO {
   const state = toRunState(run.state);

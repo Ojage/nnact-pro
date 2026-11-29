@@ -7,6 +7,8 @@ import type { BusinessContext, MarketingKnowledge, MediaContext } from "./contex
 import type { AiProviderRegistry } from "./registry.js";
 import { buildBriefPrompt } from "./prompts.js";
 import { hashValue } from "./domain.js";
+import type { ContentImageStrategy, PlanResult } from "./planner.types.js";
+export type { ContentImageStrategy, PlanResult } from "./planner.types.js";
 
 const TOPIC_POOL: { topic: string; angle: string; contentType: ContentBriefDTO["contentType"] }[] = [
   { topic: "Why fridge breakdowns spike after power cuts", angle: "How appliance repair and maintenance prevents the pattern", contentType: "ARTICLE" },
@@ -18,20 +20,6 @@ const TOPIC_POOL: { topic: string; angle: string; contentType: ContentBriefDTO["
   { topic: "Commercial HVAC: why office and factory systems need a service plan", angle: "HVAC maintenance contracts and preventative maintenance", contentType: "ARTICLE" },
   { topic: "Motor rewinding and repairs: extending equipment life", angle: "Electrical and mechanical repairs that avoid full machine replacement", contentType: "ARTICLE" },
 ];
-
-export interface PlanResult {
-  topic: string;
-  angle: string;
-  contentType: ContentBriefDTO["contentType"];
-  categoryName: string;
-  imageNeeded: boolean;
-  imageStrategy: ContentImageStrategy;
-  providerUsed: AiProviderId | "LOCAL";
-  brief: ContentBriefDTO;
-  briefPrompt: string;
-}
-
-export type ContentImageStrategy = "USE_EXISTING" | "ENHANCE_EXISTING" | "GENERATE_NEW";
 
 export function pickTopicSeed(ctx: BusinessContext, slot: AiSlot, isoDate: string): { topic: string; angle: string; contentType: ContentBriefDTO["contentType"] } {
   const seeds = [...TOPIC_POOL];

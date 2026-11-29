@@ -23,6 +23,11 @@ pnpm --filter @nnact/web build
 pnpm --filter @nnact/mobile typecheck
 ```
 
+`pnpm release:safety` includes `pnpm arch:check`, which enforces two standards:
+
+- **API module boundaries** ([ADR 0058](docs/adr/0058-modular-monolith.md)). See [apps/api/README.md](apps/api/README.md) for where code goes.
+- **Typing** ([ADR 0059](docs/adr/0059-typing-standard.md)). Never use `any`. Declare types and interfaces in a sibling `<name>.types.ts` file, never in a file with runtime code.
+
 Changes affecting user workflows should include the smallest useful automated test. Database changes must be additive migrations that preserve upgrades from released versions; never rewrite published migration history.
 
 ## Pull requests

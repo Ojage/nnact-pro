@@ -3,41 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import { BlockNoteSchema, defaultBlockSpecs, type PartialBlock } from "@blocknote/core";
+import { BlockNoteSchema, defaultBlockSpecs } from "@blocknote/core";
 import "@blocknote/shadcn/style.css";
 import { useTheme } from "@/components/theme-provider";
 import type { BodyDocument } from "@nnact/shared";
 import { NNACT_BLOCK_SPECS } from "./nnact-blocks";
-
+import type { NnactPartialBlock, Props } from "./block-note-editor.types";
+export type { BlockNoteEditorHandle } from "./block-note-editor.types";
 
 /** The editor schema: BlockNote's default blocks plus NNACT's custom blocks. */
-const nnactSchema = BlockNoteSchema.create({
+export const nnactSchema = BlockNoteSchema.create({
   blockSpecs: {
     ...defaultBlockSpecs,
     ...NNACT_BLOCK_SPECS,
   },
 });
-
-type NnactPartialBlock = PartialBlock<
-  typeof nnactSchema.blockSchema,
-  typeof nnactSchema.inlineContentSchema,
-  typeof nnactSchema.styleSchema
->;
-
-export interface BlockNoteEditorHandle {
-  getDocument: () => BodyDocument;
-  getWordCount: () => number;
-  getCharCount: () => number;
-}
-
-interface Props {
-  initialDocument?: BodyDocument | null;
-  onChange?: (doc: BodyDocument) => void;
-  editable?: boolean;
-  placeholder?: string;
-  /** Upload image files to Content Studio media and resolve them to media ids. */
-  onUploadImages?: (files: File[]) => Promise<string[]>;
-}
 
 function countWords(text: string): number {
   const trimmed = text.trim();

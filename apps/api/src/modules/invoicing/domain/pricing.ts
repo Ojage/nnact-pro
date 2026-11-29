@@ -3,12 +3,8 @@
 // it is unit-testable without a database.
 import type { BusinessSettings, PricingSnapshot, SavedDiscount, TaxProfile } from "@nnact/shared";
 import { applyPricing } from "../../jobs/index.js";
-
-export interface ResolvedTax {
-  rateBps: number;
-  profileId: string | null;
-  label: string;
-}
+import type { ResolvedTax } from "./pricing.types.js";
+export type { ResolvedTax } from "./pricing.types.js";
 
 /**
  * Resolve the tax rate for a document. Explicitly selected profiles win; a

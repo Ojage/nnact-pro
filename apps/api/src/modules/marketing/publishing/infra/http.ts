@@ -2,11 +2,8 @@
 // Network errors are thrown as normalized errors caller maps to the taxonomy.
 import { errorFromHttpStatus } from "../domain/errors.js";
 import type { NormalizedProviderError } from "@nnact/shared";
-
-export interface HttpResponse {
-  status: number;
-  body: unknown;
-}
+import type { HttpResponse } from "./http.types.js";
+export type { HttpResponse } from "./http.types.js";
 
 export async function providerFetch(
   url: string,

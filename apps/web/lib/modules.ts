@@ -1,73 +1,8 @@
 import { FEATURE_COMMANDS } from "@/lib/feature-search";
 import { fuzzyScore } from "@/lib/fuzzy";
 import { NAV_SECTIONS, rolesForRoute, type NavRole } from "@/lib/nav";
-
-export type ModuleIconName =
-  | "activity"
-  | "agents"
-  | "billing"
-  | "book"
-  | "calendar"
-  | "chart"
-  | "check"
-  | "clipboard"
-  | "command"
-  | "credit-card"
-  | "database"
-  | "file"
-  | "finance"
-  | "grid"
-  | "help"
-  | "home"
-  | "image"
-  | "mail"
-  | "megaphone"
-  | "news"
-  | "plug"
-  | "search"
-  | "settings"
-  | "shield"
-  | "sparkles"
-  | "star"
-  | "tools"
-  | "trend"
-  | "users"
-  | "wallet"
-  | "wrench";
-
-export interface ModuleEntry {
-  id: string;
-  href: string;
-  label: string;
-  section: string;
-  icon: ModuleIconName;
-  description: string;
-  keywords: string[];
-  roles: readonly NavRole[];
-}
-
-export type ModuleFilter = "all" | "favorites" | "recent";
-export type ModuleSort = "relevance" | "name" | "section";
-
-export interface ModuleSearchOptions {
-  query?: string;
-  sections?: string[];
-  filter?: ModuleFilter;
-  sort?: ModuleSort;
-  favorites?: string[];
-  recent?: string[];
-}
-
-export interface ModuleSearchResult {
-  entry: ModuleEntry;
-  score: number;
-}
-
-interface ModuleMeta {
-  description: string;
-  keywords: string[];
-  icon: ModuleIconName;
-}
+import type { ModuleEntry, ModuleMeta, ModuleSearchOptions, ModuleSearchResult } from "./modules.types";
+export type { ModuleEntry, ModuleFilter, ModuleIconName, ModuleSearchOptions, ModuleSearchResult, ModuleSort } from "./modules.types";
 
 const MODULE_META: Record<string, ModuleMeta> = {
   "/": {

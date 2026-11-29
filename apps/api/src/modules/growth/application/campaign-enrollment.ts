@@ -5,15 +5,8 @@ import {
   growthContactDetails,
   growthProspects,
 } from "@nnact/db";
-
-export interface ProspectSelectionRules {
-  sectorSlug?: string;
-  cities?: string[];
-  minFitScore?: number;
-  equipmentKeywords?: string[];
-  excludeRejected?: boolean;
-  limit?: number;
-}
+import type { ProspectSelectionRules } from "./campaign-enrollment.types.js";
+export type { ProspectSelectionRules } from "./campaign-enrollment.types.js";
 
 export function parseProspectSelectionRules(raw: unknown): ProspectSelectionRules {
   if (!raw || typeof raw !== "object") {

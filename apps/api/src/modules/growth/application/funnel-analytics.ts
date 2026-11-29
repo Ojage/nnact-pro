@@ -7,13 +7,8 @@ import {
   growthOutboundMessages,
   growthProspects,
 } from "@nnact/db";
-
-export interface FunnelStage {
-  stage: string;
-  count: number;
-  /** ISO date of earliest record in stage (approximate). */
-  since?: string | null;
-}
+import type { FunnelStage } from "./funnel-analytics.types.js";
+export type { FunnelStage } from "./funnel-analytics.types.js";
 
 export async function computeGrowthFunnel(orgId: string, periodDays = 30): Promise<FunnelStage[]> {
   const since = new Date(Date.now() - periodDays * 86_400_000);

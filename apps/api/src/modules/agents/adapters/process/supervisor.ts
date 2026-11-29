@@ -2,18 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { AGENT_ID, type AgentId } from "@nnact/shared";
-
-type SupervisorLogger = {
-  info(message: string): void;
-  error(message: string): void;
-};
-
-type ProcessResult = {
-  ok: boolean;
-  started?: boolean;
-  pid?: number;
-  error?: string;
-};
+import type { ProcessResult, SupervisorLogger } from "./supervisor.types.js";
 
 const WORKER_NAMES: Partial<Record<AgentId, string>> = {
   [AGENT_ID.intake]: "intake",

@@ -9,8 +9,8 @@ import type { BusinessSettings, ComebackSettings } from "@nnact/shared";
 import { mergeBusinessSettings, DEFAULT_COMEBACK_SETTINGS } from "@nnact/shared";
 import { isOfficeRole } from "../../finance/index.js";
 import { jobNumber } from "../domain/job-status.js";
-
-export type CbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+import type { CbTx } from "./comebacks.types.js";
+export type { CbTx } from "./comebacks.types.js";
 
 export { isOfficeRole };
 

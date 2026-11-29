@@ -29,43 +29,7 @@ import {
   comebackCommunications,
   comebackFollowUps,
 } from "@nnact/db";
-import {
-  COMEBACK_STATUS,
-  COMEBACK_SEVERITY,
-  COMEBACK_FAULT_RELATIONSHIP,
-  COMEBACK_INTAKE_REASON,
-  COMEBACK_ROOT_CAUSE,
-  COMEBACK_RESPONSIBILITY,
-  COMEBACK_PREVENTABILITY,
-  COMEBACK_BILLING_DECISION,
-  COMEBACK_ACTION_STATUS,
-  COMEBACK_CORRECTIVE_ACTION_KIND,
-  COMEBACK_COST_KIND,
-  COMEBACK_COST_CLASS,
-  COMEBACK_EVIDENCE_KIND,
-  COMEBACK_COMMUNICATION_KIND,
-  COMEBACK_MONITORING_OUTCOME,
-  canTransitionComeback,
-  isOpenComeback,
-  findComebackDuplicate,
-  evalComebackWarranty,
-  DEFAULT_COMEBACK_SETTINGS,
-  COMEBACK_MONITORING_OUTCOME_LABEL,
-  COMEBACK_COMMUNICATION_KIND_LABEL,
-  computeComebackRate,
-  type ComebackStatus,
-  type ComebackSeverity,
-  type ComebackFaultRelationship,
-  type ComebackResponsibility,
-  type ComebackRootCause,
-  type ComebackPreventability,
-  type ComebackBillingDecision,
-  type ComebackWarrantyStatus,
-  type ComebackCaseListItemDTO,
-  type ComebackCaseDetailDTO,
-  type ComebackAnalyticsDTO,
-  type ComebackTechnicianMetricDTO,
-} from "@nnact/shared";
+import { COMEBACK_STATUS, COMEBACK_SEVERITY, COMEBACK_FAULT_RELATIONSHIP, COMEBACK_INTAKE_REASON, COMEBACK_ROOT_CAUSE, COMEBACK_RESPONSIBILITY, COMEBACK_PREVENTABILITY, COMEBACK_BILLING_DECISION, COMEBACK_ACTION_STATUS, COMEBACK_CORRECTIVE_ACTION_KIND, COMEBACK_COST_KIND, COMEBACK_COST_CLASS, COMEBACK_EVIDENCE_KIND, COMEBACK_COMMUNICATION_KIND, COMEBACK_MONITORING_OUTCOME, canTransitionComeback, isOpenComeback, findComebackDuplicate, evalComebackWarranty, DEFAULT_COMEBACK_SETTINGS, COMEBACK_MONITORING_OUTCOME_LABEL, COMEBACK_COMMUNICATION_KIND_LABEL, computeComebackRate, type ComebackStatus, type ComebackSeverity, type ComebackFaultRelationship, type ComebackResponsibility, type ComebackRootCause, type ComebackPreventability, type ComebackBillingDecision, type ComebackWarrantyStatus, type ComebackAnalyticsDTO, type ComebackTechnicianMetricDTO } from "@nnact/shared";
 import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { safeEmitActivity } from "../../../../platform/audit/activities.js";
@@ -81,9 +45,7 @@ import {
   type CbTx,
 } from "../../application/comebacks.js";
 import { createCaseBody, createComebackCaseCore, HttpError } from "../../application/create-comeback-case.js";
-
-type Claims = NonNullable<Awaited<ReturnType<typeof verifiedClaims>>>;
-type CaseRow = typeof comebackCases.$inferSelect;
+import type { CaseRow, Claims, Detail, FastifyRequest, ListItem, Reply } from "./comebacks.types.js";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Zod bodies
@@ -102,7 +64,6 @@ const listQuery = z.object({
   skip: z.string().optional(),
   take: z.string().optional(),
 });
-
 
 const createFromJobBody = createCaseBody.omit({ originalJobId: true });
 
@@ -323,9 +284,6 @@ async function resolveCloseTimestamps(
   return map;
 }
 
-type ListItem = ComebackCaseListItemDTO;
-type Detail = ComebackCaseDetailDTO;
-
 async function assembleList(orgId: string, rows: CaseRow[]): Promise<ListItem[]> {
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
@@ -530,7 +488,6 @@ async function assembleDetail(orgId: string, row: CaseRow): Promise<Detail> {
     denyReason: row.denyReason,
   };
 }
-
 
 /** Route wrapper: create a comeback case (POST / and POST /jobs/:jobId/comeback). */
 async function createCase(
@@ -1573,5 +1530,3 @@ function weekKey(d: Date): string {
   return monday.toISOString().slice(0, 10);
 }
 
-type Reply = import("fastify").FastifyReply;
-type FastifyRequest = import("fastify").FastifyRequest;

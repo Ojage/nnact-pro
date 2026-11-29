@@ -2,8 +2,10 @@
 // adapted for home-service customers: deep blue hero, gold accents, card discovery.
 
 import { useColorScheme } from "react-native";
+import type { CloudPalette, Palette } from "./theme.types";
+export type { CloudPalette, Palette } from "./theme.types";
 
-const light = {
+export const light = {
   background: "#f3f7fc",
   surface: "#fafcfe",
   surfaceMuted: "#e8f1fa",
@@ -50,8 +52,6 @@ const light = {
   warningAlpha: "rgba(154, 103, 0, 0.12)",
   dangerAlpha: "rgba(212, 17, 30, 0.10)",
 };
-
-export type Palette = typeof light;
 
 const dark: Palette = {
   background: "#0d1117",
@@ -153,8 +153,6 @@ export const CLOUD_COLORS = {
   surface: "#ffffff",
   surfaceMuted: "#f8f9fa",
 } as const;
-
-export type CloudPalette = { [Key in keyof typeof CLOUD_COLORS]: string };
 
 export const CLOUD_DARK_COLORS: CloudPalette = {
   primary: "#8ab4f8",

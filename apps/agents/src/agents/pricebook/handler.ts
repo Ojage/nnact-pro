@@ -8,14 +8,10 @@ import { AGENT_ID } from "@nnact/shared";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";
 import { registerWorkSource, type WorkItem } from "../../platform/work-source.js";
+import type { Freshness } from "./handler.types.js";
 
 export const PROMPT_VERSION = "pricebook-v1";
 const MAX_PROPOSALS_PER_RUN = 25;
-
-interface Freshness {
-  stale: Array<{ itemId: string; name: string; category: string; daysStale: number | null }>;
-  matches: Array<{ itemId: string; billLineId: string; description: string; unitPriceCents: number; issueDate: string }>;
-}
 
 export async function processPricebookScan(api: AgentPlatformApi, office: AgentOffice, orgId: string, leaseId?: string): Promise<void> {
   const run = await office.beginRun(

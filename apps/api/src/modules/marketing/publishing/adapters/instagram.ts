@@ -9,18 +9,13 @@
 // fallback.
 import type { ConnectionValidationResult, ContentValidationIssue, ProviderCapabilities, PublishRequest, PublishResult, PublishingProviderPort } from "@nnact/shared";
 import { PROVIDER_CAPABILITIES } from "@nnact/shared";
-import type { CredentialStorePort } from "../ports/index.js";
+
 import { providerFetch, ProviderError } from "../infra/http.js";
 import { normalizeError } from "../domain/errors.js";
 import { graphVersionFor } from "./facebook.js";
+import type { InstagramDeps } from "./instagram.types.js";
 
 const VIDEO_MIME = new Set(["video/mp4", "video/quicktime"]);
-
-interface InstagramDeps {
-  credentialStore: CredentialStorePort;
-  baseUrl?: string;
-  graphVersion?: string;
-}
 
 export class InstagramPublishingAdapter implements PublishingProviderPort {
   readonly channel = "INSTAGRAM" as const;

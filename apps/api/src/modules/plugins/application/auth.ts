@@ -6,13 +6,8 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
 import { db, apiTokens } from "@nnact/db";
 import { hashToken } from "../domain/crypto.js";
-
-export interface PluginAuth {
-  orgId: string;
-  installId: string | null;
-  scopes: string[];
-  tokenId: string;
-}
+import type { PluginAuth } from "./auth.types.js";
+export type { PluginAuth } from "./auth.types.js";
 
 declare module "fastify" {
   interface FastifyRequest {

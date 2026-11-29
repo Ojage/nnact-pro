@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, type ComponentProps, type FocusEvent, type MouseEvent } from "react";
+import { useCallback, type FocusEvent, type MouseEvent } from "react";
 import { useDispatch } from "react-redux";
 import { prefetchRoute } from "@/lib/prefetch-route";
-
-type PrefetchLinkProps = ComponentProps<typeof Link>;
+import type { PrefetchLinkProps } from "./prefetch-link.types";
 
 function hrefToPath(href: PrefetchLinkProps["href"]): string {
   if (typeof href === "string") return href;

@@ -3,6 +3,8 @@
 // and the web page (which validates everything that arrives over the wire).
 import { z } from "zod";
 import type { AgentAutonomyTier, AgentId, AgentStage } from "./agent-registry.js";
+import type { AgentApprovalCounts, AgentCurrentTask, AgentOfficeAlert, AgentOfficeEvent, AgentOfficeStatus, AgentRoomDTO, AgentStatusInput } from "./agent-office.types.js";
+export type { AgentApprovalCounts, AgentApprovalDeskDTO, AgentConfigDTO, AgentControlActionInput, AgentControlEventDTO, AgentCurrentTask, AgentDetailDTO, AgentHeartbeatStatus, AgentLogLevel, AgentLogLineDTO, AgentMetricsDTO, AgentOfficeAlert, AgentOfficeAlertKind, AgentOfficeEvent, AgentOfficeOverviewDTO, AgentOfficeStatus, AgentRoomDTO, AgentRunDetailDTO, AgentRunState, AgentRunStepDTO, AgentRunSummaryDTO, AgentRunsPageDTO, AgentStatusInput } from "./agent-office.types.js";
 
 /** A heartbeat older than this means the agent process is offline. */
 export const AGENT_HEARTBEAT_OFFLINE_MS = 90_000;
@@ -14,11 +16,9 @@ export const AGENT_COST_WARN_RATIO = 0.8;
 export const AGENT_OFFICE_UI_THROTTLE_MS = 1_000;
 
 export const AGENT_OFFICE_STATUSES = ["working", "idle", "waiting", "paused", "error", "offline"] as const;
-export type AgentOfficeStatus = (typeof AGENT_OFFICE_STATUSES)[number];
 
 /** What the agent process itself reports; paused and offline are derived. */
 export const AGENT_HEARTBEAT_STATUSES = ["working", "idle", "waiting", "error"] as const;
-export type AgentHeartbeatStatus = (typeof AGENT_HEARTBEAT_STATUSES)[number];
 
 const agentIdSchema = z.custom<AgentId>((value) => typeof value === "string" && value.length > 0);
 const tierSchema = z.custom<AgentAutonomyTier>((value) => typeof value === "string");
@@ -35,7 +35,6 @@ export const agentCurrentTaskSchema = z.object({
   stepCount: z.number().int().min(0),
   startedAt: isoSchema,
 });
-export type AgentCurrentTask = z.infer<typeof agentCurrentTaskSchema>;
 
 export const agentRoomSchema = z.object({
   id: agentIdSchema,
@@ -55,17 +54,14 @@ export const agentRoomSchema = z.object({
   lastSeenAt: isoSchema.nullable(),
   version: z.string().nullable(),
 });
-export type AgentRoomDTO = z.infer<typeof agentRoomSchema>;
 
 export const agentApprovalDeskSchema = z.object({
   draftJobs: z.number().int().min(0),
   quoteProposals: z.number().int().min(0),
   dispatchSuggestions: z.number().int().min(0),
 });
-export type AgentApprovalDeskDTO = z.infer<typeof agentApprovalDeskSchema>;
 
 export const AGENT_OFFICE_ALERT_KINDS = ["stalled", "error", "cap", "offline"] as const;
-export type AgentOfficeAlertKind = (typeof AGENT_OFFICE_ALERT_KINDS)[number];
 
 export const agentOfficeAlertSchema = z.object({
   id: z.string(),
@@ -74,7 +70,6 @@ export const agentOfficeAlertSchema = z.object({
   severity: z.enum(["warning", "critical"]),
   message: z.string(),
 });
-export type AgentOfficeAlert = z.infer<typeof agentOfficeAlertSchema>;
 
 export const agentOfficeOverviewSchema = z.object({
   generatedAt: isoSchema,
@@ -82,10 +77,8 @@ export const agentOfficeOverviewSchema = z.object({
   approvals: agentApprovalDeskSchema,
   costTodayCents: z.number().int().min(0),
 });
-export type AgentOfficeOverviewDTO = z.infer<typeof agentOfficeOverviewSchema>;
 
 export const AGENT_RUN_STATES = ["pending", "running", "completed", "failed", "skipped"] as const;
-export type AgentRunState = (typeof AGENT_RUN_STATES)[number];
 
 export const agentRunStepSchema = z.object({
   id: z.string(),
@@ -98,10 +91,8 @@ export const agentRunStepSchema = z.object({
   /** Redacted by the API: no phone numbers, names or message bodies. */
   summary: z.string().nullable(),
 });
-export type AgentRunStepDTO = z.infer<typeof agentRunStepSchema>;
 
 export const AGENT_LOG_LEVELS = ["debug", "info", "warn", "error"] as const;
-export type AgentLogLevel = (typeof AGENT_LOG_LEVELS)[number];
 
 export const agentLogLineSchema = z.object({
   id: z.string(),
@@ -111,7 +102,6 @@ export const agentLogLineSchema = z.object({
   level: z.enum(AGENT_LOG_LEVELS),
   message: z.string(),
 });
-export type AgentLogLineDTO = z.infer<typeof agentLogLineSchema>;
 
 export const agentLogsResponseSchema = z.object({ lines: z.array(agentLogLineSchema) });
 
@@ -131,26 +121,22 @@ export const agentRunSummarySchema = z.object({
   /** True only when re-running the operation cannot duplicate side effects. */
   retryable: z.boolean(),
 });
-export type AgentRunSummaryDTO = z.infer<typeof agentRunSummarySchema>;
 
 export const agentRunsPageSchema = z.object({
   runs: z.array(agentRunSummarySchema),
   nextCursor: z.string().nullable(),
 });
-export type AgentRunsPageDTO = z.infer<typeof agentRunsPageSchema>;
 
 export const agentRunDetailSchema = agentRunSummarySchema.extend({
   steps: z.array(agentRunStepSchema),
   logs: z.array(agentLogLineSchema),
 });
-export type AgentRunDetailDTO = z.infer<typeof agentRunDetailSchema>;
 
 export const agentApprovalCountsSchema = z.object({
   accepted: z.number().int().min(0),
   edited: z.number().int().min(0),
   rejected: z.number().int().min(0),
 });
-export type AgentApprovalCounts = z.infer<typeof agentApprovalCountsSchema>;
 
 export const agentMetricsSchema = z.object({
   runsPerHour: z.array(z.number().int().min(0)).max(48),
@@ -166,7 +152,6 @@ export const agentMetricsSchema = z.object({
   queueDepth: z.number().int().min(0),
   approvals: agentApprovalCountsSchema,
 });
-export type AgentMetricsDTO = z.infer<typeof agentMetricsSchema>;
 
 export const agentConfigSchema = z.object({
   scopes: z.array(z.string()),
@@ -179,7 +164,6 @@ export const agentConfigSchema = z.object({
   promptVersion: z.string().nullable(),
   version: z.string().nullable(),
 });
-export type AgentConfigDTO = z.infer<typeof agentConfigSchema>;
 
 export const agentControlEventSchema = z.object({
   id: z.string(),
@@ -188,7 +172,6 @@ export const agentControlEventSchema = z.object({
   actorName: z.string().nullable(),
   at: isoSchema,
 });
-export type AgentControlEventDTO = z.infer<typeof agentControlEventSchema>;
 
 export const agentDetailSchema = z.object({
   agent: agentRoomSchema,
@@ -196,13 +179,11 @@ export const agentDetailSchema = z.object({
   config: agentConfigSchema,
   controlHistory: z.array(agentControlEventSchema),
 });
-export type AgentDetailDTO = z.infer<typeof agentDetailSchema>;
 
 /** Body for pause and resume. A reason is mandatory and lands in the audit trail. */
 export const agentControlActionSchema = z.object({
   reason: z.string().trim().min(5, "Give a reason of at least 5 characters").max(500),
 });
-export type AgentControlActionInput = z.infer<typeof agentControlActionSchema>;
 
 export const agentOfficeEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("agent"), agent: agentRoomSchema }),
@@ -210,7 +191,6 @@ export const agentOfficeEventSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("step"), agentId: agentIdSchema, step: agentRunStepSchema }),
   z.object({ type: z.literal("log"), line: agentLogLineSchema }),
 ]);
-export type AgentOfficeEvent = z.infer<typeof agentOfficeEventSchema>;
 
 /** Parse one SSE `data:` payload. Anything malformed is dropped, never trusted. */
 export function parseAgentOfficeEvent(data: string): AgentOfficeEvent | null {
@@ -220,13 +200,6 @@ export function parseAgentOfficeEvent(data: string): AgentOfficeEvent | null {
   } catch {
     return null;
   }
-}
-
-export interface AgentStatusInput {
-  enabled: boolean;
-  heartbeat: { status: AgentHeartbeatStatus; lastSeenAt: string | Date } | null;
-  now: number | Date;
-  offlineAfterMs?: number;
 }
 
 /**

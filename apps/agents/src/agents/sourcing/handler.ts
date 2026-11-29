@@ -1,10 +1,11 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { db, agentLeases, jobs, quoteProposals, sourcingSuggestions } from "@nnact/db";
-import { AGENT_ID, sourcingSuggestionWriteSchema, type SourcingCandidate } from "@nnact/shared";
+import { AGENT_ID, sourcingSuggestionWriteSchema } from "@nnact/shared";
 import { registry, textProviderOrder } from "../../lib/ai.js";
 import { registerWorkSource, type WorkSource } from "../../platform/work-source.js";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";
+import type { SourcingContext } from "./handler.types.js";
 
 const PROMPT_VERSION = "sourcing-v1";
 const SYSTEM = [
@@ -12,13 +13,6 @@ const SYSTEM = [
   "Choose only candidate item ids supplied in the context; never invent prices, suppliers or purchase orders.",
   "Do not message customers, place orders, confirm prices or change any job record.",
 ].join(" ");
-
-interface SourcingContext {
-  job: { id: string; title: string | null; description: string | null; status: string };
-  fingerprint: string;
-  candidates: SourcingCandidate[];
-  suppliers: Array<{ id: string; name: string; area: string | null }>;
-}
 
 export async function processSourcingJob(api: AgentPlatformApi, office: AgentOffice, jobId: string, leaseId?: string): Promise<void> {
   const [job] = await db.select({ id: jobs.id, orgId: jobs.orgId }).from(jobs).where(eq(jobs.id, jobId)).limit(1);

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { CheckCircle2, Info, TriangleAlert, XCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-type Tone = "info" | "warning" | "danger" | "success";
+import type { Tone } from "./banner.types";
 
 const TONE = {
   info: { icon: Info, ink: "var(--console-info-fg)", word: "" },

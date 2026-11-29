@@ -11,6 +11,8 @@ import {
 import type { ChannelPublicationDTO, NormalizedProviderError, PublishingErrorCode } from "@nnact/shared";
 import { assertTransition } from "../domain/state-machine.js";
 import type { PublicationOutboxPort, PublicationRepositoryPort } from "../ports/index.js";
+import type { OutboxRow } from "./publication-repo.types.js";
+export type { OutboxRow } from "./publication-repo.types.js";
 
 function iso(v: Date | null | undefined): string | undefined {
   return v ? v.toISOString() : undefined;
@@ -179,15 +181,6 @@ export async function listAttempts(orgId: string, publicationId: string) {
     .where(and(eq(publicationAttempts.orgId, orgId), eq(publicationAttempts.publicationId, publicationId)))
     .orderBy(asc(publicationAttempts.attemptNumber));
   return rows;
-}
-
-// ── Outbox reader for the worker ──
-export interface OutboxRow {
-  id: string;
-  orgId: string;
-  publicationId: string;
-  eventType: string;
-  status: string;
 }
 
 export async function claimDueOutbox(batch = 50): Promise<OutboxRow[]> {

@@ -5,15 +5,10 @@ import { OTPInput as OTPInputPrimitive, OTPInputContext } from "input-otp";
 import { MinusIcon } from "lucide-react";
 
 import { cn } from "./utils";
+import type { SlotProps } from "./input-otp.types";
+export type { SlotProps } from "./input-otp.types";
 
-/* ----- Render-prop API (demo style): slots + Slot ----- */
 
-export interface SlotProps {
-  char: string | null;
-  placeholderChar?: string | null;
-  isActive: boolean;
-  hasFakeCaret: boolean;
-}
 
 function Slot(props: SlotProps) {
   return (

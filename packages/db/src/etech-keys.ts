@@ -1,4 +1,5 @@
 import { pgTable, uuid, text, boolean, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+export type { EtechKeysSettings, EtechKeysSettingsInsert } from "./etech-keys.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const ts = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
@@ -26,5 +27,3 @@ export const etechKeysSettings = pgTable(
   }),
 );
 
-export type EtechKeysSettings = typeof etechKeysSettings.$inferSelect;
-export type EtechKeysSettingsInsert = typeof etechKeysSettings.$inferInsert;

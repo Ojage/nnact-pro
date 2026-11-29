@@ -9,15 +9,8 @@
  */
 
 import { targetSelector } from "./runtime";
-
-export interface ResolveOptions {
-  /** Max attempts, each spaced `interval` apart. */
-  tries?: number;
-  /** Delay between attempts, ms. */
-  interval?: number;
-  /** Reject display:none / zero-size elements. Defaults to true. */
-  visibleOnly?: boolean;
-}
+import type { ResolveOptions } from "./target.types";
+export type { ResolveOptions } from "./target.types";
 
 export const DEFAULT_RESOLVE_OPTIONS: Required<Pick<ResolveOptions, "tries" | "interval" | "visibleOnly">> = {
   tries: 14,

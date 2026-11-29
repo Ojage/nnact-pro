@@ -21,6 +21,7 @@ import { isOfficeRole, officeWriter, withFinanceNumber } from "../../application
 import { validateOrgIds } from "../../application/finance-validate.js";
 import { safeEmitActivity } from "../../../../platform/audit/activities.js";
 import { safeNotifyUser } from "../../../communications/index.js";
+import type { BillRow } from "./bills.types.js";
 
 const lineSchema = z.object({
   description: z.string().trim().min(1).max(500),
@@ -64,7 +65,6 @@ const payBody = z.object({
 
 const reasonBody = z.object({ reason: z.string().trim().min(1).max(2000) });
 
-type BillRow = typeof supplierBills.$inferSelect;
 export type { BillRow };
 
 // ────────────────────────────────────────────────────────────────────────────

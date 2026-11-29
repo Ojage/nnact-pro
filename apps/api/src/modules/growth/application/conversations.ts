@@ -11,19 +11,8 @@ import {
   growthProspects,
   growthSenderIdentities,
 } from "@nnact/db";
-
-export interface MirrorOutboundInput {
-  orgId: string;
-  outboundMessageId: string;
-  campaignId: string;
-  recipientId: string;
-  prospectId: string;
-  senderIdentityId: string;
-  toEmail: string;
-  subject: string;
-  bodyText: string;
-  providerMessageId?: string | null;
-}
+import type { MirrorOutboundInput } from "./conversations.types.js";
+export type { MirrorOutboundInput } from "./conversations.types.js";
 
 export async function mirrorOutboundToConversation(input: MirrorOutboundInput): Promise<string | null> {
   const [sender] = await db

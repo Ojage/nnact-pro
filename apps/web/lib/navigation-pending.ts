@@ -1,13 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-
-export type NavigationPendingState = {
-  pending: boolean;
-  pendingHref: string | null;
-};
-
-type NavListener = (state: NavigationPendingState) => void;
+import type { NavListener, NavigationPendingState } from "./navigation-pending.types";
+export type { NavigationPendingState } from "./navigation-pending.types";
 
 const IDLE_SNAPSHOT: NavigationPendingState = { pending: false, pendingHref: null };
 

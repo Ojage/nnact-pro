@@ -1,8 +1,8 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { JwtClaims, StaffJwtClaims } from "./credentials.js";
 import { isStaffClaims } from "./credentials.js";
-
-export type UserRole = "owner" | "dispatcher" | "secretary" | "technician";
+import type { UserRole } from "./authorization.types.js";
+export type { UserRole } from "./authorization.types.js";
 
 export function isApproverRole(role: string): boolean {
   return role === "owner" || role === "dispatcher";

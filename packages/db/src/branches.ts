@@ -5,6 +5,7 @@
 import { boolean, index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { orgs, users } from "./schema.js";
+export type { Branch, BranchMembership } from "./branches.types.js";
 
 export const branches = pgTable(
   "branches",
@@ -45,5 +46,3 @@ export const branchMemberships = pgTable(
   }),
 );
 
-export type Branch = typeof branches.$inferSelect;
-export type BranchMembership = typeof branchMemberships.$inferSelect;

@@ -27,14 +27,7 @@ import {
   useGrowthDuplicateCheckQuery,
   explainRtkError,
 } from "@/lib/redux/api";
-
-interface ContactDraft {
-  kind: GrowthContactDetailKind;
-  value: string;
-  label: string;
-  source: string;
-  sourceUrl: string;
-}
+import type { ContactDraft } from "./page.types";
 
 const EMPTY_CONTACT: ContactDraft = { kind: "EMAIL", value: "", label: "", source: "", sourceUrl: "" };
 

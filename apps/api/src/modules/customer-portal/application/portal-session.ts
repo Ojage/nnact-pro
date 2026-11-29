@@ -16,14 +16,8 @@ import {
 } from "@nnact/db";
 import { mergeBusinessSettings, type PortalLinkScope, type PortalSessionDTO } from "@nnact/shared";
 import { hashPortalToken, parsePortalLinkScopes, portalLinkStatus } from "../domain/portal-links.js";
-
-export interface ActivePortalLink {
-  link: typeof portalLinks.$inferSelect;
-  org: typeof orgs.$inferSelect;
-  customer: { name: string; email: string | null; phone: string | null };
-  settings: ReturnType<typeof mergeBusinessSettings>;
-  scopes: PortalLinkScope[];
-}
+import type { ActivePortalLink } from "./portal-session.types.js";
+export type { ActivePortalLink } from "./portal-session.types.js";
 
 export async function resolveActivePortalLink(token: string): Promise<ActivePortalLink | null> {
   const tokenHash = hashPortalToken(token);

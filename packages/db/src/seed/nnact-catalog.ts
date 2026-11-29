@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NNACT_COMPANY } from "@nnact/shared";
 import { catalogCategories, catalogItems, db } from "../index.js";
 import { NNACT_ORG_ID } from "./ids.js";
+import type { CatalogCategoryDef, CatalogItemDef, DbClient } from "./nnact-catalog.types.js";
 
 /** Stable catalog category UUIDs for idempotent seeding. */
 export const NNACT_CATALOG_CATEGORY_IDS = {
@@ -15,14 +16,6 @@ export const NNACT_CATALOG_CATEGORY_IDS = {
 function nnactCatalogItemId(index: number): string {
   return `b0000001-0011-4000-8000-${String(index).padStart(12, "0")}`;
 }
-
-type CatalogItemDef = { name: string; description: string };
-type CatalogCategoryDef = {
-  id: string;
-  name: string;
-  description: string;
-  items: CatalogItemDef[];
-};
 
 const DIVISION_SERVICE_DESCRIPTIONS: Record<string, string> = {
   "Air conditioning installation and repair":
@@ -171,8 +164,6 @@ export const NNACT_CATALOG_DEFINITION: CatalogCategoryDef[] = [
     items: COMMERCIAL_VERTICAL_ITEMS,
   },
 ];
-
-type DbClient = Pick<typeof db, "insert" | "delete">;
 
 export async function seedNnactCatalog(client: DbClient = db): Promise<void> {
   let itemIndex = 1;

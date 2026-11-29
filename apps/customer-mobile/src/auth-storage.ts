@@ -1,19 +1,13 @@
 import * as SecureStore from "expo-secure-store";
-import type { CustomerAuthResponseDTO, CustomerOrgLinkDTO } from "@nnact/shared";
+
+import type { StoredCustomerSession } from "./auth-storage.types";
+export type { StoredCustomerSession } from "./auth-storage.types";
 
 const ACCESS_KEY = "nnact.customer.access";
 const REFRESH_KEY = "nnact.customer.refresh";
 const USER_KEY = "nnact.customer.user";
 const ORGS_KEY = "nnact.customer.orgs";
 const ACTIVE_ORG_KEY = "nnact.customer.activeOrgId";
-
-export interface StoredCustomerSession {
-  accessToken: string;
-  refreshToken: string;
-  user: CustomerAuthResponseDTO["user"];
-  orgs: CustomerOrgLinkDTO[];
-  activeOrgId: string | null;
-}
 
 export async function loadCustomerSession(): Promise<StoredCustomerSession | null> {
   const [accessToken, refreshToken, userJson, orgsJson, activeOrgId] = await Promise.all([

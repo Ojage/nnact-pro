@@ -18,19 +18,10 @@ import {
   type PendingSummary,
   type QueuedWrite,
 } from "../net/outbox";
+import type { NetworkStatusResult } from "./useNetworkStatus.types";
+export type { NetworkStatusResult } from "./useNetworkStatus.types";
 
 const PROBE_INTERVAL_MS = 15_000;
-
-export interface NetworkStatusResult {
-  state: NetworkSnapshot["state"];
-  online: boolean;
-  degraded: boolean;
-  pending: PendingSummary;
-  syncing: boolean;
-  retry: () => Promise<void>;
-  retryManual: () => Promise<void>;
-  dismiss: () => Promise<void>;
-}
 
 export function useNetworkStatus(): NetworkStatusResult {
   const [snapshot, setSnapshot] = useState<NetworkSnapshot>(() => getNetworkStatus());

@@ -8,8 +8,8 @@ import { and, asc, eq } from "drizzle-orm";
 import { db, aiContentAutomation, users } from "@nnact/db";
 import type { AiAutomationSettingsDTO, AiSlot, AiProviderId, AiRunDTO, AiRunState } from "@nnact/shared";
 import { AI_PROVIDERS } from "@nnact/shared";
-import { AiProviderRegistry, settingsOrder } from "./registry.js";
-import type { AiAutomationRuntimePorts, AiRunStorePort, LogoCompositorPort } from "./ports.js";
+import { settingsOrder } from "./registry.js";
+import type { AiRunStorePort, LogoCompositorPort } from "./ports.js";
 import { CLAIMABLE_RUN_STATES, TERMINAL_RUN_STATES, WIP_RUN_STATES } from "./ports.js";
 import { dueSlots, nextSlot, hashValue, type SlotSchedule } from "./domain.js";
 import { buildArticlePrompt } from "./prompts.js";
@@ -25,13 +25,14 @@ import { PublicationWorker } from "../marketing/index.js";
 import { defaultRegistry, publicSiteUrl } from "../marketing/index.js";
 import { DbMediaProvider } from "../marketing/index.js";
 import { windowStarts, costCentsForTextResult } from "./usage.js";
+import type { AutomationEngineDeps, AutomationSocialChannel, SlotRun } from "./automation.types.js";
+export type { AutomationEngineDeps } from "./automation.types.js";
 
 /** System actor for AI-generated content; not a real user, never exposed. */
 const AI_ACTOR = "00000000-0000-4000-8000-0000000000a1";
 
 /** Social channels the automation cross-publishes to, in publish order. */
-const AUTOMATION_SOCIAL_CHANNELS = ["LINKEDIN", "FACEBOOK"] as const;
-type AutomationSocialChannel = (typeof AUTOMATION_SOCIAL_CHANNELS)[number];
+export const AUTOMATION_SOCIAL_CHANNELS = ["LINKEDIN", "FACEBOOK"] as const;
 
 const SOCIAL_RUN_STATE: Record<AutomationSocialChannel, AiRunState> = {
   LINKEDIN: "PUBLISHING_LINKEDIN",
@@ -82,17 +83,6 @@ export function socialCopyFor(
  * sentence that tripped the gate without storing a whole article per failure.
  */
 const BLOCKED_DRAFT_MAX_CHARS = 4000;
-
-export interface AutomationEngineDeps extends AiAutomationRuntimePorts {
-  registry: AiProviderRegistry;
-  publicApiBaseUrl: string;
-}
-
-interface SlotRun {
-  orgId: string;
-  settings: AiAutomationSettingsDTO;
-  run: NonNullable<Awaited<ReturnType<AiRunStorePort["getRun"]>>>;
-}
 
 function paramError(message: string): Error {
   return Object.assign(new Error(message), { statusCode: 400 });

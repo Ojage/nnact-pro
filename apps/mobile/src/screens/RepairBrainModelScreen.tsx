@@ -6,8 +6,7 @@ import { StatCard, ScreenHeader, SectionHeader, EmptyState } from "../components
 import { getRepairBrainModelProfile, type RepairBrainModelProfile } from "../field-api";
 import type { SyncService } from "../sync";
 import { fonts, spacing, type Palette } from "../theme";
-
-type Section = "overview" | "procedures" | "faults" | "parts" | "testpoints";
+import type { Section } from "./RepairBrainModelScreen.types";
 
 export function RepairBrainModelScreen({
   colors,

@@ -1,43 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { OFFLINE_QUEUE_POLICY } from "@nnact/shared";
-import type { HttpMethod } from "./http";
+
+import type { NewQueuedWrite, OutboxSender, PendingSummary, QueuedWrite, ReplayResult } from "./outbox.types";
+export type { NewQueuedWrite, OutboxSender, PendingSummary, QueuedWrite, ReplayResult } from "./outbox.types";
 
 const STORAGE_KEY = "nnact.customer.outbox.v1";
 const CACHE_PREFIX = "nnact.customer.cache.";
 const MANUAL_RETRY_MESSAGE = "Saved locally. Review this change and retry it manually.";
-
-export interface QueuedWrite {
-  opId: string;
-  path: string;
-  method: HttpMethod;
-  body?: unknown;
-  headers?: Record<string, string>;
-  auth?: boolean;
-  idempotencyKey?: string;
-  baseUrl?: string;
-  createdAt: number;
-  attempts: number;
-  lastError: string | null;
-  replayable: boolean;
-}
-
-export type NewQueuedWrite = Omit<QueuedWrite, "createdAt" | "attempts" | "lastError" | "replayable"> & {
-  replayable?: boolean;
-};
-
-export interface PendingSummary {
-  total: number;
-  replayable: number;
-  manual: number;
-}
-
-export interface ReplayResult {
-  succeeded: string[];
-  failed: string[];
-  skipped: string[];
-}
-
-export type OutboxSender = (operation: QueuedWrite) => Promise<unknown>;
 
 let operations: QueuedWrite[] | null = null;
 let loading: Promise<QueuedWrite[]> | null = null;

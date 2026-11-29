@@ -37,21 +37,8 @@ import { isOrgGrowthSendingPaused } from "./pause.js";
 import { normalizeEmail } from "../domain/send-policy.js";
 import { SendPolicyError } from "../domain/send-policy.js";
 import { assertTransportPermitsPurpose, type TransportId } from "../domain/transport-policy.js";
-
-export interface SendReplyInput {
-  orgId: string;
-  threadId: string;
-  bodyText: string;
-  subject?: string | null;
-  sentByUserId: string;
-  /** Overrides the thread subject; falls back to `Re: <original>`. */
-  now?: Date;
-}
-
-export type SendReplyResult =
-  | { status: "sent"; outboundMessageId: string }
-  | { status: "duplicate"; outboundMessageId: string }
-  | { status: "refused"; code: string; message: string };
+import type { SendReplyInput, SendReplyResult } from "./reply-send.types.js";
+export type { SendReplyInput, SendReplyResult } from "./reply-send.types.js";
 
 const MAX_REPLY_LENGTH = 20_000;
 

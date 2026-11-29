@@ -54,20 +54,8 @@ import { TourStage } from "./tour-stage";
 import { LearnCenter } from "./learn-center";
 import { WelcomeDialog } from "./welcome-dialog";
 import { Button } from "@/components/ui/button";
-
-export interface WalkthroughContextValue {
-  progress: WalkthroughProgressMap;
-  canRun: (tourId: string) => boolean;
-  isCompleted: (tourId: string) => boolean;
-  isInProgress: (tourId: string) => boolean;
-  startTour: (tourId: string, opts?: { resume?: boolean }) => void;
-  restartTour: (tourId: string) => void;
-  openLearn: () => void;
-  closeLearn: () => void;
-  learnOpen: boolean;
-  activeTourId: string | null;
-  role?: WalkthroughRole;
-}
+import type { ResolvedTarget, WalkthroughContextValue } from "./walkthrough-provider.types";
+export type { WalkthroughContextValue } from "./walkthrough-provider.types";
 
 export const WalkthroughContext = createContext<WalkthroughContextValue | null>(null);
 
@@ -76,12 +64,6 @@ export function useWalkthrough(): WalkthroughContextValue {
   if (!ctx) throw new Error("useWalkthrough must be used inside <WalkthroughProvider>");
   return ctx;
 }
-
-type ResolvedTarget =
-  | { state: "pending" }
-  | { state: "targetless" }
-  | { state: "missing" }
-  | { state: "found"; el: HTMLElement };
 
 const BANNER_KEY_PREFIX = "nnact:walkthrough:banner-dismissed";
 

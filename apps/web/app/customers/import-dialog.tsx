@@ -5,17 +5,9 @@ import { useImportCustomersMutation } from "@/lib/redux/api";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogHeader, DialogTitle, DialogContent, DialogFooter } from "@/components/ui/dialog";
 import { InfoTip } from "@/components/ui/info-tip";
+import type { ParsedRow } from "./import-dialog.types";
 
 const FIELD_SEP = "|";
-
-type ParsedRow = {
-  name: string;
-  phone?: string;
-  email?: string;
-  notes?: string;
-  raw: string;
-  error?: string;
-};
 
 function parseCustomerLine(line: string): ParsedRow {
   const parts = line.split("|").map((p) => p.trim()).filter(Boolean);

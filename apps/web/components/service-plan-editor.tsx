@@ -12,26 +12,9 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InfoTip } from "@/components/ui/info-tip";
 import { api } from "@/lib/api";
-import {
-  SERVICE_PLAN_STATUS,
-  PLAN_TYPES,
-  TARGET_CUSTOMER_TYPES,
-  PRICING_MODELS,
-  BILLING_FREQUENCIES,
-  MAINTENANCE_FREQUENCIES,
-  RENEWAL_TYPES,
-  SCHEDULE_PRIORITIES,
-  VISIT_TYPES,
-  PARTS_POLICIES,
-  CONSUMABLES_POLICIES,
-  EMERGENCY_CALLOUT_COVERAGES,
-  formatMoney,
-  type ServicePlanDTO,
-  type ServiceCategoryDTO,
-  type ServiceChecklistDTO,
-  type BenefitConfigDTO,
-  type CapacityLimitDTO,
-} from "@nnact/shared";
+import { SERVICE_PLAN_STATUS, PLAN_TYPES, TARGET_CUSTOMER_TYPES, PRICING_MODELS, BILLING_FREQUENCIES, MAINTENANCE_FREQUENCIES, RENEWAL_TYPES, SCHEDULE_PRIORITIES, VISIT_TYPES, PARTS_POLICIES, CONSUMABLES_POLICIES, EMERGENCY_CALLOUT_COVERAGES, formatMoney, type ServicePlanDTO, type CapacityLimitDTO } from "@nnact/shared";
+import type { PlanEditorProps, PlanForm } from "./service-plan-editor.types";
+export type { PlanEditorProps } from "./service-plan-editor.types";
 
 const BENEFIT_PRESETS: { key: string; label: string }[] = [
   { key: "priority_scheduling", label: "Priority scheduling" },
@@ -66,44 +49,6 @@ function moneyFromDollars(dollars: string): number {
 function dollarsFromCents(cents?: number | null): string {
   if (cents == null) return "0";
   return (cents / 100).toFixed(2).replace(/\.?0+$/, "") || "0";
-}
-
-interface PlanForm {
-  status: ServicePlanDTO["status"];
-  planType: ServicePlanDTO["planType"];
-  name: string;
-  code: string;
-  description: string;
-  internalNotes: string;
-  categoryId: string;
-  coverageCategories: string[];
-  coverageEquipmentTypes: string[];
-  targetCustomerType: ServicePlanDTO["targetCustomerType"];
-  maxCoveredAssets: string;
-  capacityLimits: CapacityLimitDTO[];
-  pricingModel: ServicePlanDTO["pricingModel"];
-  price: string;
-  billingFrequency: ServicePlanDTO["billingFrequency"];
-  setupFee: string;
-  termMonths: string;
-  autoRenew: boolean;
-  renewalType: ServicePlanDTO["renewalType"];
-  renewalRemindersDays: string;
-  maintenanceFrequency: ServicePlanDTO["maintenanceFrequency"];
-  visitsPerTerm: string;
-  primaryVisitType: ServicePlanDTO["primaryVisitType"];
-  activities: string[];
-  checklistId: string;
-  schedulingPriority: ServicePlanDTO["schedulingPriority"];
-  targetResponseHours: string;
-  emergencyCalloutAllowance: string;
-  emergencyCalloutCoverage: ServicePlanDTO["emergencyCalloutCoverage"];
-  partsPolicy: ServicePlanDTO["partsPolicy"];
-  partsDiscountPercent: string;
-  partsAllowance: string;
-  consumablesPolicy: ServicePlanDTO["consumablesPolicy"];
-  transportIncluded: boolean;
-  benefits: BenefitConfigDTO[];
 }
 
 function emptyForm(): PlanForm {
@@ -191,14 +136,6 @@ const intOrEmpty = (v: string) => {
   const n = Number.parseInt(v, 10);
   return Number.isFinite(n) ? n : 0;
 };
-
-export interface PlanEditorProps {
-  plan?: ServicePlanDTO | null;
-  categories: ServiceCategoryDTO[];
-  checklists: ServiceChecklistDTO[];
-  onCancel: () => void;
-  onSaved: (plan: ServicePlanDTO) => void;
-}
 
 export function PlanEditor({ plan, categories, checklists, onCancel, onSaved }: PlanEditorProps) {
   const [form, setForm] = useState<PlanForm>(() => formFromPlan(plan));

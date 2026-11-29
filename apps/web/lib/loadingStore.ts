@@ -1,4 +1,4 @@
-type LoadingListener = (loading: boolean) => void;
+import type { LoadingListener } from "./loadingStore.types";
 
 /** Delay before showing the top progress bar — skips flicker on fast/cached navigations. */
 const SHOW_DELAY_MS = 180;

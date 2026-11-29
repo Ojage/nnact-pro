@@ -17,8 +17,7 @@ import { useRestartAgentMutation, useStartAgentMutation } from "@/lib/agent-offi
 import { STAGE_LABEL, formatAgo, formatCents, processActionMessage } from "@/lib/agent-office/format";
 import { explainRtkError } from "@/lib/redux/api";
 import { StatusLamp } from "../office-bits";
-
-type SortKey = "status" | "name" | "queue" | "runs" | "cost" | "seen";
+import type { SortKey } from "./agents-table.types";
 
 /** Worst first: what needs a person comes to the top. */
 const STATUS_ORDER: Record<AgentOfficeStatus, number> = { error: 0, offline: 1, waiting: 2, working: 3, idle: 4, paused: 5 };

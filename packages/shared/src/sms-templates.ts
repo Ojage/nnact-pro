@@ -7,6 +7,8 @@
 // when the variable is truthy. Unknown variables render empty; the copy is
 // plain text destined for SMS, so values are never HTML-escaped.
 import { renderMessageTemplate } from "./message-templates.js";
+import type { SmsTemplateDef, SmsTemplateSlug } from "./sms-templates.types.js";
+export type { SmsTemplateDef, SmsTemplateSlug } from "./sms-templates.types.js";
 
 export const SMS_TEMPLATE_SLUGS = [
   // Authentication & onboarding
@@ -43,21 +45,6 @@ export const SMS_TEMPLATE_SLUGS = [
   "staff_payment_notice",
   "staff_report_ready",
 ] as const;
-
-export type SmsTemplateSlug = (typeof SMS_TEMPLATE_SLUGS)[number];
-
-export interface SmsTemplateDef {
-  slug: SmsTemplateSlug;
-  label: string;
-  audience: "customer" | "staff" | "supplier";
-  /** The real-world moment this message is sent. */
-  trigger: string;
-  /** Variables the template may reference (superset; unused entries are fine). */
-  variables: string[];
-  /** Variables the template must reference to be operationally useful. */
-  requiredVariables: string[];
-  template: string;
-}
 
 export const SMS_TEMPLATE_CATALOG: SmsTemplateDef[] = [
   {

@@ -2,7 +2,7 @@ import { and, eq, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 
 import * as dbSchema from "@nnact/db/schema";
-import type { Database, Queryable } from "@nnact/db";
+
 import type {
   SyncOpDTO,
   SyncResultDTO,
@@ -10,19 +10,12 @@ import type {
   SyncErrorKind,
 } from "@nnact/shared";
 import type { JobStatus } from "@nnact/shared";
-import type { UserRole } from "../../../platform/auth/authorization.js";
+
 import { nextJobStatus } from "../../jobs/index.js";
 import { createJobInOrg } from "../../jobs/index.js";
 import { patchOf } from "../../../platform/validation/zod-patch.js";
-
-type Db = Database;
-type Tx = Queryable;
-
-export interface SyncActor {
-  role: UserRole;
-  userId: string;
-  branchId?: string;
-}
+import type { Db, SyncActor, SyncTable, Tx } from "./executor.types.js";
+export type { SyncActor } from "./executor.types.js";
 
 function err(opId: string, kind: SyncErrorKind, message: string): SyncResultDTO {
   return { opId, ok: false, error: { kind, message } };
@@ -132,16 +125,6 @@ const UPDATE_SCHEMAS: Record<SyncOpTable, z.ZodType<Record<string, unknown>>> = 
   estimates: nonEmptyPartial(EstimateCreate),
   payments: nonEmptyPartial(PaymentCreate),
 };
-
-/** The syncable tables; each has id, orgId and version columns. */
-type SyncTable =
-  | typeof dbSchema.jobs
-  | typeof dbSchema.lineItems
-  | typeof dbSchema.invoices
-  | typeof dbSchema.appointments
-  | typeof dbSchema.customers
-  | typeof dbSchema.estimates
-  | typeof dbSchema.payments;
 
 const TABLES: Record<SyncOpTable, SyncTable> = {
   jobs: dbSchema.jobs,

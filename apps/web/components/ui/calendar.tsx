@@ -13,8 +13,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./select";
+import type { CalendarProps } from "./calendar.types";
+export type { CalendarProps } from "./calendar.types";
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker>;
+
 
 function Calendar({
   className,

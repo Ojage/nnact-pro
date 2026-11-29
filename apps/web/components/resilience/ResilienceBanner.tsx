@@ -3,8 +3,8 @@
 import { CloudOff, Gauge, Timer, WifiOff, X } from "lucide-react";
 import { RESILIENCE_MESSAGES } from "@nnact/shared";
 import { cn } from "@/components/ui/utils";
-
-export type ResilienceBannerKind = "offline" | "degraded" | "rate-limited" | "slow";
+import type { ResilienceBannerProps } from "./ResilienceBanner.types";
+export type { ResilienceBannerKind, ResilienceBannerProps } from "./ResilienceBanner.types";
 
 const BANNERS = {
   offline: {
@@ -36,15 +36,6 @@ const BANNERS = {
     iconColor: "text-[#f9ab00] dark:text-[#fdd663]",
   },
 } as const;
-
-export interface ResilienceBannerProps {
-  kind: ResilienceBannerKind;
-  message?: string;
-  actionLabel?: string;
-  onAction?: () => void;
-  onDismiss?: () => void;
-  className?: string;
-}
 
 export function ResilienceBanner({
   kind,

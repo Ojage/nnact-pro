@@ -6,6 +6,7 @@ import type { JwtClaims } from "../../../../platform/auth/credentials.js";
 import { verifiedClaims } from "../../../../platform/auth/authorization.js";
 import { subscribeUserLiveEvents } from "../../../../platform/realtime/realtime-hub.js";
 import { removePushToken, upsertPushToken } from "../push/push.js";
+import type { FastifyReplyLike } from "./notifications.types.js";
 
 const registerBody = z.object({
   token: z.string().min(1),
@@ -21,8 +22,6 @@ async function resolveUserId(req: FastifyRequest, reply: FastifyReplyLike): Prom
   const claims = await verifiedClaims(req, reply as never);
   return claims?.userId ?? null;
 }
-
-type FastifyReplyLike = { sent: boolean; code: (n: number) => { send: (b: unknown) => unknown } };
 
 export async function notificationRoutes(app: FastifyInstance) {
   app.get("/", async (req, reply) => {

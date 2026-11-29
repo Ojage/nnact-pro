@@ -4,8 +4,7 @@ import Link from "next/link";
 import { AlertTriangle, Flame, ListChecks, Package, TrendingUp } from "lucide-react";
 import { useRepairBrainTrendingQuery } from "@/lib/redux/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-type TrendItem = { id: string; score: number; title: string; equipmentModelId?: string | null };
+import type { TrendItem } from "./trending-panel.types";
 
 function ChipList({
   icon,

@@ -14,6 +14,8 @@ import { buildImageBriefPrompt, buildImageReviewPrompt } from "./prompts.js";
 import { bumpMediaUsage } from "./context.js";
 import type { AiProviderRegistry } from "./registry.js";
 import type { LogoCompositorPort } from "./ports.js";
+import type { ResolvedFeaturedImage } from "./image.types.js";
+export type { ResolvedFeaturedImage } from "./image.types.js";
 
 const ALLOWED_GENERATED_MIME = /^image\/(png|jpeg|webp)$/;
 
@@ -158,11 +160,6 @@ async function persistGeneratedImage(
     throw error;
   }
   return mediaId;
-}
-
-export interface ResolvedFeaturedImage {
-  mediaId: string | null;
-  sourceType: "existing" | "generated" | "none";
 }
 
 export async function resolveFeaturedImage(input: {

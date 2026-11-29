@@ -20,6 +20,7 @@ import * as dispatchSchema from "./dispatch.js";
 import * as agentOfficeSchema from "./agent-office.js";
 import * as agentWorkflowsSchema from "./agent-workflows.js";
 import * as branchesSchema from "./branches.js";
+export type { Database, Queryable, Transaction } from "./index.types.js";
 
 const url = process.env.DATABASE_URL ?? "postgres://ofp:ofp@localhost:5432/ofp";
 
@@ -29,13 +30,6 @@ const client = postgres(url, { max: 10 });
 
 export const schema = { ...coreSchema, ...servicePlanSchema, ...diagnosticSchema, ...repairBrainSchema, ...financeSchema, ...comebackSchema, ...growthSchema, ...authAccountsSchema, ...contentSchema, ...aiSchema, ...etechKeysSchema, ...customerPortalSchema, ...agentSchema, ...priceBookSchema, ...dispatchSchema, ...agentOfficeSchema, ...agentWorkflowsSchema, ...branchesSchema };
 export const db = drizzle(client, { schema });
-
-/** The application's database client. */
-export type Database = typeof db;
-/** A transaction opened with `db.transaction(...)`. */
-export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
-/** Anything that can run queries: the client itself or an open transaction. */
-export type Queryable = Database | Transaction;
 
 /** Close the pool, so a script or test process can exit. */
 export async function closeDb(): Promise<void> {

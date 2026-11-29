@@ -8,8 +8,7 @@ import {
   useRateModelPartMutation,
   useRateRepairProcedureMutation,
 } from "@/lib/redux/api";
-
-type Kind = "fault" | "procedure" | "part";
+import type { Kind } from "./rate-widget.types";
 
 export function RateButton({
   kind,

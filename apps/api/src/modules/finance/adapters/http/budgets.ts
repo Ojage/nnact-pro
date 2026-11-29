@@ -46,11 +46,6 @@ export function periodRange(period: string): { start: Date; end: Date } | null {
   return { start, end };
 }
 
-interface LineActual {
-  categoryId: string | null;
-  actualCents: number;
-}
-
 /** PAID expenses + bill payments + petty-cash expenses attributed in a period. */
 async function actualForPeriod(
   orgId: string,
