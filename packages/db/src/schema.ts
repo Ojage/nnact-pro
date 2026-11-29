@@ -189,6 +189,7 @@ export const jobs = pgTable(
   {
     id: id(),
     orgId: orgId(),
+    branchId: uuid("branch_id").notNull(),
     customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id, { onDelete: "cascade" }),
@@ -247,6 +248,7 @@ export const jobs = pgTable(
   },
   (t) => ({
     orgStatus: index("jobs_org_status_idx").on(t.orgId, t.status),
+    orgBranch: index("jobs_org_branch_idx").on(t.orgId, t.branchId),
     orgAssigned: index("jobs_org_assigned_idx").on(t.orgId, t.assignedTo, t.scheduledAt),
     sched: index("jobs_scheduled_idx").on(t.scheduledAt),
     tracking: uniqueIndex("jobs_tracking_hash_idx").on(t.trackingTokenHash),

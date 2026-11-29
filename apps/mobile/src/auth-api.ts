@@ -1,4 +1,5 @@
 import type { StaffAuthResponseDTO, StaffSearchResponseDTO } from "@nnact/shared";
+import { appendBranchToPath } from "./branch-query";
 import type { StoredStaffSession } from "./auth-storage";
 import { getApiUrl } from "./env";
 import { apiErrorFromResponse, resilientFetch } from "./net/resilience";
@@ -26,7 +27,7 @@ export async function staffLogin(email: string, password: string): Promise<Store
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
-  return toStoredSession(payload);
+  return await toStoredSession(payload);
 }
 
 export async function staffLoginWithPhone(phone: string, password: string): Promise<StoredStaffSession> {
@@ -34,7 +35,7 @@ export async function staffLoginWithPhone(phone: string, password: string): Prom
     method: "POST",
     body: JSON.stringify({ phone, password }),
   });
-  return toStoredSession(payload);
+  return await toStoredSession(payload);
 }
 
 export interface OtpRequestResult {
@@ -55,7 +56,7 @@ export async function staffVerifyOtp(phone: string, code: string): Promise<Store
     method: "POST",
     body: JSON.stringify({ phone, code }),
   });
-  return toStoredSession(payload);
+  return await toStoredSession(payload);
 }
 
 export async function staffRequestPasswordReset(payload: { email?: string; phone?: string }): Promise<OtpRequestResult> {
@@ -75,7 +76,7 @@ export async function staffResetPassword(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  return toStoredSession(result);
+  return await toStoredSession(result);
 }
 
 export async function staffMe(accessToken: string): Promise<StaffAuthResponseDTO["user"]> {
@@ -94,16 +95,44 @@ export async function staffChangePassword(
     headers: { authorization: `Bearer ${session.accessToken}` },
     body: JSON.stringify({ currentPassword, newPassword }),
   });
-  return toStoredSession(payload);
+  return await toStoredSession(payload);
 }
 
-function toStoredSession(payload: StaffAuthResponseDTO & { orgId: string }): StoredStaffSession {
+async function resolveBranchPublicId(accessToken: string): Promise<string | undefined> {
+  try {
+    const response = await resilientFetch(
+      `${getApiUrl()}/api/branches/me`,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          authorization: `Bearer ${accessToken}`,
+        },
+      },
+      { timeoutMs: FETCH_TIMEOUT_MS },
+    );
+    if (!response.ok) return undefined;
+    const body = (await response.json().catch(() => null)) as
+      | { activeBranchId?: string | null; branches?: Array<{ id: string; isDefault?: boolean }> }
+      | null;
+    const branchId =
+      body?.activeBranchId ??
+      body?.branches?.find((b) => b.isDefault)?.id ??
+      body?.branches?.[0]?.id;
+    return typeof branchId === "string" && branchId ? branchId : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+async function toStoredSession(payload: StaffAuthResponseDTO & { orgId: string }): Promise<StoredStaffSession> {
   const mustChangePassword = Boolean(payload.mustChangePassword ?? payload.user.mustChangePassword);
+  const branchPublicId = await resolveBranchPublicId(payload.accessToken);
   return {
     accessToken: payload.accessToken,
     refreshToken: payload.refreshToken,
     user: { ...payload.user, mustChangePassword },
     orgId: payload.orgId,
+    ...(branchPublicId ? { branchPublicId } : {}),
   };
 }
 
@@ -112,7 +141,7 @@ export async function staffRefresh(refreshToken: string): Promise<StoredStaffSes
     method: "POST",
     body: JSON.stringify({ refreshToken }),
   });
-  return toStoredSession(payload);
+  return await toStoredSession(payload);
 }
 
 export async function staffLogout(refreshToken: string) {
@@ -131,9 +160,13 @@ export async function staffLogout(refreshToken: string) {
   }
 }
 
+function withSessionBranch(session: StoredStaffSession, path: string): string {
+  return appendBranchToPath(path, session.branchPublicId, getApiUrl());
+}
+
 export async function staffFetch<T>(session: StoredStaffSession, path: string, init?: RequestInit): Promise<T> {
   const response = await resilientFetch(
-    `${getApiUrl()}${path}`,
+    `${getApiUrl()}${withSessionBranch(session, path)}`,
     {
       ...init,
       headers: {
@@ -151,7 +184,7 @@ export async function staffFetch<T>(session: StoredStaffSession, path: string, i
 
 export async function staffFetchNoContent(session: StoredStaffSession, path: string, init?: RequestInit): Promise<void> {
   const response = await resilientFetch(
-    `${getApiUrl()}${path}`,
+    `${getApiUrl()}${withSessionBranch(session, path)}`,
     {
       ...init,
       headers: {

@@ -16,14 +16,18 @@ function sessionTone(status: string) {
   return "bg-blue/10 text-blue";
 }
 
-export default async function TodayPage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+export default async function TodayPage({ searchParams }: { searchParams?: SearchParams }) {
+  const params = (await searchParams) ?? {};
+  const branch = typeof params.branch === "string" ? params.branch : null;
   const [jobsResult, appointmentsResult, invoicesResult, customersResult, diagnosticsResult] =
     await Promise.allSettled([
-      serverApi.jobs(),
-      serverApi.appointments(),
-      serverApi.invoices(),
-      serverApi.customers(),
-      serverApi.diagnosticSessions(),
+      serverApi.jobs(branch),
+      serverApi.appointments(branch),
+      serverApi.invoices(branch),
+      serverApi.customers(branch),
+      serverApi.diagnosticSessions(undefined, branch),
     ]);
 
   const jobs = jobsResult.status === "fulfilled" ? jobsResult.value : [];

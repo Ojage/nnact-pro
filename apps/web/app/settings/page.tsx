@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, type BusinessSettingsDTO, type OrgSettingsDTO } from "@/lib/api";
+import { api, type BranchAccessDTO, type BranchRecordDTO, type BusinessSettingsDTO, type OrgSettingsDTO } from "@/lib/api";
 import { CURRENCY_CATALOG, CURRENCY_CODES, DEFAULT_CURRENCY, formatMoney, type CurrencyCode } from "@nnact/shared";
 import { normalizeServiceAreas, validateBusinessHours } from "@/lib/business-settings-form";
 import { estimateDocumentHtml, invoiceDocumentHtml } from "@/lib/document-data";
@@ -19,14 +19,16 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { TeamMemberCreatedDialog } from "@/components/team-member-created-dialog";
 import { UserAvatar } from "@/components/user-avatar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SmsSettingsEditor } from "@/components/settings/sms-settings-editor";
 import { buildTeamMemberDefaultPassword } from "@nnact/shared";
 import type { CreateTeamMemberResponseDTO } from "@nnact/shared";
 
-type Tab = "company" | "hours" | "areas" | "invoice" | "estimate" | "payments" | "taxes" | "messages" | "numbering" | "portal" | "currency" | "sms" | "team";
+type Tab = "company" | "hours" | "areas" | "branches" | "invoice" | "estimate" | "payments" | "taxes" | "messages" | "numbering" | "portal" | "currency" | "sms" | "team";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "company", label: "Company" },
+  { id: "branches", label: "Branches" },
   { id: "hours", label: "Business Hours" },
   { id: "areas", label: "Service Areas" },
   { id: "invoice", label: "Invoices" },
@@ -42,7 +44,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
-  { label: "Business", tabs: ["company", "hours", "areas", "team"] },
+  { label: "Business", tabs: ["company", "hours", "areas", "branches", "team"] },
   { label: "Sales & payments", tabs: ["invoice", "estimate", "payments", "taxes", "currency"] },
   { label: "Customer experience", tabs: ["messages", "numbering", "portal", "sms"] },
 ];
@@ -118,13 +120,21 @@ export default function SettingsPage() {
           </nav>
         </aside>
 
-        {tab === "sms" ? <SmsSettingsEditor /> : tab === "team" ? <TeamTab /> : <BusinessSettingsTab tab={tab} onDirtyChange={setDirty} />}
+        {tab === "sms" ? (
+          <SmsSettingsEditor />
+        ) : tab === "team" ? (
+          <TeamTab />
+        ) : tab === "branches" ? (
+          <BranchesTab />
+        ) : (
+          <BusinessSettingsTab tab={tab} onDirtyChange={setDirty} />
+        )}
       </div>
     </div>
   );
 }
 
-function BusinessSettingsTab({ tab, onDirtyChange }: { tab: Exclude<Tab, "team">; onDirtyChange: (dirty: boolean) => void }) {
+function BusinessSettingsTab({ tab, onDirtyChange }: { tab: Exclude<Tab, "team" | "branches">; onDirtyChange: (dirty: boolean) => void }) {
   const [org, setOrg] = useState<OrgSettingsDTO | null>(null);
   const [form, setForm] = useState<OrgSettingsDTO | null>(null);
   const [loading, setLoading] = useState(true);
@@ -1094,6 +1104,202 @@ function EditableField({
   );
 }
 
+function BranchesTab() {
+  const [branches, setBranches] = useState<BranchRecordDTO[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [me, setMe] = useState<{ id: string; role: string } | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [access, setAccess] = useState<BranchAccessDTO | null>(null);
+  const [newBranchName, setNewBranchName] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [savingAccess, setSavingAccess] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.myBranches(), api.users(), api.me()])
+      .then(([scope, rows, self]) => {
+        if (cancelled) return;
+        setBranches(scope.branches);
+        setUsers(rows);
+        setMe(self);
+        const first = rows.find((row) => row.role !== "owner");
+        setSelectedUserId(first?.id ?? "");
+      })
+      .catch((err) => {
+        if (!cancelled) setError(teamErrorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedUserId) {
+      setAccess(null);
+      return;
+    }
+    let cancelled = false;
+    setError(null);
+    api.getBranchAccess(selectedUserId)
+      .then((row) => { if (!cancelled) setAccess(row); })
+      .catch((err) => { if (!cancelled) setError(teamErrorMessage(err)); });
+    return () => { cancelled = true; };
+  }, [selectedUserId]);
+
+  const isOwner = me?.role === "owner";
+  const manageableUsers = users.filter((row) => row.role !== "owner");
+
+  const refreshBranches = async () => {
+    const scope = await api.myBranches();
+    setBranches(scope.branches);
+  };
+
+  const handleCreateBranch = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setCreating(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const created = await api.createBranch(newBranchName.trim());
+      await refreshBranches();
+      setNewBranchName("");
+      setNotice(`${created.name} is ready.${created.isDefault ? "" : " Assign staff to it below or switch to it from the branch menu."}`);
+    } catch (err) {
+      setError(teamErrorMessage(err));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleSaveAccess = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!access) return;
+    setSavingAccess(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const updated = await api.patchBranchAccess(selectedUserId, {
+        branchAccess: access.branchAccess,
+        branchIds: access.branchAccess === "specific" ? access.branchIds : [],
+      });
+      setAccess(updated);
+      setNotice("Branch access updated.");
+    } catch (err) {
+      setError(teamErrorMessage(err));
+    } finally {
+      setSavingAccess(false);
+    }
+  };
+
+  if (loading) return <div className="space-y-3">{Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-14 rounded-xl" />)}</div>;
+  if (!isOwner) return <Card className="border-amber/30 bg-amber/5"><CardContent className="p-4"><p className="text-sm text-fg-muted">Only owners can add branches or change branch access.</p></CardContent></Card>;
+
+  return (
+    <div className="grid gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Add a branch</CardTitle>
+          <p className="text-sm text-fg-muted">Each company starts with a Main Branch. Add one for every location that works as its own unit.</p>
+        </CardHeader>
+        <CardContent>
+          <form className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(event) => void handleCreateBranch(event)}>
+            <TextField label="Branch name" name="branchName" value={newBranchName} onChange={setNewBranchName} placeholder="Buea North" />
+            <div className="flex items-end">
+              <Button type="submit" disabled={creating || !newBranchName.trim()}>{creating ? "Adding…" : "Add branch"}</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="overflow-hidden">
+        <CardHeader>
+          <CardTitle>Company branches</CardTitle>
+          <p className="text-sm text-fg-muted">Branch names are unique within a company. The default branch cannot be removed.</p>
+        </CardHeader>
+        <Table>
+          <TableHeader>
+            <TableRow><TableHead>Branch</TableHead><TableHead>URL id</TableHead><TableHead>Status</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            {branches.map((branch) => (
+              <TableRow key={branch.id}>
+                <TableCell className="font-medium">{branch.name}</TableCell>
+                <TableCell className="font-mono text-xs text-fg-muted">{branch.id}</TableCell>
+                <TableCell>{branch.isDefault ? "Default" : "Active"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>User branch access</CardTitle>
+          <p className="text-sm text-fg-muted">Choose all branches or restrict a member to selected branches. Owners always keep access to every branch.</p>
+        </CardHeader>
+        <CardContent>
+          {manageableUsers.length === 0 ? (
+            <p className="text-sm text-fg-muted">Add a team member before assigning branch access.</p>
+          ) : (
+            <form className="grid gap-5" onSubmit={(event) => void handleSaveAccess(event)}>
+              <div className="grid gap-4 md:grid-cols-2">
+                <SelectField
+                  label="Team member"
+                  value={selectedUserId}
+                  onChange={setSelectedUserId}
+                  options={manageableUsers.map((row) => ({ value: row.id, label: `${row.name} · ${row.role}` }))}
+                />
+                <SelectField
+                  label="Access"
+                  value={access?.branchAccess ?? "all"}
+                  onChange={(value) => setAccess((current) => current ? { ...current, branchAccess: value as BranchAccessDTO["branchAccess"] } : current)}
+                  options={[
+                    { value: "all", label: "All branches" },
+                    { value: "specific", label: "Specific branches" },
+                  ]}
+                />
+              </div>
+              {access?.branchAccess === "specific" ? (
+                <fieldset className="grid gap-3">
+                  <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-fg-dim">Allowed branches</legend>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {branches.map((branch) => (
+                      <label key={branch.id} className="flex items-center gap-3 rounded-lg border border-border bg-surface-200 p-3 text-sm text-fg">
+                        <Checkbox
+                          checked={access.branchIds.includes(branch.id)}
+                          onCheckedChange={(checked) => setAccess((current) => {
+                            if (!current) return current;
+                            const branchIds = checked
+                              ? Array.from(new Set([...current.branchIds, branch.id]))
+                              : current.branchIds.filter((id) => id !== branch.id);
+                            return { ...current, branchIds };
+                          })}
+                        />
+                        {branch.name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
+              <div>
+                <Button type="submit" disabled={savingAccess || !access}>{savingAccess ? "Saving…" : "Save branch access"}</Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+
+      {(notice || error) && (
+        <p aria-live="polite" role={error ? "alert" : "status"} className={`text-sm ${error ? "text-red" : "text-green"}`}>{error ?? notice}</p>
+      )}
+    </div>
+  );
+}
+
 function TeamTab() {
   const [users, setUsers] = useState<User[]>([]);
   const [me, setMe] = useState<{ id: string; role: string } | null>(null);
@@ -1462,7 +1668,7 @@ interface SettingsProps {
   updateSettings: (settings: BusinessSettingsDTO) => void;
 }
 
-function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab, "team"> }) {
+function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab, "team" | "branches"> }) {
   if (tab === "invoice" || tab === "estimate") {
     const invoiceHtml = invoiceDocumentHtml({
       invoice: {

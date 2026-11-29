@@ -11,6 +11,7 @@ export interface StoredStaffSession {
   refreshToken: string;
   user: StaffAuthResponseDTO["user"];
   orgId: string;
+  branchPublicId?: string;
 }
 
 export async function loadStaffSession(): Promise<StoredStaffSession | null> {

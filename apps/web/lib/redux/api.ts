@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import { createResilientFetch } from "@/lib/resilience";
 import type {
   CopilotSuggestionDTO,
@@ -341,13 +342,27 @@ export interface DraftJobDTO extends JobDTO {
   agentRejectionReason?: string | null;
 }
 
+const rawBaseQuery = fetchBaseQuery({
+  baseUrl: API_URL,
+  credentials: "include",
+  fetchFn: createResilientFetch(),
+});
+
+const branchAwareBaseQuery: typeof rawBaseQuery = async (args, api, extraOptions) => {
+  const branch = getActiveBranchFromLocation();
+  if (typeof args === "string") {
+    return rawBaseQuery(appendBranchToPath(args, branch, API_URL), api, extraOptions);
+  }
+  return rawBaseQuery(
+    { ...args, url: appendBranchToPath(args.url, branch, API_URL) },
+    api,
+    extraOptions,
+  );
+};
+
 export const apiSlice = createApi({
   reducerPath: "api",
-  baseQuery: fetchBaseQuery({
-    baseUrl: API_URL,
-    credentials: "include",
-    fetchFn: createResilientFetch(),
-  }),
+  baseQuery: branchAwareBaseQuery,
   keepUnusedDataFor: 300,
   refetchOnMountOrArgChange: 60,
   refetchOnFocus: false,

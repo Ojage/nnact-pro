@@ -7,15 +7,21 @@ import { Button } from "@/components/ui/button";
 import { DiagnosticSessionClient } from "./session-client";
 import { CompletionPanel } from "./completion-panel";
 
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
 export default async function DiagnosticSessionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams?: SearchParams;
 }) {
   const { id } = await params;
+  const sp = (await searchParams) ?? {};
+  const branch = typeof sp.branch === "string" ? sp.branch : null;
   let detail: DiagnosticSessionDetail;
   try {
-    detail = await serverApi.diagnosticSession(id);
+    detail = await serverApi.diagnosticSession(id, branch);
   } catch {
     notFound();
   }

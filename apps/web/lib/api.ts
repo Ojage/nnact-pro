@@ -1,8 +1,13 @@
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import { loadingStore } from "@/lib/loadingStore";
 import { createResilientFetch } from "@/lib/resilience";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 const resilientFetch = createResilientFetch();
+
+function withBranch(path: string): string {
+  return appendBranchToPath(path, getActiveBranchFromLocation(), BASE);
+}
 
 class ApiError extends Error {
   constructor(
@@ -23,7 +28,7 @@ export interface DownloadedDocument {
 async function downloadDocument(path: string): Promise<DownloadedDocument> {
   loadingStore.begin();
   try {
-    const res = await resilientFetch(`${BASE}${path}`, { credentials: "include" });
+    const res = await resilientFetch(`${BASE}${withBranch(path)}`, { credentials: "include" });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       throw new ApiError(res.status, body);
@@ -49,7 +54,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ) {
       headers["content-type"] = "application/json";
     }
-    const res = await resilientFetch(`${BASE}${path}`, {
+    const res = await resilientFetch(`${BASE}${withBranch(path)}`, {
       ...init,
       credentials: init?.credentials ?? "include",
       headers,
@@ -187,6 +192,17 @@ type EstimateConversionReport = import("@nnact/shared").EstimateConversionReport
 type RevenueTrendReport = import("@nnact/shared").RevenueTrendReport;
 type TechnicianScorecardsReport = import("@nnact/shared").TechnicianScorecardsReport;
 type UserDTO = import("@nnact/shared").UserDTO;
+export interface BranchRecordDTO {
+  id: string;
+  name: string;
+  isDefault: boolean;
+}
+
+export interface BranchAccessDTO {
+  userId: string;
+  branchAccess: "all" | "specific";
+  branchIds: string[];
+}
 type RecurringJobDTO = import("@nnact/shared").RecurringJobDTO;
 type ServicePlanDTO = import("@nnact/shared").ServicePlanDTO;
 type ServiceCategoryDTO = import("@nnact/shared").ServiceCategoryDTO;
@@ -779,6 +795,11 @@ export const api = {
   lineItems: (jobId: string) => request<LineItem[]>(`/api/jobs/${jobId}/line-items`),
 
   users: () => request<UserDTO[]>("/api/users"),
+  myBranches: () => request<{ branches: BranchRecordDTO[] }>("/api/branches/me"),
+  createBranch: (name: string) => request<BranchRecordDTO>("/api/branches", { method: "POST", body: JSON.stringify({ name }) }),
+  getBranchAccess: (userId: string) => request<BranchAccessDTO>(`/api/users/${userId}/branch-access`),
+  patchBranchAccess: (userId: string, body: { branchAccess: BranchAccessDTO["branchAccess"]; branchIds?: string[] }) =>
+    request<BranchAccessDTO>(`/api/users/${userId}/branch-access`, { method: "PATCH", body: JSON.stringify(body) }),
   recurring: () => request<RecurringJobDTO[]>("/api/recurring"),
 
   me: () => request<LoginResult["user"]>("/api/auth/me"),

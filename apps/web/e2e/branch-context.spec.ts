@@ -74,3 +74,13 @@ test("the top-bar branch button opens the same selector", async ({ page }) => {
   await dialog.getByRole("button", { name: "Close branch selector" }).click();
   await expect(dialog).toBeHidden();
 });
+
+test("the branch selector opens branch administration for owners", async ({ page }) => {
+  await mockBranchApi(page);
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Branch: Main Branch. Change branch" }).click();
+  const dialog = page.getByRole("dialog", { name: "Change branch" });
+  await dialog.getByRole("button", { name: /Manage branches/ }).click();
+  await expect(page).toHaveURL(/\/settings\?section=branches/);
+});

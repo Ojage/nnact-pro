@@ -251,7 +251,7 @@ export function useFieldData(session: StoredStaffSession, onSession: (next: Stor
       clearInterval(interval);
       syncRef.current = null;
     };
-  }, [session.accessToken, session.orgId]);
+  }, [session.accessToken, session.branchPublicId, session.orgId]);
 
   const now = new Date();
   const todayStart = useMemo(() => new Date(now.getFullYear(), now.getMonth(), now.getDate()), [now.getDate(), now.getFullYear(), now.getMonth()]);

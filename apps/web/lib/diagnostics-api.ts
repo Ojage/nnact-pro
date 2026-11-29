@@ -1,3 +1,5 @@
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
+
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 
 async function diagnosticRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -5,7 +7,7 @@ async function diagnosticRequest<T>(path: string, init?: RequestInit): Promise<T
     ...(init?.headers as Record<string, string> | undefined),
   };
 
-  const response = await fetch(`${BASE}${path}`, {
+  const response = await fetch(`${BASE}${appendBranchToPath(path, getActiveBranchFromLocation(), BASE)}`, {
     ...init,
     credentials: "include",
     headers: { "content-type": "application/json", ...headers },

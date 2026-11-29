@@ -1,7 +1,7 @@
-// Branches: organization > branch. Foundation only: business tables do not
-// carry a branch yet. Every organization has exactly one default branch,
-// created by migration 0060 for existing organizations and by a database
-// trigger for new ones.
+// Branches: organization > branch. Jobs carry the branch; job-linked records
+// inherit it through their job. Every organization has exactly one default
+// branch, created by migration 0060 for existing organizations and by a
+// database trigger for new ones.
 import { boolean, index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { orgs, users } from "./schema.js";

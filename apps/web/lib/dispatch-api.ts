@@ -1,3 +1,4 @@
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import type { JobDTO, UserDTO } from "@nnact/shared";
 import { loadingStore } from "@/lib/loadingStore";
 
@@ -56,7 +57,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers as Record<string, string> | undefined),
     };
 
-    const response = await fetch(`${BASE}${path}`, { ...init, credentials: "include", headers });
+    const response = await fetch(`${BASE}${appendBranchToPath(path, getActiveBranchFromLocation(), BASE)}`, { ...init, credentials: "include", headers });
     if (!response.ok) {
       const body = await response.text().catch(() => "");
       throw new Error(formatDispatchApiError(response.status, response.statusText, body));

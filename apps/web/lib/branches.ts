@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { apiSlice } from "@/lib/redux/api";
+import { store } from "@/lib/redux/store";
 
 export const BRANCH_CHANGE_EVENT = "nnact:branch-change";
 export const OPEN_BRANCH_SELECTOR_EVENT = "nnact:open-branch-selector";
@@ -47,6 +48,7 @@ export function setActiveBranchInUrl(branchId: string): void {
   const url = new URL(window.location.href);
   url.searchParams.set("branch", branchId);
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  store.dispatch(apiSlice.util.resetApiState());
   window.dispatchEvent(new CustomEvent(BRANCH_CHANGE_EVENT, { detail: { branch: branchId } }));
 }
 

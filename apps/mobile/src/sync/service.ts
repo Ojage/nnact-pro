@@ -13,6 +13,7 @@ import type {
   NotificationDTO,
 } from "@nnact/shared";
 import { OFFLINE_QUEUE_POLICY, RESILIENCE_MESSAGES } from "@nnact/shared";
+import { appendBranchToPath } from "../branch-query";
 import {
   ApiError,
   apiErrorFromResponse,
@@ -44,6 +45,7 @@ export interface SyncServiceOptions {
   apiUrl: string;
   orgId: string;
   token: string;
+  branchPublicId?: string;
 }
 
 export type OfflineOpKind =
@@ -319,6 +321,10 @@ export class SyncService {
 
   constructor(private opts: SyncServiceOptions) {}
 
+  private withBranch(path: string): string {
+    return appendBranchToPath(path, this.opts.branchPublicId, this.opts.apiUrl);
+  }
+
   private headers(): Record<string, string> {
     return {
       "Content-Type": "application/json",
@@ -362,7 +368,7 @@ export class SyncService {
 
   async downloadPackage(jobId: string): Promise<FieldPackage> {
     const response = await fetchWithTimeout(
-      `${this.opts.apiUrl}/api/diagnostics/field-package/${jobId}`,
+      `${this.opts.apiUrl}${this.withBranch(`/api/diagnostics/field-package/${jobId}`)}`,
       { headers: this.headers() },
     );
     if (!response.ok) {
@@ -753,7 +759,7 @@ export class SyncService {
     kind: OfflineOpKind;
     payload: Record<string, unknown>;
   }): Promise<{ status: "delete" | "defer" | "quarantine"; message?: string }> {
-    const url = `${this.opts.apiUrl}/api/diagnostics/offline-batch`;
+    const url = `${this.opts.apiUrl}${this.withBranch("/api/diagnostics/offline-batch")}`;
     try {
       return await retryWithBackoff(async () => {
         const response = await resilientFetch(
@@ -761,7 +767,7 @@ export class SyncService {
           {
             method: "POST",
             headers: this.headers(),
-            body: JSON.stringify({ ops: [operation] }),
+            body: JSON.stringify(this.syncRequestBody("/api/diagnostics/offline-batch", { ops: [operation] })),
           },
           { idempotent: true, retry: false, timeoutMs: REQUEST_TIMEOUT_MS },
         );
@@ -789,6 +795,19 @@ export class SyncService {
     }
   }
 
+  private syncRequestBody<T extends Record<string, unknown>>(path: string, body: T): T {
+    if (this.opts.branchPublicId && path.includes("/api/sync")) {
+      const protocolVersion = body.protocolVersion;
+      if (protocolVersion === 2) {
+        const context = (body.context && typeof body.context === "object" && !Array.isArray(body.context))
+          ? { ...(body.context as Record<string, unknown>), branchPublicId: this.opts.branchPublicId }
+          : { branchPublicId: this.opts.branchPublicId };
+        return { ...body, context };
+      }
+    }
+    return body;
+  }
+
   async flushOutbox(): Promise<{ flushed: number; failed: number }> {
     const database = await this.database();
     const rows = await database.getAllAsync<OutboxRow>(
@@ -814,7 +833,8 @@ export class SyncService {
     });
     if (operations.length === 0) return { flushed: 0, failed: 0 };
 
-    const url = `${this.opts.apiUrl}/api/diagnostics/offline-batch`;
+    const path = "/api/diagnostics/offline-batch";
+    const url = `${this.opts.apiUrl}${this.withBranch(path)}`;
     let results: OutboxResult[] = [];
     try {
       const response = await resilientFetch(
@@ -822,7 +842,7 @@ export class SyncService {
         {
           method: "POST",
           headers: this.headers(),
-          body: JSON.stringify({ ops: operations }),
+          body: JSON.stringify(this.syncRequestBody(path, { ops: operations })),
         },
         { idempotent: true, timeoutMs: REQUEST_TIMEOUT_MS },
       );
@@ -1030,12 +1050,12 @@ export class SyncService {
         name,
         type: "image/jpeg",
       } as unknown as Blob);
-      return await this.uploadForm(`${this.opts.apiUrl}/api/photos/upload/${row.job_id}`, formData, row.media_id);
+      return await this.uploadForm(`${this.opts.apiUrl}${this.withBranch(`/api/photos/upload/${row.job_id}`)}`, formData, row.media_id);
     }
 
     formData.append("file", { uri: row.file_uri, name, type: "audio/m4a" } as unknown as Blob);
     formData.append("durationMs", String(row.duration_ms ?? 0));
-    return await this.uploadForm(`${this.opts.apiUrl}/api/jobs/${row.job_id}/voice-notes`, formData, row.media_id);
+    return await this.uploadForm(`${this.opts.apiUrl}${this.withBranch(`/api/jobs/${row.job_id}/voice-notes`)}`, formData, row.media_id);
   }
 
   private async uploadForm(url: string, formData: FormData, mediaId: string): Promise<MediaDecision> {
@@ -1094,7 +1114,7 @@ export class SyncService {
     const last = fresh?.cached_at ? new Date(fresh.cached_at).getTime() : 0;
     if (Date.now() - last < RB_CATALOG_REFRESH_MS) return await this.countCachedRepairBrainModels();
 
-    const response = await fetchWithTimeout(`${this.opts.apiUrl}/api/repair-brain/models`, {
+    const response = await fetchWithTimeout(`${this.opts.apiUrl}${this.withBranch("/api/repair-brain/models")}`, {
       headers: this.headers(),
     });
     if (!response.ok) return await this.countCachedRepairBrainModels();
@@ -1297,7 +1317,7 @@ export class SyncService {
     for (const { id } of rows) {
       try {
         const response = await fetchWithTimeout(
-          `${this.opts.apiUrl}/api/notifications/${id}/read`,
+          `${this.opts.apiUrl}${this.withBranch(`/api/notifications/${id}/read`)}`,
           { method: "PATCH", headers: this.headers() },
         );
         if (response.ok || response.status === 404) {
@@ -1519,7 +1539,10 @@ export class SyncService {
 
   private fileUrl(path: string): string {
     const base = `${this.opts.apiUrl}${path}`;
-    return this.opts.token ? `${base}?token=${encodeURIComponent(this.opts.token)}` : base;
+    const url = new URL(base);
+    if (this.opts.token) url.searchParams.set("token", this.opts.token);
+    if (this.opts.branchPublicId) url.searchParams.set("branch", this.opts.branchPublicId);
+    return url.toString();
   }
 
   private async cacheRemoteMedia(
@@ -1557,8 +1580,8 @@ export class SyncService {
     const flushMedia = await this.flushMediaOutbox().catch(() => ({ flushed: 0, failed: 0 }));
 
     const [appointmentsResponse, sessionsResponse] = await Promise.all([
-      fetchWithTimeout(`${this.opts.apiUrl}/api/appointments`, { headers: this.headers() }),
-      fetchWithTimeout(`${this.opts.apiUrl}/api/diagnostics/sessions`, { headers: this.headers() }),
+      fetchWithTimeout(`${this.opts.apiUrl}${this.withBranch("/api/appointments")}`, { headers: this.headers() }),
+      fetchWithTimeout(`${this.opts.apiUrl}${this.withBranch("/api/diagnostics/sessions")}`, { headers: this.headers() }),
     ]);
     if (!appointmentsResponse.ok) {
       throw new Error(`appointment package discovery failed: ${appointmentsResponse.status}`);
@@ -1619,7 +1642,7 @@ export class SyncService {
 
   /** Best-effort refresh of the offline comeback list cache. */
   private async syncComebackCache(): Promise<number> {
-    const response = await fetchWithTimeout(`${this.opts.apiUrl}/api/comebacks`, {
+    const response = await fetchWithTimeout(`${this.opts.apiUrl}${this.withBranch("/api/comebacks")}`, {
       headers: this.headers(),
     });
     if (!response.ok) return 0;

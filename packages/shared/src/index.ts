@@ -601,21 +601,47 @@ export interface SyncErrorDTO {
   message: string;
 }
 
+export interface SyncScopeDTO {
+  orgId?: string;
+  branchPublicId?: string;
+  branchName?: string;
+  deviceId?: string;
+  actorId?: string;
+  businessDate?: string;
+  schema?: number;
+}
+
+export interface SyncResolvedScopeDTO {
+  orgId: string;
+  branchId: string;
+  branchPublicId: string;
+  branchName: string;
+  deviceId: string | null;
+  actorId: string;
+}
+
 export interface SyncResultDTO {
   opId: string;
   ok: boolean;
   conflict?: SyncConflictDTO;
   /** Structural error (validation / retryable / fatal / unknown). */
   error?: SyncErrorDTO;
+  status?: "accepted" | "rejected";
+  scope?: SyncResolvedScopeDTO;
+  version?: number;
 }
 
 export interface SyncRequestDTO {
   ops: SyncOpDTO[];
+  protocolVersion?: 2;
+  context?: SyncScopeDTO;
 }
 
 /** 200 OK with per-op results. Mobile iterates and acks each opId locally. */
 export interface SyncResponseDTO {
   results: SyncResultDTO[];
+  protocolVersion?: 2;
+  scope?: SyncResolvedScopeDTO;
 }
 
 export * from "./recurrence.js";
