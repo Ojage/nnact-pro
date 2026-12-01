@@ -3,8 +3,39 @@ import { appendBranchToPath } from "./branch-query";
 import type { StoredStaffSession } from "./auth-storage";
 import { getApiUrl } from "./env";
 import { apiErrorFromResponse, resilientFetch } from "./net/resilience";
-import type { OtpRequestResult } from "./auth-api.types";
-export type { OtpRequestResult } from "./auth-api.types";
+import type { MembershipOptionDTO, OrganizationChoiceDTO, OtpRequestResult } from "./auth-api.types";
+export type { MembershipOptionDTO, OrganizationChoiceDTO, OtpRequestResult } from "./auth-api.types";
+
+/** Thrown by sign-in when the person must choose an organization first. */
+export class OrganizationChoiceRequired extends Error {
+  readonly memberships: MembershipOptionDTO[];
+  readonly selectionToken: string;
+
+  constructor(choice: OrganizationChoiceDTO) {
+    super("Choose an organization");
+    this.name = "OrganizationChoiceRequired";
+    this.memberships = choice.memberships;
+    this.selectionToken = choice.selectionToken;
+  }
+}
+
+function isOrganizationChoice(value: unknown): value is OrganizationChoiceDTO {
+  return Boolean(value && typeof value === "object" && (value as { organizationRequired?: unknown }).organizationRequired === true);
+}
+
+/** A sign-in response becomes a session, or asks the person to pick an organization. */
+async function sessionOrChoice(payload: unknown): Promise<StoredStaffSession> {
+  if (isOrganizationChoice(payload)) throw new OrganizationChoiceRequired(payload);
+  return toStoredSession(payload as StaffAuthResponseDTO & { orgId: string });
+}
+
+export async function staffSelectOrganization(selectionToken: string, membershipId: string): Promise<StoredStaffSession> {
+  const payload = await request<unknown>("/api/auth/select-organization", {
+    method: "POST",
+    body: JSON.stringify({ selectionToken, membershipId }),
+  });
+  return await sessionOrChoice(payload);
+}
 
 const FETCH_TIMEOUT_MS = 12_000;
 
@@ -25,19 +56,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export async function staffLogin(email: string, password: string): Promise<StoredStaffSession> {
-  const payload = await request<StaffAuthResponseDTO & { orgId: string }>("/api/auth/login", {
+  const payload = await request<unknown>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
-  return await toStoredSession(payload);
+  return await sessionOrChoice(payload);
 }
 
 export async function staffLoginWithPhone(phone: string, password: string): Promise<StoredStaffSession> {
-  const payload = await request<StaffAuthResponseDTO & { orgId: string }>("/api/auth/login", {
+  const payload = await request<unknown>("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ phone, password }),
   });
-  return await toStoredSession(payload);
+  return await sessionOrChoice(payload);
 }
 
 export async function staffRequestOtp(phone: string): Promise<OtpRequestResult> {
@@ -48,11 +79,11 @@ export async function staffRequestOtp(phone: string): Promise<OtpRequestResult> 
 }
 
 export async function staffVerifyOtp(phone: string, code: string): Promise<StoredStaffSession> {
-  const payload = await request<StaffAuthResponseDTO & { orgId: string }>("/api/auth/otp/verify", {
+  const payload = await request<unknown>("/api/auth/otp/verify", {
     method: "POST",
     body: JSON.stringify({ phone, code }),
   });
-  return await toStoredSession(payload);
+  return await sessionOrChoice(payload);
 }
 
 export async function staffRequestPasswordReset(payload: { email?: string; phone?: string }): Promise<OtpRequestResult> {
