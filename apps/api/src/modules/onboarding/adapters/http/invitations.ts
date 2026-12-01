@@ -33,7 +33,8 @@ const acceptBody = z
   .object({
     token: TOKEN,
     name: z.string().trim().min(2).max(200).optional(),
-    password: z.string().min(12).max(128),
+    /** A new password (checked for strength) or, for an existing account, its current password. */
+    password: z.string().min(1).max(128),
     email: z.string().trim().email().max(320).optional(),
   })
   .strict();

@@ -1,8 +1,8 @@
 import { scrypt, randomBytes, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { AUTH_AUDIENCES, type AgentJwtClaims } from "@nnact/shared";
-import type { CustomerJwtClaims, StaffJwtClaims } from "./credentials.types.js";
-export type { CustomerJwtClaims, JwtClaims, StaffJwtClaims } from "./credentials.types.js";
+import type { CustomerJwtClaims, IdentitySelectionClaims, StaffJwtClaims } from "./credentials.types.js";
+export type { CustomerJwtClaims, IdentitySelectionClaims, JwtClaims, StaffJwtClaims } from "./credentials.types.js";
 
 const scryptAsync = promisify(scrypt);
 const KEYLEN = 64;
@@ -28,6 +28,15 @@ export function isStaffClaims(claims: unknown): claims is StaffJwtClaims {
   return aud === AUTH_AUDIENCES.staff || aud === undefined;
 }
 
+export function isIdentitySelectionClaims(claims: unknown): claims is IdentitySelectionClaims {
+  return Boolean(
+    claims &&
+      typeof claims === "object" &&
+      (claims as { aud?: unknown }).aud === "identity-select" &&
+      typeof (claims as { identityId?: unknown }).identityId === "string",
+  );
+}
+
 export function isCustomerClaims(claims: unknown): claims is CustomerJwtClaims {
   return Boolean(
     claims &&
@@ -39,7 +48,7 @@ export function isCustomerClaims(claims: unknown): claims is CustomerJwtClaims {
 
 declare module "@fastify/jwt" {
   interface FastifyJWT {
-    payload: StaffJwtClaims | CustomerJwtClaims | AgentJwtClaims;
-    user: StaffJwtClaims | CustomerJwtClaims | AgentJwtClaims;
+    payload: StaffJwtClaims | CustomerJwtClaims | AgentJwtClaims | IdentitySelectionClaims;
+    user: StaffJwtClaims | CustomerJwtClaims | AgentJwtClaims | IdentitySelectionClaims;
   }
 }

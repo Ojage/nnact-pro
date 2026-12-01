@@ -33,11 +33,16 @@ export async function sandboxIdentityFor(person: { id: string; orgId: string; ro
     .limit(1);
   if (!home?.active || (person.role !== "owner" && !home.sandboxAccess)) return null;
   const [shadow] = await db
-    .select({ id: users.id })
+    .select({ id: users.id, role: users.role })
     .from(users)
     .where(and(eq(users.orgId, settings.sandboxOrgId), eq(users.productionUserId, person.id), eq(users.active, true)))
     .limit(1);
-  return shadow ? { sandboxOrgId: settings.sandboxOrgId, shadowUserId: shadow.id } : null;
+  if (!shadow) return null;
+  // The sandbox membership mirrors the person's production role.
+  if (shadow.role !== person.role) {
+    await db.update(users).set({ role: person.role as typeof users.$inferInsert.role }).where(eq(users.id, shadow.id));
+  }
+  return { sandboxOrgId: settings.sandboxOrgId, shadowUserId: shadow.id };
 }
 
 export function signStaffAccessToken(
@@ -46,8 +51,10 @@ export function signStaffAccessToken(
   expiresInSeconds: number = ACCESS_TOKEN_TTL_SECONDS,
   sandbox: SandboxIdentity | null = null,
 ): string {
+  const identity = person.identityId ? { identityId: person.identityId } : {};
   const claims: StaffJwtClaims = sandbox
     ? {
+        ...identity,
         aud: "staff",
         userId: sandbox.shadowUserId,
         orgId: sandbox.sandboxOrgId,
@@ -60,6 +67,7 @@ export function signStaffAccessToken(
         homeUserId: person.id,
       }
     : {
+        ...identity,
         aud: "staff",
         userId: person.id,
         orgId: person.orgId,
@@ -111,6 +119,10 @@ export async function staffAuthResponse(
   setCookie: boolean,
 ): Promise<StaffSessionPayload> {
   const sessionSeconds = setCookie ? WEB_STAFF_SESSION_SECONDS : ACCESS_TOKEN_TTL_SECONDS;
+  if (person.identityId === undefined) {
+    const [row] = await db.select({ identityId: users.identityId }).from(users).where(eq(users.id, person.id)).limit(1);
+    person = { ...person, identityId: row?.identityId ?? null };
+  }
   const sandbox = await chosenSandbox(person);
   const accessToken = signStaffAccessToken(app, person, sessionSeconds, sandbox);
   const refresh = await issueRefreshToken({
@@ -122,6 +134,7 @@ export async function staffAuthResponse(
   if (setCookie) setSessionCookie(reply, accessToken);
   const environment: EnvironmentKind = sandbox ? "sandbox" : "production";
   return {
+    identityId: person.identityId ?? null,
     token: accessToken,
     accessToken,
     refreshToken: refresh.token,

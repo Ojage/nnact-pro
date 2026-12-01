@@ -8,6 +8,8 @@ export interface StaffJwtClaims {
   name?: string;
   email?: string;
   mustChangePassword?: boolean;
+  /** The identity signed in; userId is the active membership. */
+  identityId?: string;
   /** Present only on a sandbox session: orgId/userId are then the sandbox org and shadow user. */
   env?: "sandbox";
   /** Sandbox sessions: the person's production organization and user. */
@@ -23,3 +25,9 @@ export interface CustomerJwtClaims {
 }
 
 export type JwtClaims = StaffJwtClaims;
+
+/** Short-lived proof of a password sign-in, used only to choose an organization. */
+export interface IdentitySelectionClaims {
+  aud: "identity-select";
+  identityId: string;
+}

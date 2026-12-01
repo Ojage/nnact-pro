@@ -20,7 +20,7 @@ try {
 
 const ORG = randomUUID();
 const OTHER = randomUUID();
-const ids = { owner: randomUUID(), tech: randomUUID(), clerk: randomUUID() };
+const ids = { owner: randomUUID(), tech: randomUUID(), clerk: randomUUID(), otherOwner: randomUUID() };
 const app = buildServer();
 const session = (userId: string, role: string, orgId = ORG) => ({
   authorization: `Bearer ${app.jwt.sign({ aud: "staff", userId, orgId, role })}`,
@@ -38,6 +38,7 @@ describe("branches", { skip: reachable ? false : "no migrated Postgres in DATABA
       { id: ids.owner, orgId: ORG, email: `o-${ORG}@t.test`, name: "Owner", role: "owner", branchAccess: "specific" },
       { id: ids.tech, orgId: ORG, email: `t-${ORG}@t.test`, name: "Tech", role: "technician" },
       { id: ids.clerk, orgId: ORG, email: `c-${ORG}@t.test`, name: "Clerk", role: "secretary", branchAccess: "specific" },
+      { id: ids.otherOwner, orgId: OTHER, email: `x-${ORG}@t.test`, name: "Other owner", role: "owner" },
     ]);
     const [row] = await db.insert(branches).values({ orgId: ORG, publicId: "buea-north", name: "North" }).returning();
     north = row!.publicId;
@@ -72,7 +73,7 @@ describe("branches", { skip: reachable ? false : "no migrated Postgres in DATABA
       assert.equal(body.requestedBranchId, null);
       assert.deepEqual(body.branches.map((branch: { name: string }) => branch.name), ["Main Branch", "North"]);
       assert.equal(body.activeBranchId, body.branches[0].id);
-      assert.equal(body.canAddBranch, false);
+      assert.equal(body.canAddBranch, role === "owner");
       assert.equal(res.headers["cache-control"], "no-store");
     }
   });
@@ -110,7 +111,10 @@ describe("branches", { skip: reachable ? false : "no migrated Postgres in DATABA
   });
 
   test("the organization comes from the session, and agent tokens are refused", async () => {
-    const other = (await app.inject({ method: "GET", url: "/api/branches/me", headers: session(ids.owner, "owner", OTHER) })).json();
+    // A token naming a membership in another organization is refused outright.
+    const forged = await app.inject({ method: "GET", url: "/api/branches/me", headers: session(ids.owner, "owner", OTHER) });
+    assert.equal(forged.statusCode, 401);
+    const other = (await app.inject({ method: "GET", url: "/api/branches/me", headers: session(ids.otherOwner, "owner", OTHER) })).json();
     assert.equal(other.org.name, "Other org");
     assert.ok(!other.branches.some((branch: { id: string }) => branch.id === north));
     const agent = await app.inject({
@@ -159,7 +163,7 @@ describe("branches", { skip: reachable ? false : "no migrated Postgres in DATABA
     });
     assert.equal(spoofed.statusCode, 201);
     const ownBranches = (await app.inject({ method: "GET", url: "/api/branches/me", headers: session(ids.owner, "owner") })).json();
-    const otherBranches = (await app.inject({ method: "GET", url: "/api/branches/me", headers: session(ids.owner, "owner", OTHER) })).json();
+    const otherBranches = (await app.inject({ method: "GET", url: "/api/branches/me", headers: session(ids.otherOwner, "owner", OTHER) })).json();
     assert.ok(ownBranches.branches.some((row: { id: string }) => row.id === "session-owned"));
     assert.ok(!otherBranches.branches.some((row: { id: string }) => row.id === "session-owned"));
   });

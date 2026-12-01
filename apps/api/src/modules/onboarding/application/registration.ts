@@ -9,7 +9,8 @@
 // apps say so.
 import { createHash } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
-import { branches, businessRegistrations, db, organizationOnboarding, orgs, users } from "@nnact/db";
+import { branches, businessRegistrations, db, identities, organizationOnboarding, orgs, users } from "@nnact/db";
+import type { Queryable } from "@nnact/db";
 import {
   isPlausiblePhone,
   maskEmail,
@@ -21,6 +22,7 @@ import {
 import type { BusinessRegistration } from "@nnact/db";
 import type { RegistrationStatusDTO } from "@nnact/shared";
 import { hashPassword } from "../../../platform/auth/credentials.js";
+import { identityByContact } from "../../../platform/auth/identity.js";
 import { recordAudit } from "../../../platform/audit/audit-log.js";
 import { isSmsConfigured, requestOtp, resolveSmtpConfig, verifyOtp } from "../../communications/index.js";
 import type {
@@ -56,7 +58,7 @@ async function pickChannel(email: string | null): Promise<"phone" | "email" | "n
 }
 
 function target(registration: Pick<BusinessRegistration, "verificationChannel" | "phone" | "email">): string {
-  return registration.verificationChannel === "email" ? (registration.email ?? "") : registration.phone;
+  return registration.verificationChannel === "email" ? (registration.email ?? "") : (registration.phone ?? "");
 }
 
 function statusOf(registration: BusinessRegistration): RegistrationStatusDTO {
@@ -66,16 +68,22 @@ function statusOf(registration: BusinessRegistration): RegistrationStatusDTO {
     status: registration.status,
     channel,
     maskedTarget:
-      channel === "none" ? null : channel === "email" && registration.email ? maskEmail(registration.email) : maskPhone(registration.phone),
+      channel === "none" ? null : channel === "email" && registration.email ? maskEmail(registration.email) : maskPhone(registration.phone ?? ""),
   };
 }
 
-async function contactTaken(phone: string, email: string | null): Promise<"phone" | "email" | null> {
-  const [byPhone] = await db.select({ id: users.id }).from(users).where(and(eq(users.phone, phone), eq(users.active, true))).limit(1);
-  if (byPhone) return "phone";
+/** Whether a person (identity) already owns this phone or email. They must sign in instead. */
+async function contactTaken(phone: string | null, email: string | null, writer: Queryable = db): Promise<"phone" | "email" | null> {
+  if (phone && (await identityByContact({ phone }, writer))) return "phone";
+  if (email && (await identityByContact({ email }, writer))) return "email";
+  // Accounts created before identities existed are found through their membership rows.
+  if (phone) {
+    const [row] = await writer.select({ id: users.id }).from(users).where(and(eq(users.phone, phone), eq(users.active, true))).limit(1);
+    if (row) return "phone";
+  }
   if (email) {
-    const [byEmail] = await db.select({ id: users.id }).from(users).where(and(eq(users.email, email), eq(users.active, true))).limit(1);
-    if (byEmail) return "email";
+    const [row] = await writer.select({ id: users.id }).from(users).where(and(eq(users.email, email), eq(users.active, true))).limit(1);
+    if (row) return "email";
   }
   return null;
 }
@@ -109,7 +117,13 @@ export async function startRegistration(input: StartRegistrationInput): Promise<
 
   const taken = await contactTaken(phone, email);
   if (taken) {
-    return fail(409, "ACCOUNT_EXISTS", taken === "phone" ? "An account already uses this phone number. Sign in instead." : "An account already uses this email. Sign in instead.");
+    return fail(
+      409,
+      "SIGN_IN_REQUIRED",
+      taken === "phone"
+        ? "You already have an NNACT Pro account with this phone number. Sign in, then add your company."
+        : "You already have an NNACT Pro account with this email. Sign in, then add your company.",
+    );
   }
   const channel = await pickChannel(email);
   if (!channel) {
@@ -156,9 +170,9 @@ export async function registrationStatus(key: string): Promise<StartRegistration
   return { ok: true, created: false, status: statusOf(registration) };
 }
 
-async function completedResult(registration: BusinessRegistration): Promise<CompleteRegistrationResult> {
+async function completedResult(registration: BusinessRegistration, replayWindowMs: number = REPLAY_WINDOW_MS): Promise<CompleteRegistrationResult> {
   if (!registration.orgId || !registration.ownerUserId) return fail(410, "REGISTRATION_GONE", "This company no longer exists.");
-  if (!registration.completedAt || Date.now() - registration.completedAt.getTime() > REPLAY_WINDOW_MS) {
+  if (!registration.completedAt || Date.now() - registration.completedAt.getTime() > replayWindowMs) {
     return fail(409, "ALREADY_REGISTERED", "This company is already registered. Sign in instead.");
   }
   const [owner] = await db.select().from(users).where(eq(users.id, registration.ownerUserId)).limit(1);
@@ -171,10 +185,106 @@ async function completedResult(registration: BusinessRegistration): Promise<Comp
   if (!owner?.active || !org || !branch) return fail(410, "REGISTRATION_GONE", "This company no longer exists.");
   return {
     ok: true,
-    person: { id: owner.id, orgId: owner.orgId, role: owner.role, name: owner.name, email: owner.email, mustChangePassword: owner.mustChangePassword },
+    person: { id: owner.id, orgId: owner.orgId, role: owner.role, name: owner.name, email: owner.email, mustChangePassword: owner.mustChangePassword, identityId: owner.identityId },
     org,
     branch,
   };
+}
+
+/**
+ * Creates the organization (its Main Branch comes from a database trigger),
+ * the owner membership for the identity and the onboarding record, and marks
+ * the registration completed. Runs inside the caller's transaction.
+ */
+async function createCompany(
+  tx: Queryable,
+  registration: BusinessRegistration,
+  identity: { id: string; email: string | null; phone: string | null; name: string; passwordHash: string | null; phoneVerifiedAt: Date | null },
+): Promise<BusinessRegistration> {
+  const info = registration.businessInfo;
+  const now = new Date();
+  const [org] = await tx
+    .insert(orgs)
+    .values({
+      name: registration.businessName,
+      timezone: typeof info.timezone === "string" && info.timezone ? info.timezone : "Africa/Douala",
+      publicPhone: identity.phone,
+      publicEmail: identity.email,
+      publicAddress: typeof info.address === "string" ? info.address : null,
+      businessSettings: { currency: "XAF", locale: registration.locale, profile: info },
+    })
+    .returning({ id: orgs.id });
+  const [owner] = await tx
+    .insert(users)
+    .values({
+      orgId: org!.id,
+      identityId: identity.id,
+      email: identity.email ?? placeholderEmailForPhone(identity.phone ?? ""),
+      phone: identity.phone,
+      phoneVerifiedAt: identity.phoneVerifiedAt,
+      name: identity.name,
+      role: "owner",
+      passwordHash: identity.passwordHash,
+      branchAccess: "all",
+      mustChangePassword: false,
+    })
+    .returning({ id: users.id });
+  await tx.insert(organizationOnboarding).values({
+    orgId: org!.id,
+    steps: { account: { status: "done", at: now.toISOString() } },
+    updatedBy: owner!.id,
+  });
+  const [row] = await tx
+    .update(businessRegistrations)
+    .set({ status: "completed", orgId: org!.id, ownerUserId: owner!.id, identityId: identity.id, completedAt: now, updatedAt: now })
+    .where(eq(businessRegistrations.id, registration.id))
+    .returning();
+  await recordAudit(
+    { orgId: org!.id, actorUserId: owner!.id, action: "org.registered", targetType: "org", targetId: org!.id, details: { registrationId: registration.id, channel: registration.verificationChannel } },
+    tx,
+  );
+  return row!;
+}
+
+/**
+ * A signed-in person adds a company under their existing identity: same
+ * single screen, no second account. The registration key makes it
+ * idempotent; only the identity that created it can replay it.
+ */
+export async function createCompanyForIdentity(
+  identityId: string,
+  input: { registrationKey: string; businessName: string; businessInfo: Record<string, unknown>; locale: "en" | "fr" },
+): Promise<CompleteRegistrationResult> {
+  const keyHash = hashRegistrationKey(input.registrationKey);
+  const outcome = await db.transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${keyHash}))`);
+    const [identity] = await tx.select().from(identities).where(eq(identities.id, identityId)).limit(1);
+    if (!identity || identity.status !== "active") return fail(403, "IDENTITY_SUSPENDED", "This account cannot create a company.");
+    const [existing] = await tx.select().from(businessRegistrations).where(eq(businessRegistrations.keyHash, keyHash)).limit(1);
+    if (existing) {
+      if (existing.identityId !== identityId) return fail(404, "REGISTRATION_NOT_FOUND", "We couldn't find this registration. Start again.");
+      return existing;
+    }
+    const [registration] = await tx
+      .insert(businessRegistrations)
+      .values({
+        keyHash,
+        businessName: input.businessName.trim(),
+        ownerName: identity.name,
+        phone: identity.phone,
+        email: identity.email,
+        passwordHash: null,
+        businessInfo: input.businessInfo,
+        locale: input.locale,
+        verificationChannel: "none",
+        verifiedAt: new Date(),
+        identityId,
+      })
+      .returning();
+    return createCompany(tx, registration!, identity);
+  });
+  if ("ok" in outcome) return outcome;
+  return completedResult(outcome, Number.POSITIVE_INFINITY);
 }
 
 /**
@@ -186,7 +296,8 @@ export async function completeRegistration(key: string, code: string | undefined
   if (!registration) return fail(404, "REGISTRATION_NOT_FOUND", "We couldn't find this registration. Start again.");
   if (registration.status === "completed") return completedResult(registration);
 
-  if (registration.verificationChannel !== "none" && !registration.verifiedAt) {
+  const channel = registration.verificationChannel;
+  if (channel !== "none" && !registration.verifiedAt) {
     if (!code) return fail(400, "CODE_REQUIRED", "Enter the 6-digit code we sent you.");
     // Serialized per registration: a code is single-use, so concurrent taps
     // must see the first one's verification instead of a consumed code.
@@ -194,7 +305,7 @@ export async function completeRegistration(key: string, code: string | undefined
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`verify:${registration.keyHash}`}))`);
       const [current] = await tx.select({ verifiedAt: businessRegistrations.verifiedAt }).from(businessRegistrations).where(eq(businessRegistrations.id, registration.id)).limit(1);
       if (current?.verifiedAt) return null;
-      const verified = await verifyOtp(target(registration), code, "registration", registration.verificationChannel);
+      const verified = await verifyOtp(target(registration), code, "registration", channel);
       if (!verified.ok) {
         return verified.reason === "too_many_attempts" || verified.reason === "expired"
           ? fail(410, "CODE_EXPIRED", "This code has expired. Ask for a new one.")
@@ -213,57 +324,24 @@ export async function completeRegistration(key: string, code: string | undefined
     if (current.status === "completed") return { done: true as const, row: current };
 
     // Lock the contact so two registrations for one phone cannot both finish.
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`contact:${current.phone}`}))`);
-    const [phoneTaken] = await tx.select({ id: users.id }).from(users).where(and(eq(users.phone, current.phone), eq(users.active, true))).limit(1);
-    const [emailTaken] = current.email
-      ? await tx.select({ id: users.id }).from(users).where(and(eq(users.email, current.email), eq(users.active, true))).limit(1)
-      : [];
-    if (phoneTaken || emailTaken) {
-      return { done: false as const, failure: fail(409, "ACCOUNT_EXISTS", "An account already uses this phone number or email. Sign in instead.") };
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`contact:${current.phone ?? current.email ?? ""}`}))`);
+    if (await contactTaken(current.phone, current.email, tx)) {
+      return { done: false as const, failure: fail(409, "SIGN_IN_REQUIRED", "You already have an NNACT Pro account with this phone number or email. Sign in, then add your company.") };
     }
-
-    const info = current.businessInfo;
-    const [org] = await tx
-      .insert(orgs)
-      .values({
-        name: current.businessName,
-        timezone: typeof info.timezone === "string" && info.timezone ? info.timezone : "Africa/Douala",
-        publicPhone: current.phone,
-        publicEmail: current.email,
-        publicAddress: typeof info.address === "string" ? info.address : null,
-        businessSettings: { currency: "XAF", locale: current.locale, profile: info },
-      })
-      .returning({ id: orgs.id });
     const now = new Date();
-    const [owner] = await tx
-      .insert(users)
+    const [identity] = await tx
+      .insert(identities)
       .values({
-        orgId: org!.id,
-        email: current.email ?? placeholderEmailForPhone(current.phone),
+        email: current.email,
         phone: current.phone,
-        phoneVerifiedAt: current.verificationChannel === "phone" ? (current.verifiedAt ?? now) : null,
         name: current.ownerName,
-        role: "owner",
         passwordHash: current.passwordHash,
-        branchAccess: "all",
-        mustChangePassword: false,
+        phoneVerifiedAt: current.verificationChannel === "phone" ? (current.verifiedAt ?? now) : null,
+        emailVerifiedAt: current.verificationChannel === "email" ? (current.verifiedAt ?? now) : null,
       })
-      .returning({ id: users.id });
-    await tx.insert(organizationOnboarding).values({
-      orgId: org!.id,
-      steps: { account: { status: "done", at: now.toISOString() } },
-      updatedBy: owner!.id,
-    });
-    const [row] = await tx
-      .update(businessRegistrations)
-      .set({ status: "completed", orgId: org!.id, ownerUserId: owner!.id, completedAt: now, updatedAt: now })
-      .where(eq(businessRegistrations.id, current.id))
       .returning();
-    await recordAudit(
-      { orgId: org!.id, actorUserId: owner!.id, action: "org.registered", targetType: "org", targetId: org!.id, details: { registrationId: current.id, channel: current.verificationChannel } },
-      tx,
-    );
-    return { done: true as const, row: row! };
+    const created = await createCompany(tx, current, identity!);
+    return { done: true as const, row: created };
   });
   if (!outcome.done) return outcome.failure;
   return completedResult(outcome.row);

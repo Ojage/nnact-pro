@@ -28,7 +28,11 @@ const ids = { alex: randomUUID(), bea: randomUUID(), cal: randomUUID(), dee: ran
 const agentToken = (agentId = "dispatch-agent", scopes = ["jobs:read", "technicians:read", "dispatch-suggestions:create"]) => ({
   authorization: `Bearer ${app.jwt.sign({ aud: "agent", agent_id: agentId, orgId: ORG, scope: scopes[0], scopes })}`,
 });
-const staff = (role: string) => ({ authorization: `Bearer ${app.jwt.sign({ aud: "staff", userId: ids.sec, orgId: ORG, role })}` });
+// Sessions are checked against the membership's real role, so each role signs in as its own member.
+const dispatcherMember = randomUUID();
+// Dispatchers rank only technicians and owners, so the extra member is a dispatcher; the owner call must fail anyway.
+const roleMembers: Record<string, string> = { owner: ids.sec, dispatcher: dispatcherMember, secretary: ids.sec };
+const staff = (role: string) => ({ authorization: `Bearer ${app.jwt.sign({ aud: "staff", userId: roleMembers[role]!, orgId: ORG, role })}` });
 
 describe("dispatch agent", { skip: reachable ? false : "no migrated Postgres in DATABASE_URL" }, () => {
   before(async () => {
@@ -41,6 +45,7 @@ describe("dispatch agent", { skip: reachable ? false : "no migrated Postgres in 
       { id: ids.dee, orgId: ORG, email: `dee-${ORG}@t.test`, name: "Dee", role: "technician", active: false },
       { id: ids.sec, orgId: ORG, email: `sec-${ORG}@t.test`, name: "Sec", role: "secretary" },
     ]);
+    await db.insert(users).values({ id: dispatcherMember, orgId: ORG, email: `dispatcher-member-${ORG}@t.test`, name: "Dispatcher", role: "dispatcher" });
     await db.insert(technicianProfiles).values([
       { orgId: ORG, userId: ids.alex, homeArea: "Molyko", maxDailyVisits: 4 },
       { orgId: ORG, userId: ids.bea, homeArea: "Buea Town", maxDailyVisits: 4 },

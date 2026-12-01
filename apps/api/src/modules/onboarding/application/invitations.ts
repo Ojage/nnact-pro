@@ -6,7 +6,7 @@
 // the owner chose, in one transaction, exactly once.
 import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
-import { branchMemberships, branches, db, orgs, staffInvitations, users } from "@nnact/db";
+import { branchMemberships, branches, db, identities, orgs, staffInvitations, users } from "@nnact/db";
 import type { StaffInvitation } from "@nnact/db";
 import {
   INVITATION_TTL_DAYS,
@@ -19,7 +19,8 @@ import {
   validatePasswordStrength,
 } from "@nnact/shared";
 import type { InvitationDTO } from "@nnact/shared";
-import { hashPassword } from "../../../platform/auth/credentials.js";
+import { hashPassword, verifyPassword } from "../../../platform/auth/credentials.js";
+import { identityByContact } from "../../../platform/auth/identity.js";
 import { recordAudit } from "../../../platform/audit/audit-log.js";
 import { externalEffectsBlocked, orgEnvironment } from "../../../platform/environment/environment.js";
 import { sendEmail, sendSms } from "../../communications/index.js";
@@ -103,16 +104,12 @@ async function deliver(row: StaffInvitation, token: string, locale: "en" | "fr")
   return "manual";
 }
 
-async function contactInUse(phone: string | null, email: string | null): Promise<boolean> {
-  if (phone) {
-    const [row] = await db.select({ id: users.id }).from(users).where(and(eq(users.phone, phone), eq(users.active, true))).limit(1);
-    if (row) return true;
-  }
-  if (email) {
-    const [row] = await db.select({ id: users.id }).from(users).where(and(eq(users.email, email), eq(users.active, true))).limit(1);
-    if (row) return true;
-  }
-  return false;
+/** Whether this phone or email already belongs to an active member of the organization. */
+async function alreadyMember(orgId: string, phone: string | null, email: string | null): Promise<boolean> {
+  const identity = await identityByContact({ email: email ?? undefined, phone: phone ?? undefined });
+  const contact = sql`(${phone ? sql`${users.phone} = ${phone}` : sql`false`} OR ${email ? sql`lower(${users.email}) = ${email}` : sql`false`}${identity ? sql` OR ${users.identityId} = ${identity.id}` : sql``})`;
+  const [row] = await db.select({ id: users.id }).from(users).where(and(eq(users.orgId, orgId), eq(users.active, true), contact)).limit(1);
+  return Boolean(row);
 }
 
 export async function createInvitation(actor: InviteActor, input: CreateInvitationInput): Promise<CreateInvitationResult> {
@@ -123,7 +120,7 @@ export async function createInvitation(actor: InviteActor, input: CreateInvitati
   if (input.branchAccess === "specific" && !input.branchIds.length) {
     return fail(400, "BRANCH_REQUIRED", "Choose at least one branch, or give access to all branches.");
   }
-  if (await contactInUse(phone, email)) return fail(409, "ACCOUNT_EXISTS", "This person already has an NNACT Pro account.");
+  if (await alreadyMember(actor.orgId, phone, email)) return fail(409, "ALREADY_MEMBER", "This person is already a member of your organization.");
 
   let branchRows: Array<{ id: string; publicId: string }> = [];
   if (input.branchAccess === "specific") {
@@ -241,14 +238,29 @@ export async function previewInvitation(token: string): Promise<PreviewInvitatio
     branchNames: names.map((branch) => branch.name),
     expiresAt: row.expiresAt.toISOString(),
     environment: await orgEnvironment(row.orgId),
+    existingAccount: Boolean(await identityByContact({ email: row.email ?? undefined, phone: row.phone ?? undefined })),
   };
 }
 
+/**
+ * Accepts an invitation. A person who already has an NNACT Pro identity for
+ * this phone or email proves it with their password and gains a membership;
+ * anyone else gets a new identity with the password they choose.
+ */
 export async function acceptInvitation(input: AcceptInvitationInput): Promise<AcceptInvitationResult> {
-  const passwordError = validatePasswordStrength(input.password);
-  if (passwordError) return fail(400, "WEAK_PASSWORD", passwordError);
-  const passwordHash = await hashPassword(input.password);
   const tokenHash = hashInvitationToken(input.token);
+  const [peek] = await db.select().from(staffInvitations).where(eq(staffInvitations.tokenHash, tokenHash)).limit(1);
+  const existing = peek ? await identityByContact({ email: peek.email ?? undefined, phone: peek.phone ?? undefined }) : null;
+  if (existing) {
+    if (!existing.passwordHash || !(await verifyPassword(input.password, existing.passwordHash))) {
+      return fail(403, "WRONG_PASSWORD", "You already have an NNACT Pro account. Enter its password to join.");
+    }
+    if (existing.status !== "active") return fail(403, "IDENTITY_SUSPENDED", "This account is suspended.");
+  } else {
+    const passwordError = validatePasswordStrength(input.password);
+    if (passwordError) return fail(400, "WEAK_PASSWORD", passwordError);
+  }
+  const newPasswordHash = existing ? null : await hashPassword(input.password);
 
   return db.transaction(async (tx) => {
     const [row] = await tx.select().from(staffInvitations).where(eq(staffInvitations.tokenHash, tokenHash)).for("update").limit(1);
@@ -256,35 +268,43 @@ export async function acceptInvitation(input: AcceptInvitationInput): Promise<Ac
     const state = invitationState(row.status, row.expiresAt);
     if (state === "accepted") return fail(409, "INVITATION_ACCEPTED", "This invitation was already accepted. Sign in instead.");
     if (state !== "pending") return fail(410, state === "revoked" ? "INVITATION_REVOKED" : "INVITATION_EXPIRED", "This invitation can no longer be used. Ask for a new one.");
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`contact:${row.phone ?? row.email ?? ""}`}))`);
 
-    const email = row.email ?? (input.email ? input.email.trim().toLowerCase() : null);
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`contact:${row.phone ?? email ?? ""}`}))`);
-    const [taken] = await tx
-      .select({ id: users.id })
-      .from(users)
-      .where(and(eq(users.active, true), sql`(${row.phone ? sql`${users.phone} = ${row.phone}` : sql`false`} OR ${email ? sql`${users.email} = ${email}` : sql`false`})`))
-      .limit(1);
-    if (taken) return fail(409, "ACCOUNT_EXISTS", "This phone number or email already has an account. Sign in instead.");
+    let identity = existing ? (await tx.select().from(identities).where(eq(identities.id, existing.id)).limit(1))[0] : undefined;
+    if (!identity) {
+      const email = row.email ?? (input.email ? input.email.trim().toLowerCase() : null);
+      if (await identityByContact({ email: email ?? undefined, phone: row.phone ?? undefined }, tx)) {
+        return fail(409, "SIGN_IN_REQUIRED", "This phone number or email already has an account. Open the link again and enter that account's password.");
+      }
+      [identity] = await tx
+        .insert(identities)
+        .values({ email, phone: row.phone, name: input.name?.trim() || row.name || "Team member", passwordHash: newPasswordHash })
+        .returning();
+    }
+    const person = identity!;
+
+    const [member] = await tx.select().from(users).where(and(eq(users.orgId, row.orgId), eq(users.identityId, person.id))).limit(1);
+    if (member?.active) return fail(409, "ALREADY_MEMBER", "You are already a member of this organization. Sign in instead.");
 
     // Branches deleted since the invitation are dropped, never granted.
     const live = row.branchIds.length
       ? await tx.select({ id: branches.id }).from(branches).where(and(eq(branches.orgId, row.orgId), inArray(branches.id, row.branchIds)))
       : [];
     const role = row.role === "agent" ? "technician" : row.role;
-    const [user] = await tx
-      .insert(users)
-      .values({
-        orgId: row.orgId,
-        email: email ?? placeholderEmailForPhone(row.phone ?? ""),
-        phone: row.phone,
-        name: input.name?.trim() || row.name || "Team member",
-        role,
-        passwordHash,
-        branchAccess: row.branchAccess,
-        mustChangePassword: false,
-        active: true,
-      })
-      .returning();
+    const membershipValues = {
+      email: person.email ?? placeholderEmailForPhone(person.phone ?? ""),
+      phone: person.phone,
+      name: person.name,
+      role,
+      passwordHash: person.passwordHash,
+      branchAccess: row.branchAccess,
+      mustChangePassword: false,
+      active: true,
+    };
+    const [user] = member
+      ? await tx.update(users).set(membershipValues).where(eq(users.id, member.id)).returning()
+      : await tx.insert(users).values({ ...membershipValues, orgId: row.orgId, identityId: person.id }).returning();
+    await tx.delete(branchMemberships).where(eq(branchMemberships.userId, user!.id));
     if (row.branchAccess === "specific" && live.length) {
       await tx.insert(branchMemberships).values(live.map((branch) => ({ userId: user!.id, branchId: branch.id })));
     }
@@ -293,12 +313,12 @@ export async function acceptInvitation(input: AcceptInvitationInput): Promise<Ac
       .set({ status: "accepted", acceptedAt: new Date(), acceptedUserId: user!.id, updatedAt: new Date() })
       .where(eq(staffInvitations.id, row.id));
     await recordAudit(
-      { orgId: row.orgId, actorUserId: user!.id, action: "invitation.accepted", targetType: "invitation", targetId: row.id, details: { role, branchAccess: row.branchAccess } },
+      { orgId: row.orgId, actorUserId: user!.id, action: "invitation.accepted", targetType: "invitation", targetId: row.id, details: { role, branchAccess: row.branchAccess, existingIdentity: Boolean(existing) } },
       tx,
     );
     return {
       ok: true as const,
-      person: { id: user!.id, orgId: user!.orgId, role: user!.role, name: user!.name, email: user!.email, mustChangePassword: false },
+      person: { id: user!.id, orgId: user!.orgId, role: user!.role, name: user!.name, email: user!.email, mustChangePassword: false, identityId: person.id },
     };
   });
 }

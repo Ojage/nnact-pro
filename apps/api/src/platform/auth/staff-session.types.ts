@@ -11,6 +11,8 @@ export interface StaffPerson {
   title?: string | null;
   about?: string | null;
   profilePictureUrl?: string | null;
+  /** The person's identity; looked up from the membership when absent. */
+  identityId?: string | null;
 }
 
 /** The sandbox identity a person works as when they chose the sandbox. */
@@ -20,6 +22,8 @@ export interface SandboxIdentity {
 }
 
 export interface StaffSessionPayload {
+  /** The identity signed in; with the membership (user.id) it is the session's subject. */
+  identityId: string | null;
   token: string;
   accessToken: string;
   refreshToken: string;

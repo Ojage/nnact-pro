@@ -124,7 +124,7 @@ describe("onboarding", { skip: reachable ? false : "no migrated Postgres in DATA
       payload: { registrationKey: randomBytes(24).toString("base64url"), businessName: "Copy", ownerName: "Someone Else", phone, password: "Another-horse-42!" },
     });
     assert.equal(res.statusCode, 409);
-    assert.equal(res.json().code, "ACCOUNT_EXISTS");
+    assert.equal(res.json().code, "SIGN_IN_REQUIRED");
   });
 
   test("the owner completes or postpones setup", async () => {

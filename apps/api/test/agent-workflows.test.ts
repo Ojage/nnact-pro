@@ -55,7 +55,9 @@ const ids = {
 const agentToken = (agentId: string, scopes: string[]) => ({
   authorization: `Bearer ${app.jwt.sign({ aud: "agent", agent_id: agentId, orgId: ORG, scope: scopes[0], scopes })}`,
 });
-const staff = (role = "owner") => ({ authorization: `Bearer ${app.jwt.sign({ aud: "staff", userId: ids.owner, orgId: ORG, role })}` });
+// Sessions are checked against the membership's real role, so each role signs in as its own member.
+const roleMembers: Record<string, string> = { owner: randomUUID(), dispatcher: randomUUID(), secretary: randomUUID(), technician: randomUUID() };
+const staff = (role = "owner") => ({ authorization: `Bearer ${app.jwt.sign({ aud: "staff", userId: roleMembers[role]!, orgId: ORG, role })}` });
 
 describe("agent triage, copilot, sourcing and payments", { skip: reachable ? false : "no migrated Postgres in DATABASE_URL" }, () => {
   before(async () => {
@@ -68,6 +70,7 @@ describe("agent triage, copilot, sourcing and payments", { skip: reachable ? fal
       name: "Owner",
       role: "owner",
     });
+    await db.insert(users).values(Object.entries(roleMembers).map(([role, id]) => ({ id, orgId: ORG, email: `${role}-member-${ORG}@t.test`, name: role, role: role as "owner" })));
     await db.insert(customers).values({ id: ids.customer, orgId: ORG, name: "No Phone Customer" });
     const messageAt = new Date();
     await db.insert(conversations).values({

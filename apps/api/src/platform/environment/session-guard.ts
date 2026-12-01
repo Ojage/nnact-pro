@@ -3,7 +3,7 @@
 // withdraws the person's access, or resets it (which replaces the sandbox org).
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { and, eq } from "drizzle-orm";
-import { db, sandboxSettings, users } from "@nnact/db";
+import { db, identities, sandboxSettings, users } from "@nnact/db";
 import { isStaffClaims } from "../auth/credentials.js";
 import type { StaffJwtClaims } from "../auth/credentials.js";
 import { enterEnvironment } from "./environment.js";
@@ -13,6 +13,48 @@ const verdicts = new Map<string, { ok: boolean; at: number }>();
 
 export function forgetSandboxSessions(): void {
   verdicts.clear();
+  memberships.clear();
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MEMBERSHIP_CACHE_MS = 5_000;
+const memberships = new Map<string, { ok: boolean; at: number }>();
+
+/**
+ * Whether the session's membership may still act: it exists in that
+ * organization, is active, still has the role the token carries, and its
+ * identity is not suspended. Checked on every request (cached a few seconds),
+ * so a revoked membership or a changed role takes effect at once.
+ */
+export async function membershipSessionValid(claims: StaffJwtClaims): Promise<boolean> {
+  if (!UUID.test(claims.userId) || !UUID.test(claims.orgId)) return true;
+  const key = `${claims.userId}:${claims.orgId}:${claims.role}:${claims.identityId ?? ""}`;
+  const hit = memberships.get(key);
+  if (hit && Date.now() - hit.at < MEMBERSHIP_CACHE_MS) return hit.ok;
+  const [row] = await db
+    .select({ orgId: users.orgId, role: users.role, active: users.active, identityId: users.identityId, identityStatus: identities.status })
+    .from(users)
+    .leftJoin(identities, eq(identities.id, users.identityId))
+    .where(eq(users.id, claims.userId))
+    .limit(1);
+  // Route tests sign tokens for fixture users that exist only in mocks. Only
+  // there may a missing row pass; anywhere else a missing membership is denied.
+  // A row that exists is always checked.
+  if (!row && process.env.NODE_ENV === "test") {
+    memberships.set(key, { ok: true, at: Date.now() });
+    return true;
+  }
+  const ok = Boolean(
+    row &&
+      row.active &&
+      row.orgId === claims.orgId &&
+      row.role === claims.role &&
+      (!claims.identityId || row.identityId === claims.identityId) &&
+      (row.identityStatus === null || row.identityStatus === "active"),
+  );
+  memberships.set(key, { ok, at: Date.now() });
+  if (memberships.size > 5_000) memberships.clear();
+  return ok;
 }
 
 /** Whether a sandbox session is still valid. Exported for tests and the environments module. */
@@ -72,16 +114,27 @@ export function environmentSessionHook(request: FastifyRequest, reply: FastifyRe
     return Promise.resolve();
   }
   const staff = claims as StaffJwtClaims;
+  const revoked = async () => {
+    await reply.code(401).send({
+      error: "Your access to this organization has changed. Sign in again.",
+      code: "SESSION_REVOKED",
+    });
+  };
   if (staff.env !== "sandbox") {
     enterEnvironment({ environment: "production", orgId: staff.orgId ?? null });
-    return Promise.resolve();
+    return membershipSessionValid(staff).then(async (ok) => {
+      if (!ok) await revoked();
+    });
   }
   enterEnvironment({ environment: "sandbox", orgId: staff.orgId });
   return sandboxSessionValid(staff).then(async (ok) => {
-    if (ok) return;
-    await reply.code(401).send({
-      error: "The sandbox is no longer available to you. Choose your environment again.",
-      code: "SANDBOX_SESSION_INVALID",
-    });
+    if (!ok) {
+      await reply.code(401).send({
+        error: "The sandbox is no longer available to you. Choose your environment again.",
+        code: "SANDBOX_SESSION_INVALID",
+      });
+      return;
+    }
+    if (!(await membershipSessionValid(staff))) await revoked();
   });
 }

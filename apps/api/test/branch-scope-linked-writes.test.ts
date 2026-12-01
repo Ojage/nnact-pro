@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { after, before, describe, mock, test } from "node:test";
 import { and, eq } from "drizzle-orm";
-import { db, jobs } from "@nnact/db";
+import { closeDb, db, jobs } from "@nnact/db";
 import type { Database } from "@nnact/db";
 
 process.env.NODE_ENV = "test";
@@ -193,6 +193,8 @@ describe("branch-scoped linked writes", () => {
 
   after(async () => {
     await app.close();
+    // The per-request session check reads memberships, which opens the pool.
+    await closeDb();
   });
 
   test("cross-branch photo list and upload are blocked", async () => {

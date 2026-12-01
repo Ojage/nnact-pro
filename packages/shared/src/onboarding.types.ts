@@ -73,4 +73,6 @@ export interface InvitationPreviewDTO {
   branchNames: string[];
   expiresAt: string;
   environment: EnvironmentKind;
+  /** The contact already has an NNACT Pro account: accepting asks for its password. */
+  existingAccount: boolean;
 }
