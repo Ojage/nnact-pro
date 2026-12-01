@@ -23,6 +23,13 @@ import {
 import type { LoginMode, OtpStage } from "./page.types";
 
 const OTP_DIGITS = 6;
+
+/** Where to go after signing in: a same-site path from ?next=, else home. */
+function afterSignIn(): string {
+  if (typeof window === "undefined") return "/";
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+}
 const RESEND_COOLDOWN_SECONDS = 60;
 
 export default function LoginPage() {
@@ -127,7 +134,7 @@ export default function LoginPage() {
         setChoice(result);
         return;
       }
-      router.replace("/");
+      router.replace(afterSignIn());
       router.refresh();
     } catch (err) {
       reportError(err);
@@ -154,7 +161,7 @@ export default function LoginPage() {
         setChoice(result);
         return;
       }
-      router.replace("/");
+      router.replace(afterSignIn());
       router.refresh();
     } catch (err) {
       reportError(err);
@@ -177,7 +184,7 @@ export default function LoginPage() {
               memberships={choice.memberships}
               onChoose={async (membershipId) => {
                 await selectOrganization(choice.selectionToken, membershipId);
-                router.replace("/");
+                router.replace(afterSignIn());
                 router.refresh();
               }}
             />
@@ -352,6 +359,12 @@ export default function LoginPage() {
               </Alert>
             </div>
           )}
+          <p className="mt-5 text-center text-xs text-fg-muted">
+            New to {NNACT_COMPANY.shortName} Pro?{" "}
+            <Link href="/signup" className="font-semibold text-fg no-underline hover:underline">
+              Create your company
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

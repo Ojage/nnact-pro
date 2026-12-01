@@ -39,6 +39,36 @@ export interface OtpRequestResult {
   message?: string;
 }
 
+export type RegistrationStatusDTO = import("@nnact/shared").RegistrationStatusDTO;
+
+export interface RegistrationBusinessInfo {
+  city?: string;
+  region?: string;
+  address?: string;
+  trades?: string[];
+  teamSize?: string;
+  timezone?: string;
+}
+
+export interface StartRegistrationInput {
+  registrationKey: string;
+  businessName: string;
+  ownerName: string;
+  phone: string;
+  email?: string;
+  password: string;
+  locale: "en" | "fr";
+  businessInfo: RegistrationBusinessInfo;
+}
+
+export interface RegistrationCompleteResult {
+  token: string;
+  user: LoginResult["user"];
+  org: { id: string; publicId: string; name: string };
+  branch: { publicId: string; name: string };
+  onboarding: import("@nnact/shared").OnboardingStateDTO;
+}
+
 export type JobDTO = import("@nnact/shared").JobDTO;
 
 export type CustomerDTO = import("@nnact/shared").CustomerDTO;

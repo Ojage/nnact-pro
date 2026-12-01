@@ -1,9 +1,9 @@
 import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import { loadingStore } from "@/lib/loadingStore";
 import { createResilientFetch } from "@/lib/resilience";
-import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MembershipOption, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OrganizationChoice, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
+import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MembershipOption, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OrganizationChoice, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, RegistrationCompleteResult, RegistrationStatusDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
 export type { MembershipOption, OrganizationChoice } from "./api.types";
-export type { BranchAccessDTO, BranchRecordDTO, BusinessSettingsDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, Estimate, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, LoginResult, MessageLogDTO, OrgSettingsDTO, OtpRequestResult, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, SmsSettingsDTO, SmsSettingsRow, SmsTestResultDTO, StoredDocumentDTO } from "./api.types";
+export type { BranchAccessDTO, BranchRecordDTO, BusinessSettingsDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, Estimate, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, LoginResult, MessageLogDTO, OrgSettingsDTO, OtpRequestResult, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RegistrationCompleteResult, RegistrationStatusDTO, SmsSettingsDTO, SmsSettingsRow, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO } from "./api.types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 const resilientFetch = createResilientFetch();
@@ -12,10 +12,10 @@ function withBranch(path: string): string {
   return appendBranchToPath(path, getActiveBranchFromLocation(), BASE);
 }
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     public status: number,
-    body: string,
+    public body: string,
   ) {
     super(`${status}: ${body}`);
     this.name = "ApiError";
@@ -39,7 +39,7 @@ async function downloadDocument(path: string): Promise<DownloadedDocument> {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, options?: { branch?: boolean }): Promise<T> {
   loadingStore.begin();
   try {
     const headers: Record<string, string> = {
@@ -52,7 +52,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ) {
       headers["content-type"] = "application/json";
     }
-    const res = await resilientFetch(`${BASE}${withBranch(path)}`, {
+    const url = options?.branch === false ? `${BASE}${path}` : `${BASE}${withBranch(path)}`;
+    const res = await resilientFetch(url, {
       ...init,
       credentials: init?.credentials ?? "include",
       headers,
@@ -181,6 +182,40 @@ export async function currentUser(): Promise<LoginResult["user"]> {
 
 export async function logout(): Promise<void> {
   await request("/api/auth/logout", { method: "POST" });
+}
+
+export async function startRegistration(input: StartRegistrationInput): Promise<RegistrationStatusDTO> {
+  return request("/api/onboarding/registrations", {
+    method: "POST",
+    body: JSON.stringify(input),
+  }, { branch: false });
+}
+
+export async function resendRegistrationCode(registrationKey: string): Promise<RegistrationStatusDTO> {
+  return request("/api/onboarding/registrations/resend", {
+    method: "POST",
+    body: JSON.stringify({ registrationKey }),
+  }, { branch: false });
+}
+
+/** A signed-in person adds a company under their existing account. */
+export async function addCompany(input: {
+  registrationKey: string;
+  businessName: string;
+  locale: "en" | "fr";
+  businessInfo: StartRegistrationInput["businessInfo"];
+}): Promise<RegistrationCompleteResult> {
+  return request("/api/onboarding/organizations", {
+    method: "POST",
+    body: JSON.stringify(input),
+  }, { branch: false });
+}
+
+export async function completeRegistration(registrationKey: string, code?: string): Promise<RegistrationCompleteResult> {
+  return request("/api/onboarding/registrations/complete", {
+    method: "POST",
+    body: JSON.stringify({ registrationKey, ...(code ? { code } : {}) }),
+  }, { branch: false });
 }
 
 export const api = {
