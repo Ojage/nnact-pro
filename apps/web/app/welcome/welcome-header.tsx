@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { SITE_CONFIG } from "@/lib/site-metadata";
 import { cn } from "@/lib/utils";
 
@@ -48,6 +50,13 @@ export function WelcomeHeader() {
             className="h-8 w-8 rounded-lg object-contain brightness-0 invert transition-all duration-300 sm:h-11 sm:w-11"
           />
         </a>
+        <Link
+          href="/product"
+          className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-2 text-xs font-bold text-white no-underline backdrop-blur-md transition hover:bg-white/[0.14]"
+        >
+          NNACT Pro
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
+        </Link>
       </div>
     </header>
   );
