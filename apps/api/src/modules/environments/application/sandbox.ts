@@ -29,6 +29,7 @@ import { forgetOrgEnvironment } from "../../../platform/environment/environment.
 import { forgetSandboxSessions } from "../../../platform/environment/session-guard.js";
 import { sandboxIdentityFor } from "../../../platform/auth/staff-session.js";
 import { sampleDataset } from "../domain/sample-data.js";
+import { markStep } from "../../onboarding/index.js";
 import type { EnvironmentActor, SandboxActivityDTO, SandboxFailure, SandboxStatusDTO } from "./sandbox.types.js";
 export type { EnvironmentActor, EnvironmentChoiceDTO, SandboxActivityDTO, SandboxStatusDTO } from "./sandbox.types.js";
 
@@ -237,6 +238,8 @@ export async function enableSandbox(actor: EnvironmentActor): Promise<SandboxSta
     return target;
   });
   forgetCaches(actor.orgId, sandboxOrgId);
+  // ONB-06: practising with sample data is part of setup.
+  await markStep(actor.orgId, actor.userId, "sandbox", "done");
   return sandboxStatus(actor.orgId);
 }
 
