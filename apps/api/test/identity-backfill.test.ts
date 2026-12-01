@@ -19,11 +19,13 @@ const { migrate } = await import(pathToFileURL(requireFromDb.resolve("drizzle-or
 
 const baseUrl = process.env.DATABASE_URL;
 const name = `nnact_backfill_${randomBytes(4).toString("hex")}`;
+const freshName = `nnact_fresh_${randomBytes(4).toString("hex")}`;
 let available = false;
 if (baseUrl) {
   try {
     const admin = postgres(baseUrl, { max: 1, onnotice: () => undefined });
     await admin.unsafe(`CREATE DATABASE ${name}`);
+    await admin.unsafe(`CREATE DATABASE ${freshName}`);
     await admin.end();
     available = true;
   } catch {
@@ -52,6 +54,7 @@ describe("identity backfill (migration 0070)", { skip: available ? false : "need
     if (available && baseUrl) {
       const admin = postgres(baseUrl, { max: 1, onnotice: () => undefined });
       await admin.unsafe(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
+      await admin.unsafe(`DROP DATABASE IF EXISTS ${freshName} WITH (FORCE)`);
       await admin.end();
     }
   });
@@ -120,5 +123,22 @@ describe("identity backfill (migration 0070)", { skip: available ? false : "need
     assert.equal(stillAssigned!.assigned_to, pA, "foreign keys to users are untouched");
     const temp = await sql!`select count(*)::int as n from pg_tables where tablename in ('identity_backfill', 'identity_keys')`;
     assert.equal(temp[0]!.n, 0);
+  });
+
+  test("a fresh install applies every migration in one run", async () => {
+    // The migrator runs pending migrations in one transaction, so a migration
+    // must not use an enum value added earlier in the same run.
+    const freshUrl = new URL(baseUrl!);
+    freshUrl.pathname = `/${freshName}`;
+    const fresh = postgres(freshUrl.toString(), { max: 1, onnotice: () => undefined });
+    try {
+      const all = await migrationsUpTo(10_000);
+      dirs.push(all);
+      await migrate(drizzle(fresh), { migrationsFolder: all });
+      const [row] = await fresh`select count(*)::int as n from information_schema.tables where table_name = 'identities'`;
+      assert.equal(row!.n, 1);
+    } finally {
+      await fresh.end();
+    }
   });
 });

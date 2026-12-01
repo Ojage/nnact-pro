@@ -45,7 +45,7 @@ SELECT u."id" AS "user_id",
 		ELSE 'u:' || u."id"::text
 	END AS "identity_key"
 FROM "users" u
-WHERE u."identity_id" IS NULL AND u."production_user_id" IS NULL AND u."role" <> 'agent';--> statement-breakpoint
+WHERE u."identity_id" IS NULL AND u."production_user_id" IS NULL AND u."role"::text <> 'agent';--> statement-breakpoint
 CREATE TEMP TABLE "identity_keys" AS
 SELECT k."identity_key", gen_random_uuid() AS "identity_id"
 FROM (SELECT DISTINCT "identity_key" FROM "identity_backfill") k;--> statement-breakpoint
