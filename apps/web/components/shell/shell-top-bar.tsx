@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, ChevronDown, CircleHelp, GitBranch, GraduationCap, LogOut, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
+import { Bot, ChevronDown, CircleHelp, FlaskConical, GitBranch, GraduationCap, LogOut, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { GlobalSearch } from "@/components/global-search";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -17,6 +17,7 @@ import {
 import { useAgentsEnabled } from "@/lib/agent-office/preferences";
 import { requestBranchSelector, useWorkingScope } from "@/lib/branches";
 import { OrganizationSwitcher } from "./organization-switcher";
+import { useSandboxEntry } from "./environment-bar";
 import { useSessionUser } from "@/lib/use-session-user";
 import { requestLearn } from "@/lib/walkthroughs/events";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ const iconButton =
 function AccountMenu() {
   const { theme, toggle } = useTheme();
   const { user, signingOut, signOut } = useSessionUser();
+  const sandbox = useSandboxEntry();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -51,6 +53,12 @@ function AccountMenu() {
             {user ? "Profile" : "Sign in"}
           </Link>
         </DropdownMenuItem>
+        {sandbox.available ? (
+          <DropdownMenuItem disabled={sandbox.pending} onSelect={() => void sandbox.open()}>
+            <FlaskConical />
+            Practise in the sandbox
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem onSelect={() => requestLearn()}>
           <GraduationCap />
           Learn NNACT

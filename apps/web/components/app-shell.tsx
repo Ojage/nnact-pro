@@ -18,6 +18,7 @@ import { AiRunTray } from "@/components/ai/ai-run-tray";
 import { BranchSelectorDialog } from "@/components/shell/branch-selector-dialog";
 import { ShellDrawer, ShellSidebar } from "@/components/shell/shell-nav";
 import { ShellTopBar } from "@/components/shell/shell-top-bar";
+import { EnvironmentBar } from "@/components/shell/environment-bar";
 import { useShellNav } from "@/components/shell/use-shell-nav";
 import { useSessionUser } from "@/lib/use-session-user";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,7 @@ function ConsoleFrame({ children }: { children: ReactNode }) {
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-[var(--shell-canvas)]">
       <ShellTopBar navOpen={nav.pinned || nav.drawerOpen} onMenu={nav.toggle} />
+      <EnvironmentBar />
       <div className="flex min-h-0 flex-1">
         <ShellSidebar pinned={nav.pinned} />
         <ShellDrawer open={nav.drawerOpen} onClose={() => nav.setDrawerOpen(false)} />
