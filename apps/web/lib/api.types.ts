@@ -19,6 +19,20 @@ export interface LoginResult {
   mustChangePassword?: boolean;
 }
 
+/** One organization a person may work in (an identity's membership). */
+export interface MembershipOption {
+  membershipId: string;
+  role: string;
+  org: { id: string; name: string; publicId: string };
+}
+
+/** Sign-in succeeded for a person with several organizations: they must choose one. */
+export interface OrganizationChoice {
+  organizationRequired: true;
+  memberships: MembershipOption[];
+  selectionToken: string;
+}
+
 export interface OtpRequestResult {
   sent: boolean;
   devCode?: string;

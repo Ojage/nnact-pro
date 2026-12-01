@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useAgentsEnabled } from "@/lib/agent-office/preferences";
 import { requestBranchSelector, useWorkingScope } from "@/lib/branches";
+import { OrganizationSwitcher } from "./organization-switcher";
 import { useSessionUser } from "@/lib/use-session-user";
 import { requestLearn } from "@/lib/walkthroughs/events";
 import { cn } from "@/lib/utils";
@@ -131,6 +132,7 @@ export function ShellTopBar({ navOpen, onMenu }: { navOpen: boolean; onMenu: () 
         <Menu className="size-5" aria-hidden="true" />
       </button>
       <Wordmark />
+      <OrganizationSwitcher />
       <BranchPicker />
 
       <div className="flex min-w-0 flex-1 justify-center px-2">

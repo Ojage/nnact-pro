@@ -1,7 +1,8 @@
 import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import { loadingStore } from "@/lib/loadingStore";
 import { createResilientFetch } from "@/lib/resilience";
-import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
+import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MembershipOption, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OrganizationChoice, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
+export type { MembershipOption, OrganizationChoice } from "./api.types";
 export type { BranchAccessDTO, BranchRecordDTO, BusinessSettingsDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, Estimate, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, LoginResult, MessageLogDTO, OrgSettingsDTO, OtpRequestResult, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, SmsSettingsDTO, SmsSettingsRow, SmsTestResultDTO, StoredDocumentDTO } from "./api.types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
@@ -103,14 +104,38 @@ export async function changePassword(currentPassword: string, newPassword: strin
   });
 }
 
-export async function login(email: string, password: string): Promise<LoginResult> {
+export function isOrganizationChoice(value: unknown): value is OrganizationChoice {
+  return Boolean(value && typeof value === "object" && (value as { organizationRequired?: unknown }).organizationRequired === true);
+}
+
+/** Finishes a sign-in by choosing one of the person's organizations. */
+export async function selectOrganization(selectionToken: string, membershipId: string): Promise<LoginResult> {
+  return request("/api/auth/select-organization", {
+    method: "POST",
+    body: JSON.stringify({ selectionToken, membershipId }),
+  });
+}
+
+export async function listMemberships(): Promise<{ memberships: MembershipOption[] }> {
+  return request("/api/auth/memberships");
+}
+
+/** Moves this session to another organization the person belongs to. */
+export async function switchOrganization(membershipId: string): Promise<LoginResult> {
+  return request("/api/auth/switch-organization", {
+    method: "POST",
+    body: JSON.stringify({ membershipId }),
+  });
+}
+
+export async function login(email: string, password: string): Promise<LoginResult | OrganizationChoice> {
   return request("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
 }
 
-export async function loginWithPhone(phone: string, password: string): Promise<LoginResult> {
+export async function loginWithPhone(phone: string, password: string): Promise<LoginResult | OrganizationChoice> {
   return request("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ phone, password }),
@@ -124,7 +149,7 @@ export async function requestOtp(phone: string): Promise<OtpRequestResult> {
   });
 }
 
-export async function verifyOtp(phone: string, code: string): Promise<LoginResult> {
+export async function verifyOtp(phone: string, code: string): Promise<LoginResult | OrganizationChoice> {
   return request("/api/auth/otp/verify", {
     method: "POST",
     body: JSON.stringify({ phone, code }),

@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle } from "lucide-react";
-import { login, loginWithPhone, requestOtp, verifyOtp } from "@/lib/api";
+import { isOrganizationChoice, login, loginWithPhone, requestOtp, selectOrganization, verifyOtp } from "@/lib/api";
+import type { OrganizationChoice } from "@/lib/api";
+import { OrganizationPicker } from "@/components/auth/organization-picker";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
@@ -37,6 +39,7 @@ export default function LoginPage() {
   const [verifying, setVerifying] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [choice, setChoice] = useState<OrganizationChoice | null>(null);
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
   const isPhoneValid = isValidCameroonMobile(phone);
@@ -119,7 +122,11 @@ export default function LoginPage() {
     setVerifying(true);
     setError(null);
     try {
-      await verifyOtp(requestedPhone, code);
+      const result = await verifyOtp(requestedPhone, code);
+      if (isOrganizationChoice(result)) {
+        setChoice(result);
+        return;
+      }
       router.replace("/");
       router.refresh();
     } catch (err) {
@@ -142,10 +149,10 @@ export default function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      if (email.includes("@")) {
-        await login(email.trim(), password);
-      } else {
-        await loginWithPhone(email.trim(), password);
+      const result = email.includes("@") ? await login(email.trim(), password) : await loginWithPhone(email.trim(), password);
+      if (isOrganizationChoice(result)) {
+        setChoice(result);
+        return;
       }
       router.replace("/");
       router.refresh();
@@ -154,6 +161,33 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (choice) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface-100 p-4">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <BrandMark size="lg" showSubtitle={false} className="mb-2" />
+            <CardTitle>Choose an organization</CardTitle>
+            <CardDescription>You belong to several organizations. Choose where to work now; you can switch later from the top bar.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <OrganizationPicker
+              memberships={choice.memberships}
+              onChoose={async (membershipId) => {
+                await selectOrganization(choice.selectionToken, membershipId);
+                router.replace("/");
+                router.refresh();
+              }}
+            />
+            <Button type="button" variant="ghost" className="mt-4 w-full" onClick={() => setChoice(null)}>
+              Back to sign in
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (
