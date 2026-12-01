@@ -6,6 +6,6 @@ export interface MyBranchesDTO {
   requestedBranchId: string | null;
   /** The branch this session works in. With one branch, it is that branch. */
   activeBranchId: string | null;
-  /** Adding branches arrives with branch-scoped data; until then it is off. */
-  canAddBranch: false;
+  /** Owners add and manage branches. */
+  canAddBranch: boolean;
 }

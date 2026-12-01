@@ -8,6 +8,8 @@ import { hashPassword } from "../../../../platform/auth/credentials.js";
 import { normalizePhone } from "../../../communications/index.js";
 import { resolveOrgId } from "../../../../platform/tenancy/org-context.js";
 import { verifiedClaims } from "../../../../platform/auth/authorization.js";
+import { recordAudit } from "../../../../platform/audit/audit-log.js";
+import { forgetSandboxSessions } from "../../../../platform/environment/session-guard.js";
 import { guardTeamChange, guardTeamCreate, type TeamChange, type UserRole } from "../../domain/team-safeguards.js";
 import { saveUserAvatar, deleteUserAvatar } from "../../../jobs/index.js";
 import type { JwtClaims } from "../../../../platform/auth/credentials.js";
@@ -170,6 +172,17 @@ export async function userRoutes(app: FastifyInstance) {
         );
       }
       await tx.update(users).set({ branchAccess }).where(and(eq(users.id, id), eq(users.orgId, claims.orgId)));
+      await recordAudit(
+        {
+          orgId: claims.orgId,
+          actorUserId: claims.userId,
+          action: "user.branch_access_changed",
+          targetType: "user",
+          targetId: id,
+          details: { branchAccess, branches: allowedBranches.map((branch) => branch.publicId) },
+        },
+        tx,
+      );
       return {
         status: 200 as const,
         body: {
@@ -348,6 +361,8 @@ export async function userRoutes(app: FastifyInstance) {
       return { status: 200 as const, body: toUserDto(row) };
     });
 
+    // Role or active changes take effect on the very next request.
+    forgetSandboxSessions();
     return reply.code(result.status).send(result.body);
   });
 
@@ -392,6 +407,7 @@ export async function userRoutes(app: FastifyInstance) {
       return { status: 204 as const, body: undefined };
     });
 
+    forgetSandboxSessions();
     if (result.status === 204) return reply.code(204).send();
     return reply.code(result.status).send(result.body);
   });
