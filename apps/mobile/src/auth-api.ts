@@ -159,6 +159,7 @@ async function toStoredSession(payload: StaffAuthResponseDTO & { orgId: string }
     refreshToken: payload.refreshToken,
     user: { ...payload.user, mustChangePassword },
     orgId: payload.orgId,
+    environment: (payload as { environment?: unknown }).environment === "sandbox" ? "sandbox" : "production",
     ...(branchPublicId ? { branchPublicId } : {}),
   };
 }

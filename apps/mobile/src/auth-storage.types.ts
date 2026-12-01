@@ -6,4 +6,6 @@ export interface StoredStaffSession {
   user: StaffAuthResponseDTO["user"];
   orgId: string;
   branchPublicId?: string;
+  /** Production or the sandbox, as the server minted this session. */
+  environment?: "production" | "sandbox";
 }
