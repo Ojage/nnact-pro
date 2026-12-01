@@ -5,13 +5,13 @@
 // the supervisor or Claude Code exits.
 import { spawn } from "node:child_process";
 import { renameSync, writeFileSync } from "node:fs";
-import { readEnvFile, requireService, type ServicesConfig } from "./config.ts.js";
-import { RotatingLog } from "./logfile.ts.js";
-import { logFile, runFile, type Paths } from "./paths.ts.js";
-import { procStartTime } from "./proc.ts.js";
-import { LineRedactor, Redactor } from "./redact.ts.js";
-import type { RunRecord } from "./runner.types.js";
-export type { RunRecord } from "./runner.types.js";
+import { readEnvFile, requireService, type ServicesConfig } from "./config.ts";
+import { RotatingLog } from "./logfile.ts";
+import { logFile, runFile, type Paths } from "./paths.ts";
+import { procStartTime } from "./proc.ts";
+import { LineRedactor, Redactor } from "./redact.ts";
+import type { RunRecord } from "./runner.types.ts";
+export type { RunRecord } from "./runner.types.ts";
 
 export function writeRunRecord(paths: Paths, record: RunRecord): void {
   const target = runFile(paths, record.name);

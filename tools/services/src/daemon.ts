@@ -4,13 +4,13 @@
 // accepted, and nothing from a request is ever run.
 import { appendFileSync, chmodSync, closeSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
 import { createServer, type Socket } from "node:net";
-import { ConfigError, loadConfig } from "./config.ts.js";
-import { ensureDirs, type Paths } from "./paths.ts.js";
-import { ownership, procStartTime } from "./proc.ts.js";
-import { Supervisor } from "./supervisor.ts.js";
-import { ping } from "./client.ts.js";
-import type { LockRecord, Op } from "./daemon.types.js";
-export type { Op } from "./daemon.types.js";
+import { ConfigError, loadConfig } from "./config.ts";
+import { ensureDirs, type Paths } from "./paths.ts";
+import { ownership, procStartTime } from "./proc.ts";
+import { Supervisor } from "./supervisor.ts";
+import { ping } from "./client.ts";
+import type { LockRecord, Op } from "./daemon.types.ts";
+export type { Op } from "./daemon.types.ts";
 
 export const OPS = ["ping", "status", "start", "stop", "restart", "stop-all", "shutdown"] as const;
 const MAX_REQUEST_BYTES = 4_096;

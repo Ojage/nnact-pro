@@ -4,12 +4,12 @@
 // manage services another instance started.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { requireService, type ServiceDefinition, type ServicesConfig } from "./config.ts.js";
-import { CLI_ENTRY, runFile, type Paths } from "./paths.ts.js";
-import { groupAlive, isPortOpen, ownership, portHolder, procGroup, signalGroup, sleep, waitForGroupExit } from "./proc.ts.js";
-import type { RunRecord } from "./runner.ts.js";
-import type { ActionResult, ServiceStatus } from "./supervisor.types.js";
-export type { ActionResult, ServiceState, ServiceStatus } from "./supervisor.types.js";
+import { requireService, type ServiceDefinition, type ServicesConfig } from "./config.ts";
+import { CLI_ENTRY, runFile, type Paths } from "./paths.ts";
+import { groupAlive, isPortOpen, ownership, portHolder, procGroup, signalGroup, sleep, waitForGroupExit } from "./proc.ts";
+import type { RunRecord } from "./runner.ts";
+import type { ActionResult, ServiceStatus } from "./supervisor.types.ts";
+export type { ActionResult, ServiceState, ServiceStatus } from "./supervisor.types.ts";
 
 /** Dev servers can take a while to compile before they answer. */
 export const START_GRACE_MS = 90_000;

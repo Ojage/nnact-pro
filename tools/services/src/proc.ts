@@ -4,8 +4,8 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { connect } from "node:net";
-import type { OwnedProcess, Ownership, PortHolder } from "./proc.types.js";
-export type { OwnedProcess, Ownership, PortHolder } from "./proc.types.js";
+import type { OwnedProcess, Ownership, PortHolder } from "./proc.types.ts";
+export type { OwnedProcess, Ownership, PortHolder } from "./proc.types.ts";
 
 /** Field 22 of /proc/<pid>/stat (start time in clock ticks), or null if gone. */
 export function procStartTime(pid: number): string | null {

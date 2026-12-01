@@ -3,8 +3,8 @@
 import { chmodSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Paths } from "./paths.types.js";
-export type { Paths } from "./paths.types.js";
+import type { Paths } from "./paths.types.ts";
+export type { Paths } from "./paths.types.ts";
 
 export const TOOL_DIR = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const DEFAULT_CONFIG = join(TOOL_DIR, "services.json");

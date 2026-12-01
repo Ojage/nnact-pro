@@ -2,8 +2,8 @@
 // supervisor runs comes from anywhere else, and nothing is run through a shell.
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
-import type { Healthcheck, ServiceDefinition, ServicesConfig, StopSignal } from "./config.types.js";
-export type { Healthcheck, ServiceDefinition, ServicesConfig, StopSignal } from "./config.types.js";
+import type { Healthcheck, ServiceDefinition, ServicesConfig, StopSignal } from "./config.types.ts";
+export type { Healthcheck, ServiceDefinition, ServicesConfig, StopSignal } from "./config.types.ts";
 
 export const SERVICE_NAME = /^[a-z][a-z0-9-]{0,31}$/;
 export const STOP_SIGNALS = ["SIGTERM", "SIGINT"] as const;
