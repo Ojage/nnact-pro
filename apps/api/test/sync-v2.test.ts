@@ -71,6 +71,26 @@ async function pullAll(userId: string, role: string, bucket: string, start?: str
   return { changes, cursor: after! };
 }
 
+/**
+ * Pulls until `seen` holds. Changes become visible only once every older
+ * transaction on the server has finished, and other test files run in
+ * parallel against the same database.
+ */
+async function pullUntil(
+  userId: string,
+  role: string,
+  bucket: string,
+  start: string | undefined,
+  seen: (changes: Awaited<ReturnType<typeof pullAll>>["changes"]) => boolean,
+) {
+  let last = await pullAll(userId, role, bucket, start);
+  for (let attempt = 0; attempt < 50 && !seen(last.changes); attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    last = await pullAll(userId, role, bucket, start);
+  }
+  return last;
+}
+
 describe("sync protocol v2", { skip: reachable ? false : "no migrated Postgres in DATABASE_URL" }, () => {
   before(async () => {
     await app.ready();
@@ -238,14 +258,14 @@ describe("sync protocol v2", { skip: reachable ? false : "no migrated Postgres i
     const first = await pullAll(ids.owner, "owner", `branch:${pub.south}`);
     assert.equal(first.changes.length, 0);
     const [job] = await db.insert(jobs).values({ orgId: ORG, branchId: branchIds.south, customerId: ids.customer, title: "South work" }).returning();
-    const next = await pullAll(ids.owner, "owner", `branch:${pub.south}`, first.cursor);
+    const next = await pullUntil(ids.owner, "owner", `branch:${pub.south}`, first.cursor, (changes) => changes.some((c) => c.entityId === job!.id));
     assert.ok(next.changes.some((c) => c.table === "jobs" && c.entityId === job!.id && c.op === "upsert"));
     assert.equal(next.changes.find((c) => c.entityId === job!.id)!.row!.trackingTokenHash, undefined);
     const quiet = await pullAll(ids.owner, "owner", `branch:${pub.south}`, next.cursor);
     assert.equal(quiet.changes.length, 0);
 
     await db.delete(jobs).where(eq(jobs.id, job!.id));
-    const gone = await pullAll(ids.owner, "owner", `branch:${pub.south}`, quiet.cursor);
+    const gone = await pullUntil(ids.owner, "owner", `branch:${pub.south}`, quiet.cursor, (changes) => changes.some((c) => c.entityId === job!.id));
     assert.ok(gone.changes.some((c) => c.entityId === job!.id && c.op === "delete"));
 
     const snapshot = await pullAll(ids.owner, "owner", `branch:${pub.north}`);
@@ -271,16 +291,16 @@ describe("sync protocol v2", { skip: reachable ? false : "no migrated Postgres i
   test("a technician's route follows assignment, including reassignment away", async () => {
     const start = await pullAll(ids.tech2, "technician", `tech:${ids.tech2}`);
     const [job] = await db.insert(jobs).values({ orgId: ORG, branchId: branchIds.main, customerId: ids.customer, title: "Route job", status: "scheduled", assignedTo: ids.tech2 }).returning();
-    const assigned = await pullAll(ids.tech2, "technician", `tech:${ids.tech2}`, start.cursor);
+    const assigned = await pullUntil(ids.tech2, "technician", `tech:${ids.tech2}`, start.cursor, (changes) => changes.some((c) => c.entityId === job!.id));
     assert.ok(assigned.changes.some((c) => c.entityId === job!.id && c.op === "upsert"));
     assert.ok(assigned.changes.some((c) => c.table === "customers" && c.entityId === ids.customer));
 
     await db.update(jobs).set({ assignedTo: ids.tech }).where(eq(jobs.id, job!.id));
-    const moved = await pullAll(ids.tech2, "technician", `tech:${ids.tech2}`, assigned.cursor);
+    const moved = await pullUntil(ids.tech2, "technician", `tech:${ids.tech2}`, assigned.cursor, (changes) => changes.some((c) => c.entityId === job!.id));
     const tombstone = moved.changes.find((c) => c.entityId === job!.id);
     assert.equal(tombstone?.op, "delete");
     assert.equal(tombstone?.reason, "out_of_scope");
-    const gained = await pullAll(ids.tech, "technician", `tech:${ids.tech}`);
+    const gained = await pullUntil(ids.tech, "technician", `tech:${ids.tech}`, undefined, (changes) => changes.some((c) => c.entityId === job!.id));
     assert.ok(gained.changes.some((c) => c.entityId === job!.id && c.op === "upsert"));
   });
 
