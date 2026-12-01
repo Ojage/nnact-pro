@@ -884,3 +884,92 @@ html:has(.welcome-page) {
   --console-chart-mark: #b08a12;
   --console-chart-grid: #3c4043;
 }
+
+/* ---------------------------------------------------------------------------
+ * Company sign-up: a quiet, near-white page with one question per screen,
+ * underline-only fields and a pill action (modelled on Firebase's "Create a
+ * project"). Brand yellow appears only on the enabled primary action and the
+ * focused field.
+ * ------------------------------------------------------------------------- */
+:root {
+  --onboard-bg: #fafafa;
+  --onboard-text: #1f1f1f;
+  --onboard-muted: #5f6368;
+  --onboard-line: #dadce0;
+  --onboard-line-focus: #9c7400;
+  --onboard-disabled-bg: #e8eaed;
+  --onboard-disabled-text: #80868b;
+  --onboard-link: #7a5b00;
+  --onboard-error: #b3261e;
+}
+
+.dark {
+  --onboard-bg: #131314;
+  --onboard-text: #e3e3e3;
+  --onboard-muted: #a8acb0;
+  --onboard-line: #5f6368;
+  --onboard-line-focus: #ffd95c;
+  --onboard-disabled-bg: #2d2f31;
+  --onboard-disabled-text: #8e9196;
+  --onboard-link: #ffd95c;
+  --onboard-error: #f2b8b5;
+}
+
+/* Sign-up art panel: a dark rounded rectangle on the far right, with tilted
+ * tiles outlined in brand yellow to orange; one scene per step. Hidden on
+ * screens narrower than 1100px so the form keeps the space. */
+.onboard-art {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .onboard-art {
+    display: block;
+    position: fixed;
+    top: 20px;
+    right: 32px;
+    bottom: 20px;
+    width: 320px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #1c1c1c;
+  }
+}
+
+.onboard-art-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.onboard-tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 3px solid transparent;
+  border-radius: 32%;
+  background:
+    linear-gradient(#232323, #232323) padding-box,
+    linear-gradient(135deg, #ffd400 0%, #ff9f1c 55%, #ff5a1f 100%) border-box;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.03);
+}
+
+.onboard-tile-icon {
+  color: #ffc21a;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .onboard-tile {
+    animation: onboard-tile-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@keyframes onboard-tile-in {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

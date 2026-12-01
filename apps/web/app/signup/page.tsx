@@ -1,128 +1,177 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlertCircle,
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  Check,
-  CheckCircle2,
-  Mail,
-  Phone,
-  ShieldCheck,
-  Sparkles,
-  Wrench,
-} from "lucide-react";
-import {
-  NNACT_PRODUCT,
-  cameroonCarrierLabel,
-  isValidCameroonMobile,
-  normalizePhone,
-  validatePasswordStrength,
-} from "@nnact/shared";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FormSelect } from "@/components/ui/form-select";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { PasswordInput } from "@/components/ui/password-input";
-import { Progress } from "@/components/ui/progress";
-import { SITE_CONFIG } from "@/lib/site-metadata";
-import { ApiError, addCompany, completeRegistration, resendRegistrationCode, startRegistration } from "@/lib/api";
+import { maskPhone, normalizePhone } from "@nnact/shared";
+import {
+  ApiError,
+  addCompany,
+  completeRegistration,
+  resendRegistrationCode,
+  startRegistration,
+  updateBranch,
+} from "@/lib/api";
+import type { RegistrationCompleteResult } from "@/lib/api";
 import { useSessionUser } from "@/lib/use-session-user";
-import type { RegistrationCompleteResult, RegistrationStatusDTO } from "@/lib/api";
-import type { Step } from "./page.types";
+import { SIGNUP_COPY } from "./signup-copy";
+import { StepArt } from "./step-art";
+import {
+  DRAFT_STORAGE_KEY,
+  emptyDraft,
+  firstIncompleteStep,
+  isSignupStep,
+  readDraft,
+  slugPreview,
+  stepsFor,
+  validateStep,
+} from "./signup-flow";
+import type { FieldErrors, SignupDraft, SignupLocale, SignupStep } from "./signup-flow.types";
+import type { FieldProps } from "./page.types";
 
-
-const REGISTRATION_KEY_STORAGE = "nnact.registration-key";
-const RESEND_COOLDOWN_SECONDS = 60;
-const OTP_DIGITS = 6;
-
-const tradeOptions = [
-  "Air conditioning",
-  "Refrigeration",
-  "Electrical",
-  "Solar and energy",
-  "Generators",
-  "Home appliances",
-  "Commercial maintenance",
-  "Automotive AC",
-];
-
-const teamSizeOptions = [
-  { value: "1-5", label: "1–5 people" },
-  { value: "6-20", label: "6–20 people" },
-  { value: "21-50", label: "21–50 people" },
-  { value: "51+", label: "51+ people" },
-];
-
-const wizardSteps = [
-  { id: "account", label: "Your company" },
-  { id: "verify", label: "Verify" },
-] as const;
+const RESEND_SECONDS = 60;
 
 function createRegistrationKey(): string {
   const bytes = new Uint8Array(32);
   crypto.getRandomValues(bytes);
-  return btoa(String.fromCharCode(...bytes))
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function errorMessage(error: unknown): string {
+function apiCode(error: unknown): { code?: string; message?: string; network: boolean } {
   if (error instanceof ApiError) {
     try {
       const body = JSON.parse(error.body) as { error?: string; code?: string };
-      if (body.code === "SIGN_IN_REQUIRED") return "You already have an account with this phone or email. Sign in instead.";
-      if (body.error) return body.error;
+      return { code: body.code, message: body.error, network: false };
     } catch {
-      if (error.status === 429) return "Too many attempts. Wait a minute and try again.";
+      return { network: error.status === 0 };
     }
   }
-  if (error instanceof Error) return error.message;
-  return "Something went wrong. Please try again.";
+  return { network: true };
+}
+
+/** An underline-only field: the large one carries the step's main answer. */
+function Field({ id, label, labelledBy, value, onChange, onBlur, error, size = "small", type = "text", autoComplete, inputMode, placeholder, inputRef, trailing }: FieldProps) {
+  const errorId = `${id}-error`;
+  return (
+    <div className={size === "large" ? "mt-12" : "mt-9"}>
+      <label htmlFor={id} className={labelledBy || size === "large" ? "sr-only" : "block text-sm text-[var(--onboard-muted)]"}>
+        {label}
+      </label>
+      <div className="relative max-w-[600px]">
+        <input
+          ref={inputRef}
+          id={id}
+          type={type}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
+          autoComplete={autoComplete}
+          inputMode={inputMode}
+          placeholder={placeholder}
+          aria-labelledby={labelledBy}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          className={[
+            "w-full rounded-none border-0 border-b bg-transparent px-0 shadow-none text-[var(--onboard-text)] outline-none transition-colors",
+            "placeholder:text-[var(--onboard-disabled-text)] focus:border-b-2 focus:border-[var(--onboard-line-focus)]",
+            error ? "border-[var(--onboard-error)]" : "border-[var(--onboard-line)]",
+            size === "large" ? "pb-2 text-[26px] font-light leading-tight sm:text-[32px]" : "pb-1.5 pt-1 text-lg",
+            trailing ? "pr-20" : "",
+          ].join(" ")}
+        />
+        {trailing ? <div className="absolute bottom-2 right-0">{trailing}</div> : null}
+      </div>
+      {error ? (
+        <p id={errorId} className="mt-2 text-sm text-[var(--onboard-error)]">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 export default function SignupPage() {
   const router = useRouter();
   const { user: signedIn } = useSessionUser();
-  const [signInRequired, setSignInRequired] = useState(false);
-  const [step, setStep] = useState<Step>("account");
-  const [ownerName, setOwnerName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [email, setEmail] = useState("");
+  const headingId = useId();
+  const mainInput = useRef<HTMLInputElement>(null);
+  const [locale, setLocale] = useState<SignupLocale>("en");
+  const copy = SIGNUP_COPY[locale];
+  const [draft, setDraft] = useState<SignupDraft>(emptyDraft);
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [businessName, setBusinessName] = useState("");
-  const [city, setCity] = useState("");
-  const [region, setRegion] = useState("");
-  const [address, setAddress] = useState("");
-  const [teamSize, setTeamSize] = useState("1-5");
-  const [trades, setTrades] = useState<string[]>([]);
-  const [registrationKey, setRegistrationKey] = useState("");
-  const [status, setStatus] = useState<RegistrationStatusDTO | null>(null);
-  const [completed, setCompleted] = useState<RegistrationCompleteResult | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [step, setStep] = useState<SignupStep>("account");
+  const [ready, setReady] = useState(false);
+  const [touched, setTouched] = useState(false);
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [resendIn, setResendIn] = useState(0);
+  const [status, setStatus] = useState<"idle" | "creating" | "error">("idle");
+  const [message, setMessage] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+  const [maskedTarget, setMaskedTarget] = useState("");
   const [devCode, setDevCode] = useState<string | null>(null);
-  const codeRef = useRef<HTMLInputElement>(null);
+  const [resendIn, setResendIn] = useState(0);
+  const [done, setDone] = useState<RegistrationCompleteResult | null>(null);
 
-  const phoneValid = isValidCameroonMobile(phone);
-  const stepIndex = step === "account" ? 0 : 1;
-  const progress = step === "done" ? 100 : step === "verify" ? 70 : 25;
+  const steps = useMemo(() => stepsFor(Boolean(signedIn)), [signedIn]);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const position = Math.max(0, steps.indexOf(step));
+  const errors: FieldErrors = useMemo(() => validateStep(step, draft, password, copy), [step, draft, password, copy]);
+  const valid = Object.keys(errors).length === 0;
+  // Errors appear quietly once a field was left, or after an attempt to go on.
+  const [blurred, setBlurred] = useState<Set<string>>(() => new Set());
+  const shown: FieldErrors = Object.fromEntries(
+    Object.entries(errors).filter(([field]) => touched || blurred.has(field)),
+  );
+  const leave = (field: string) => () => setBlurred((current) => (current.has(field) ? current : new Set(current).add(field)));
+
+  // Restore the draft (never the password) and the step from the URL.
+  useEffect(() => {
+    try {
+      setDraft(readDraft(window.sessionStorage.getItem(DRAFT_STORAGE_KEY)));
+    } catch {
+      setDraft(emptyDraft());
+    }
+    if (navigator.language.toLowerCase().startsWith("fr")) setLocale("fr");
+    setReady(true);
+  }, []);
 
   useEffect(() => {
-    const saved = window.sessionStorage.getItem(REGISTRATION_KEY_STORAGE);
-    if (saved) setRegistrationKey(saved);
-  }, []);
+    if (!ready) return;
+    try {
+      window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
+    } catch {
+      /* private mode: the flow still works, it just won't survive a refresh */
+    }
+  }, [draft, ready]);
+
+  const syncFromUrl = useCallback(() => {
+    const requested = new URLSearchParams(window.location.search).get("step");
+    const wanted: SignupStep = isSignupStep(requested) && steps.includes(requested) ? requested : steps[0]!;
+    // Never land past the first unanswered step (for example after a refresh, which forgets the password).
+    const limit = firstIncompleteStep(steps, draftRef.current, copy);
+    const next = steps.indexOf(wanted) > steps.indexOf(limit) ? limit : wanted;
+    setStep(next);
+    setTouched(false);
+    if (next !== requested) window.history.replaceState(null, "", `?step=${next}`);
+  }, [steps, copy]);
+
+  useEffect(() => {
+    if (!ready) return;
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+    // Re-run only when readiness or the signed-in state changes, not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, steps]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => mainInput.current?.focus(), 60);
+    return () => clearTimeout(timer);
+  }, [step, ready, draft.awaitingCode]);
 
   useEffect(() => {
     if (resendIn <= 0) return;
@@ -130,645 +179,325 @@ export default function SignupPage() {
     return () => clearTimeout(timer);
   }, [resendIn]);
 
-  useEffect(() => {
-    if (step !== "verify") return;
-    const timer = setTimeout(() => codeRef.current?.focus(), 160);
-    return () => clearTimeout(timer);
-  }, [step]);
-
-  function toggleTrade(trade: string) {
-    setTrades((current) => (current.includes(trade) ? current.filter((item) => item !== trade) : [...current, trade]));
+  function update<K extends keyof SignupDraft>(key: K, value: SignupDraft[K]) {
+    setDraft((current) => ({ ...current, [key]: value }));
   }
 
-  /** Checks the owner's details; returns false after showing the problem. */
-  function accountValid(): boolean {
-
-    if (ownerName.trim().length < 2) {
-      setError("Enter your full name.");
-      return false;
-    }
-    if (!phoneValid) {
-      setError("Enter a valid MTN, Orange, or Camtel number.");
-      return false;
-    }
-    if (email.trim() && !email.includes("@")) {
-      setError("Enter a valid email address, or leave it blank.");
-      return false;
-    }
-    const passwordError = validatePasswordStrength(password);
-    if (passwordError) {
-      setError(passwordError);
-      return false;
-    }
-    if (password !== confirmPassword) {
-      setError("The passwords do not match.");
-      return false;
-    }
-
-    return true;
+  function go(next: SignupStep) {
+    window.history.pushState(null, "", `?step=${next}`);
+    setStep(next);
+    setTouched(false);
+    setBlurred(new Set());
+    setMessage(null);
   }
 
-  async function finishRegistration(key: string, verificationCode?: string) {
-    const result = await completeRegistration(key, verificationCode);
-    setCompleted(result);
-    setStatus(null);
-    setStep("done");
-    window.sessionStorage.removeItem(REGISTRATION_KEY_STORAGE);
-  }
-
-  async function submitCompany(event: React.FormEvent) {
+  function onContinue(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
-    setSignInRequired(false);
-    if (!signedIn && !accountValid()) return;
+    setTouched(true);
+    if (!valid) return;
+    const next = steps[position + 1];
+    if (next) go(next);
+  }
 
-    if (businessName.trim().length < 2) {
-      setError("Enter your company name.");
+  function onClose() {
+    const entered = Boolean(draft.ownerName || draft.phone || draft.businessName || password);
+    if (entered && !window.confirm(copy.confirmLeave)) return;
+    router.push("/login");
+  }
+
+  async function finish(result: RegistrationCompleteResult) {
+    // The Main Branch is created with the company; apply the name and town chosen here.
+    const name = draft.branchName.trim();
+    const town = draft.town.trim();
+    if ((name && name !== result.branch.name) || town) {
+      await updateBranch(result.branch.publicId, { ...(name && name !== result.branch.name ? { name } : {}), ...(town ? { city: town } : {}) }).catch(() => undefined);
+    }
+    try {
+      window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      /* nothing to clear */
+    }
+    setDone(result);
+  }
+
+  function fail(error: unknown) {
+    const info = apiCode(error);
+    setStatus("error");
+    setNeedsSignIn(info.code === "SIGN_IN_REQUIRED");
+    setMessage(info.code === "SIGN_IN_REQUIRED" ? copy.errors.accountExists : info.network ? copy.errors.network : (info.message ?? copy.errors.network));
+  }
+
+  async function onCreate(event: React.FormEvent) {
+    event.preventDefault();
+    if (status === "creating") return;
+    setMessage(null);
+    setNeedsSignIn(false);
+    if (!signedIn && validateStep("account", draft, password, copy).password) {
+      setStatus("error");
+      setMessage(copy.review.passwordAgain);
       return;
     }
-
-    setBusy(true);
+    setStatus("creating");
+    const registrationKey = draft.registrationKey || createRegistrationKey();
+    if (!draft.registrationKey) update("registrationKey", registrationKey);
+    const businessInfo = {
+      city: draft.town.trim() || undefined,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    };
     try {
-      const key = registrationKey || createRegistrationKey();
-      if (!registrationKey) {
-        setRegistrationKey(key);
-        window.sessionStorage.setItem(REGISTRATION_KEY_STORAGE, key);
-      }
-
-      const businessInfo = {
-        city: city.trim() || undefined,
-        region: region.trim() || undefined,
-        address: address.trim() || undefined,
-        trades: trades.length ? trades : undefined,
-        teamSize,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      };
       if (signedIn) {
-        // One person, many companies: the new company joins the signed-in account.
-        setCompleted(await addCompany({ registrationKey: key, businessName: businessName.trim(), locale: "en", businessInfo }));
-        setStep("done");
-        window.sessionStorage.removeItem(REGISTRATION_KEY_STORAGE);
+        await finish(await addCompany({ registrationKey, businessName: draft.businessName.trim(), locale, businessInfo }));
         return;
       }
-
-      const result = await startRegistration({
-        registrationKey: key,
-        businessName: businessName.trim(),
-        ownerName: ownerName.trim(),
-        phone: normalizePhone(phone),
-        email: email.trim() || undefined,
+      if (draft.awaitingCode) {
+        if (!/^\d{6}$/.test(code)) {
+          setStatus("error");
+          setMessage(copy.errors.code);
+          return;
+        }
+        await finish(await completeRegistration(registrationKey, code));
+        return;
+      }
+      const started = await startRegistration({
+        registrationKey,
+        businessName: draft.businessName.trim(),
+        ownerName: draft.ownerName.trim(),
+        phone: normalizePhone(draft.phone),
+        email: draft.email.trim() || undefined,
         password,
-        locale: "en",
+        locale,
         businessInfo,
       });
-
-      setStatus(result);
-      setDevCode(result.devCode ?? null);
-
-      if (result.status === "completed" || result.channel === "none") {
-        await finishRegistration(key);
+      if (started.status === "completed" || started.channel === "none") {
+        await finish(await completeRegistration(registrationKey));
         return;
       }
-
-      if (result.delivery === "failed") {
-        setError("Your company details are saved, but the verification code could not be sent. Try resending below.");
-      }
-
-      setStep("verify");
-    } catch (err) {
-      setSignInRequired(err instanceof ApiError && err.body.includes("SIGN_IN_REQUIRED"));
-      setError(errorMessage(err));
-    } finally {
-      setBusy(false);
+      setMaskedTarget(started.maskedTarget ?? maskPhone(normalizePhone(draft.phone)));
+      setDevCode(started.devCode ?? null);
+      setResendIn(RESEND_SECONDS);
+      update("awaitingCode", true);
+      setStatus("idle");
+    } catch (error) {
+      fail(error);
     }
   }
 
-  async function submitCode(event: React.FormEvent) {
-    event.preventDefault();
-    setError(null);
-
-    if (!registrationKey) {
-      setError("Start again — we lost the registration key.");
-      setStep("account");
-      return;
-    }
-    if (code.length !== OTP_DIGITS) {
-      setError("Enter the 6-digit code.");
-      return;
-    }
-
-    setBusy(true);
+  async function onResend() {
+    if (resendIn > 0 || !draft.registrationKey) return;
     try {
-      await finishRegistration(registrationKey, code);
-    } catch (err) {
-      setError(errorMessage(err));
-      setCode("");
-      codeRef.current?.focus();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function resendCode() {
-    if (!registrationKey || resendIn > 0) return;
-    setError(null);
-    setResending(true);
-    try {
-      const result = await resendRegistrationCode(registrationKey);
-      setStatus(result);
+      const result = await resendRegistrationCode(draft.registrationKey);
       setDevCode(result.devCode ?? null);
-      setResendIn(RESEND_COOLDOWN_SECONDS);
-
-      if (result.status === "completed" || result.channel === "none") {
-        await finishRegistration(registrationKey);
-        return;
-      }
-      if (result.delivery === "failed") {
-        setError("The code could not be sent. Wait a minute, then try again.");
-      }
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setResending(false);
+      setResendIn(RESEND_SECONDS);
+    } catch (error) {
+      fail(error);
     }
   }
 
-  function openWorkspace(path: string) {
-    router.push(path);
-    router.refresh();
-  }
+  const footerLink = (
+    <p className="text-sm text-[var(--onboard-text)]">
+      {copy.haveAccount}
+      <br />
+      <Link href="/login?next=/signup" className="text-[var(--onboard-link)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--onboard-line-focus)]">
+        {copy.signIn}
+      </Link>
+    </p>
+  );
+
+  const pill = (label: string, enabled: boolean, busy = false) => (
+    <Button type="submit" size="lg" disabled={!enabled} loading={busy} className="w-full sm:w-auto sm:min-w-44">
+      {label}
+    </Button>
+  );
+
+  const footer = (primary: React.ReactNode) => (
+    <div className="mt-14 flex max-w-[696px] flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="hidden sm:block">{footerLink}</div>
+      <div className="flex flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:gap-6">
+        {position > 0 && !done ? (
+          <Button type="button" variant="ghost" size="lg" onClick={() => window.history.back()}>
+            {copy.back}
+          </Button>
+        ) : null}
+        {primary}
+      </div>
+      <div className="sm:hidden">{footerLink}</div>
+    </div>
+  );
+
+  const heading = (text: string) => (
+    <h1 id={headingId} className="max-w-[600px] text-[26px] font-normal leading-[1.3] tracking-[-0.01em] text-[var(--onboard-text)] sm:text-[34px]">
+      {text}
+    </h1>
+  );
+
+  const summaryRow = (label: string, value: string, target: SignupStep) => (
+    <div className="flex items-start justify-between gap-6 border-b border-[var(--onboard-line)] py-5">
+      <div className="min-w-0">
+        <p className="text-sm text-[var(--onboard-muted)]">{label}</p>
+        <p className="mt-1 break-words text-lg text-[var(--onboard-text)]">{value}</p>
+      </div>
+      <button type="button" onClick={() => go(target)} className="shrink-0 text-sm text-[var(--onboard-link)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--onboard-line-focus)]">
+        {copy.review.edit}
+      </button>
+    </div>
+  );
 
   return (
-    <main className="min-h-screen bg-[#f7f6f2] text-[#151515]">
-      <div className="grid min-h-screen lg:grid-cols-[.92fr_1.08fr]">
-        <aside className="relative hidden overflow-hidden bg-[#080a0f] p-10 text-white lg:flex lg:flex-col">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(255,212,0,0.2),transparent_30%),radial-gradient(circle_at_80%_78%,rgba(142,232,196,0.12),transparent_28%)]" />
-          <Link href="/product" className="relative z-10 flex items-center gap-3 text-white no-underline">
-            <Image
-              src={SITE_CONFIG.productLogoPath}
-              alt={NNACT_PRODUCT.name}
-              width={42}
-              height={42}
-              priority
-              className="size-10 rounded-xl object-contain"
+    <main lang={locale} className="min-h-[100dvh] bg-[var(--onboard-bg)] text-[var(--onboard-text)]">
+      <StepArt scene={done ? "done" : step} />
+      <header className="flex items-start gap-3 px-4 pt-6 sm:gap-5 sm:px-[84px] sm:pt-[70px]">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={copy.close}
+          className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full text-[var(--onboard-muted)] hover:bg-[var(--onboard-disabled-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--onboard-line-focus)]"
+        >
+          <X className="size-6" aria-hidden="true" />
+        </button>
+        <div className="min-w-0 flex-1">
+          <p className="text-[22px] leading-9 text-[var(--onboard-text)]">{copy.title}</p>
+          <p className="flex items-center gap-2 text-xs text-[var(--onboard-muted)]">
+            {!done ? <span>{copy.stepOf(position + 1, steps.length)}</span> : null}
+            {!done ? <span aria-hidden="true">·</span> : null}
+            <button
+              type="button"
+              lang={locale === "en" ? "fr" : "en"}
+              onClick={() => setLocale(locale === "en" ? "fr" : "en")}
+              className="rounded text-[var(--onboard-link)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--onboard-line-focus)]"
+            >
+              {copy.language}
+            </button>
+          </p>
+        </div>
+
+      </header>
+
+      <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-14 sm:ml-[132px] sm:mr-6 sm:px-0 sm:pt-[110px]">
+        {!ready ? null : done ? (
+          <section aria-labelledby={headingId}>
+            {heading(copy.done.heading)}
+            <p className="mt-6 max-w-[560px] text-lg text-[var(--onboard-muted)]">{copy.done.body}</p>
+            <div className="mt-14">
+              <Button
+                type="button"
+                size="lg"
+                className="w-full sm:w-auto sm:min-w-44"
+                onClick={() => {
+                  router.push("/");
+                  router.refresh();
+                }}
+              >
+                {copy.done.open}
+              </Button>
+            </div>
+          </section>
+        ) : step === "account" ? (
+          <form onSubmit={onContinue} noValidate aria-labelledby={headingId}>
+            {heading(copy.account.heading)}
+            <Field id="signup-name" onBlur={leave("ownerName")} label={copy.account.name} placeholder={copy.account.name} size="large" value={draft.ownerName} onChange={(value) => update("ownerName", value)} autoComplete="name" error={shown.ownerName} inputRef={mainInput} />
+            <Field id="signup-phone" onBlur={leave("phone")} label={copy.account.phone} type="tel" inputMode="tel" value={draft.phone} onChange={(value) => update("phone", value)} autoComplete="tel" error={shown.phone} />
+            <Field id="signup-email" onBlur={leave("email")} label={copy.account.email} type="email" inputMode="email" value={draft.email} onChange={(value) => update("email", value)} autoComplete="email" error={shown.email} />
+            <Field
+              id="signup-password" onBlur={leave("password")}
+              label={copy.account.password}
+              type={showPassword ? "text" : "password"}
+              value={password}
+              onChange={setPassword}
+              autoComplete="new-password"
+              error={shown.password}
+              trailing={
+                <button type="button" onClick={() => setShowPassword((value) => !value)} className="text-sm text-[var(--onboard-link)] focus-visible:outline-2 focus-visible:outline-[var(--onboard-line-focus)]">
+                  {showPassword ? copy.account.hide : copy.account.show}
+                </button>
+              }
             />
-            <span className="text-base font-black tracking-[-0.03em]">{NNACT_PRODUCT.name}</span>
-          </Link>
-
-          <div className="relative z-10 my-auto max-w-md py-20">
-            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-[#ffd400]">Create your workspace</p>
-            <h1 className="mt-5 text-4xl font-black leading-[1.02] tracking-[-0.055em] xl:text-5xl">
-              A company, a Main Branch, and a clear place to start.
-            </h1>
-            <p className="mt-5 text-base leading-7 text-white/55">
-              Set up your account once. Then invite the team, add your services, and run the first job from the same
-              workspace.
+            <p className="mt-3 text-sm text-[var(--onboard-muted)]">{copy.account.emailHint}</p>
+            {footer(pill(copy.continue, valid))}
+          </form>
+        ) : step === "company" ? (
+          <form onSubmit={onContinue} noValidate aria-labelledby={headingId}>
+            {heading(copy.company.heading)}
+            <Field id="signup-company" onBlur={leave("businessName")} label={copy.company.heading} labelledBy={headingId} placeholder={copy.company.placeholder} size="large" value={draft.businessName} onChange={(value) => update("businessName", value)} autoComplete="organization" error={shown.businessName} inputRef={mainInput} />
+            <p className="mt-9">
+              <span className="sr-only">{copy.company.idLabel}: </span>
+              <span className="inline-block rounded-full border border-[var(--onboard-line)] px-3 py-1 text-xs text-[var(--onboard-muted)]">
+                {slugPreview(draft.businessName) || "your-company"}
+              </span>
             </p>
-
-            <div className="mt-10 grid gap-3">
-              {[
-                { icon: ShieldCheck, title: "Your account", copy: "Name, phone, and a strong password." },
-                { icon: Building2, title: "Your company", copy: "Business name and the Main Branch details." },
-                { icon: Sparkles, title: "Your workspace", copy: "Guided setup for services, hours, team, and more." },
-              ].map((item, index) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="flex gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#ffd400]/15 text-[#ffd400]">
-                      <Icon className="size-4" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-black">
-                        {String(index + 1).padStart(2, "0")} · {item.title}
-                      </p>
-                      <p className="mt-1 text-xs leading-5 text-white/40">{item.copy}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="relative z-10 flex items-center gap-3 text-xs text-white/35">
-            <Wrench className="size-4 text-[#ffd400]" aria-hidden="true" />
-            Built for HVAC, refrigeration, electrical, solar, and maintenance teams.
-          </div>
-        </aside>
-
-        <section className="flex min-h-screen items-start justify-center px-4 py-8 sm:px-8 lg:items-center lg:py-12">
-          <div className="w-full max-w-[560px]">
-            <div className="mb-6 flex items-center justify-between lg:hidden">
-              <Link href="/product" className="flex items-center gap-2 text-[#151515] no-underline">
-                <Image
-                  src={SITE_CONFIG.productLogoPath}
-                  alt={NNACT_PRODUCT.name}
-                  width={32}
-                  height={32}
-                  priority
-                  className="size-8 rounded-lg object-contain"
+            {footer(pill(copy.continue, valid))}
+          </form>
+        ) : step === "branch" ? (
+          <form onSubmit={onContinue} noValidate aria-labelledby={headingId}>
+            {heading(copy.branch.heading)}
+            <p className="mt-4 text-base text-[var(--onboard-muted)]">{copy.branch.intro}</p>
+            <Field id="signup-branch" onBlur={leave("branchName")} label={copy.branch.name} size="large" value={draft.branchName} onChange={(value) => update("branchName", value)} error={shown.branchName} inputRef={mainInput} />
+            <p className="mt-4">
+              <span className="inline-block rounded-full border border-[var(--onboard-line)] px-3 py-1 text-xs text-[var(--onboard-muted)]">
+                {slugPreview(draft.branchName) || "main-branch"}
+              </span>
+            </p>
+            <Field id="signup-town" label={copy.branch.town} value={draft.town} onChange={(value) => update("town", value)} autoComplete="address-level2" />
+            {footer(pill(copy.continue, valid))}
+          </form>
+        ) : (
+          <form onSubmit={onCreate} noValidate aria-labelledby={headingId}>
+            {heading(draft.awaitingCode ? copy.review.codeHeading(maskedTarget || maskPhone(normalizePhone(draft.phone))) : copy.review.heading)}
+            {draft.awaitingCode ? (
+              <>
+                <Field
+                  id="signup-code"
+                  label={copy.review.code}
+                  labelledBy={headingId}
+                  size="large"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="000000"
+                  value={code}
+                  onChange={(value) => setCode(value.replace(/\D/g, "").slice(0, 6))}
+                  inputRef={mainInput}
                 />
-                <span className="text-sm font-black">{NNACT_PRODUCT.name}</span>
-              </Link>
-              <Link href="/login" className="text-sm font-bold text-[#6b6b6b] no-underline hover:text-[#151515]">
-                Sign in
-              </Link>
-            </div>
-
-            <div className="mb-6">
-              <div className="flex items-center justify-between text-[11px] font-black uppercase tracking-[0.14em] text-[#9a9a9a]">
-                {wizardSteps.map((item, index) => (
-                  <span
-                    key={item.id}
-                    className={
-                      step === "done" || index < stepIndex || (index === stepIndex && step !== "verify")
-                        ? "text-[#151515]"
-                        : index === stepIndex
-                          ? "text-[#8a6a00]"
-                          : ""
-                    }
-                  >
-                    {item.label}
-                  </span>
-                ))}
+                {devCode ? <p className="mt-3 text-xs text-[var(--onboard-muted)]">Development code: {devCode}</p> : null}
+                <button type="button" onClick={() => void onResend()} disabled={resendIn > 0} className="mt-6 text-sm text-[var(--onboard-link)] underline underline-offset-2 disabled:text-[var(--onboard-muted)] disabled:no-underline">
+                  {resendIn > 0 ? copy.review.resendIn(resendIn) : copy.review.resend}
+                </button>
+              </>
+            ) : (
+              <div className="mt-10 max-w-[600px]">
+                {signedIn ? (
+                  <p className="border-b border-[var(--onboard-line)] pb-5 text-base text-[var(--onboard-muted)]">{copy.review.signedInAs(signedIn.name)}</p>
+                ) : (
+                  summaryRow(copy.review.owner, [draft.ownerName.trim(), draft.phone.trim(), draft.email.trim()].filter(Boolean).join(" · "), "account")
+                )}
+                {summaryRow(copy.review.company, draft.businessName.trim(), "company")}
+                {summaryRow(copy.review.branch, [draft.branchName.trim(), draft.town.trim()].filter(Boolean).join(" · "), "branch")}
+                {!signedIn && !password ? (
+                  <Field id="signup-password-again" label={copy.account.password} type="password" value={password} onChange={setPassword} autoComplete="new-password" inputRef={mainInput} />
+                ) : null}
               </div>
-              <Progress value={progress} className="mt-3 bg-black/10" />
-            </div>
-
-            <div className="rounded-[24px] border border-black/[0.07] bg-white p-5 shadow-[0_30px_80px_-46px_rgba(0,0,0,0.45)] sm:p-8">
-              {step === "account" ? (
-                <form onSubmit={submitCompany} className="grid gap-5" noValidate>
-                  <StepHeading
-                    eyebrow="Step 1 of 2"
-                    title="Create your company"
-                    copy="One form: you become the owner, and your company and its Main Branch are created together."
-                  />
-
-                  {signedIn ? (
-                    <p className="rounded-xl bg-[#f7f6f2] p-3 text-sm text-[#555]">
-                      Signed in as <strong>{signedIn.name}</strong>. The new company is added to your account, with you as its owner.
-                    </p>
-                  ) : (
-                  <>
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-owner" className="text-xs text-[#6f6f6f]">
-                      Full name
-                    </Label>
-                    <Input
-                      id="signup-owner"
-                      autoComplete="name"
-                      value={ownerName}
-                      onChange={(event) => setOwnerName(event.target.value)}
-                      placeholder="e.g. Njie Emmanuel"
-                      required
-                      className="h-11"
-                    />
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-phone" className="text-xs text-[#6f6f6f]">
-                      Phone number
-                    </Label>
-                    <Input
-                      id="signup-phone"
-                      type="tel"
-                      autoComplete="tel"
-                      value={phone}
-                      onChange={(event) => setPhone(event.target.value)}
-                      placeholder="6XX XX XX XX"
-                      required
-                      className="h-11"
-                    />
-                    <p className="text-xs text-[#8a8a8a]">
-                      {phone.trim()
-                        ? phoneValid
-                          ? `${cameroonCarrierLabel(phone)} · we will text your verification code`
-                          : "Enter a valid MTN, Orange, or Camtel number."
-                        : "We use this number for verification and sign-in."}
-                    </p>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-email" className="text-xs text-[#6f6f6f]">
-                      Email <span className="font-normal text-[#aaa]">optional</span>
-                    </Label>
-                    <Input
-                      id="signup-email"
-                      type="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder="you@company.com"
-                      className="h-11"
-                    />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                      <Label htmlFor="signup-password" className="text-xs text-[#6f6f6f]">
-                        Password
-                      </Label>
-                      <PasswordInput
-                        id="signup-password"
-                        autoComplete="new-password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="12+ characters, letter and number"
-                        required
-                        className="h-11"
-                      />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="signup-confirm" className="text-xs text-[#6f6f6f]">
-                        Confirm password
-                      </Label>
-                      <PasswordInput
-                        id="signup-confirm"
-                        autoComplete="new-password"
-                        value={confirmPassword}
-                        onChange={(event) => setConfirmPassword(event.target.value)}
-                        placeholder="Repeat password"
-                        required
-                        className="h-11"
-                      />
-                    </div>
-                  </div>
-
-                  </>
-                  )}
-
-                  <div className="border-t border-black/[0.07] pt-5">
-                    <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#8a6a00]">Your company · Votre entreprise</p>
-                    <p className="mt-1 text-sm text-[#6f6f6f]">Your Main Branch is created with the company.</p>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-business" className="text-xs text-[#6f6f6f]">
-                      Company name
-                    </Label>
-                    <Input
-                      id="signup-business"
-                      autoComplete="organization"
-                      value={businessName}
-                      onChange={(event) => setBusinessName(event.target.value)}
-                      placeholder="e.g. NNACT Technical Services"
-                      required
-                      className="h-11"
-                    />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div className="grid gap-2">
-                      <Label htmlFor="signup-city" className="text-xs text-[#6f6f6f]">
-                        City
-                      </Label>
-                      <Input
-                        id="signup-city"
-                        autoComplete="address-level2"
-                        value={city}
-                        onChange={(event) => setCity(event.target.value)}
-                        placeholder="Buea"
-                        className="h-11"
-                      />
-                    </div>
-                    <div className="grid gap-2">
-                      <Label htmlFor="signup-region" className="text-xs text-[#6f6f6f]">
-                        Region
-                      </Label>
-                      <Input
-                        id="signup-region"
-                        autoComplete="address-level1"
-                        value={region}
-                        onChange={(event) => setRegion(event.target.value)}
-                        placeholder="Southwest"
-                        className="h-11"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-address" className="text-xs text-[#6f6f6f]">
-                      Business address
-                    </Label>
-                    <Input
-                      id="signup-address"
-                      autoComplete="street-address"
-                      value={address}
-                      onChange={(event) => setAddress(event.target.value)}
-                      placeholder="Street, landmark, or quarter"
-                      className="h-11"
-                    />
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-team" className="text-xs text-[#6f6f6f]">
-                      Team size
-                    </Label>
-                    <FormSelect
-                      id="signup-team"
-                      value={teamSize}
-                      onChange={setTeamSize}
-                      options={teamSizeOptions}
-                      native
-                      className="mt-0 h-11"
-                    />
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label className="text-xs text-[#6f6f6f]">What do you service?</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {tradeOptions.map((trade) => {
-                        const active = trades.includes(trade);
-                        return (
-                          <button
-                            key={trade}
-                            type="button"
-                            onClick={() => toggleTrade(trade)}
-                            aria-pressed={active}
-                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
-                              active
-                                ? "border-[#151515] bg-[#151515] text-white"
-                                : "border-black/10 bg-white text-[#666] hover:border-black/25 hover:text-[#151515]"
-                            }`}
-                          >
-                            {active ? <Check className="size-3" aria-hidden="true" /> : null}
-                            {trade}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {error ? (
-                    <Alert variant="destructive">
-                      <AlertCircle />
-                      <AlertDescription>
-                        {error}
-                        {signInRequired ? (
-                          <>
-                            {" "}
-                            <Link href="/login?next=/signup" className="font-semibold underline">
-                              Sign in, then add your company
-                            </Link>
-                          </>
-                        ) : null}
-                      </AlertDescription>
-                    </Alert>
-                  ) : null}
-
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <Link href="/login?next=/signup" className="text-xs font-semibold text-[#777] no-underline hover:text-[#151515]">
-                      Already have an account? Sign in
+            )}
+            <div role="status" aria-live="polite" className="mt-6 min-h-6 text-sm">
+              {status === "creating" ? <span className="text-[var(--onboard-muted)]">{copy.review.creating}</span> : null}
+              {status === "error" && message ? (
+                <span className="text-[var(--onboard-error)]">
+                  {message}{" "}
+                  {needsSignIn ? (
+                    <Link href="/login?next=/signup" className="text-[var(--onboard-link)] underline underline-offset-2">
+                      {copy.signIn}
                     </Link>
-                    <Button type="submit" size="lg" loading={busy} className="min-w-44">
-                      {busy ? "Creating…" : "Continue"}
-                      {!busy ? <ArrowRight className="size-4" aria-hidden="true" /> : null}
-                    </Button>
-                  </div>
-                </form>
-              ) : null}
-
-              {step === "verify" ? (
-                <form onSubmit={submitCode} className="grid gap-5" noValidate>
-                  <StepHeading
-                    eyebrow="Step 2 of 2"
-                    title="Verify your contact"
-                    copy={`Enter the 6-digit code sent to ${status?.maskedTarget ?? "your phone"}.`}
-                  />
-
-                  <div className="flex items-center gap-3 rounded-2xl border border-black/[0.07] bg-[#f7f6f2] p-4">
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#8a6a00]">
-                      {status?.channel === "email" ? (
-                        <Mail className="size-5" aria-hidden="true" />
-                      ) : (
-                        <Phone className="size-5" aria-hidden="true" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-black">{status?.channel === "email" ? "Check your email" : "Check your messages"}</p>
-                      <p className="mt-0.5 truncate text-xs text-[#777]">{status?.maskedTarget ?? "Your contact"}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-2">
-                    <Label htmlFor="signup-code" className="text-xs text-[#6f6f6f]">
-                      Verification code
-                    </Label>
-                    <Input
-                      ref={codeRef}
-                      id="signup-code"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={OTP_DIGITS}
-                      value={code}
-                      onChange={(event) => setCode(event.target.value.replace(/\D+/g, "").slice(0, OTP_DIGITS))}
-                      placeholder="000000"
-                      className="h-14 text-center text-2xl font-black tracking-[0.42em]"
-                      required
-                    />
-                    {devCode ? (
-                      <p className="rounded-lg border border-[#ffd400]/40 bg-[#ffd400]/10 px-3 py-2 text-xs font-semibold text-[#6f5700]">
-                        Local development code: {devCode}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  {error ? (
-                    <Alert variant="destructive">
-                      <AlertCircle />
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>
                   ) : null}
-
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => void resendCode()}
-                      disabled={resending || resendIn > 0}
-                      className="text-xs font-semibold text-[#777] hover:text-[#151515] disabled:cursor-not-allowed disabled:text-[#b5b5b5]"
-                    >
-                      {resending ? "Sending…" : resendIn > 0 ? `Resend code in ${resendIn}s` : "Resend code"}
-                    </button>
-                    <Button type="submit" size="lg" loading={busy} disabled={code.length !== OTP_DIGITS} className="min-w-44">
-                      {busy ? "Verifying…" : "Create company"}
-                      {!busy ? <CheckCircle2 className="size-4" aria-hidden="true" /> : null}
-                    </Button>
-                  </div>
-                </form>
-              ) : null}
-
-              {step === "done" && completed ? (
-                <div className="grid gap-6">
-                  <div>
-                    <div className="flex size-12 items-center justify-center rounded-2xl bg-[#e8f7ef] text-[#137333]">
-                      <CheckCircle2 className="size-6" aria-hidden="true" />
-                    </div>
-                    <p className="mt-5 text-[11px] font-black uppercase tracking-[0.18em] text-[#8a6a00]">Workspace ready</p>
-                    <h1 className="mt-2 text-3xl font-black leading-[1.05] tracking-[-0.05em]">{completed.org.name}</h1>
-                    <p className="mt-2 text-sm leading-6 text-[#666]">
-                      Your Main Branch, <span className="font-semibold text-[#151515]">{completed.branch.name}</span>, is ready.
-                      Next, finish the setup steps that matter to your business.
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl border border-black/[0.07] bg-[#f7f6f2] p-4">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-black uppercase tracking-[0.14em] text-[#8a6a00]">Onboarding</p>
-                      <p className="text-xs font-bold text-[#666]">
-                        {completed.onboarding.completedCount} / {completed.onboarding.totalCount}
-                      </p>
-                    </div>
-                    <Progress
-                      value={(completed.onboarding.completedCount / Math.max(1, completed.onboarding.totalCount)) * 100}
-                      className="mt-3 bg-black/10"
-                    />
-                    <div className="mt-4 grid gap-2">
-                      {completed.onboarding.steps.slice(0, 4).map((item) => (
-                        <div key={item.id} className="flex items-center gap-2 text-sm">
-                          {item.status === "done" || item.status === "skipped" ? (
-                            <CheckCircle2 className="size-4 shrink-0 text-[#137333]" aria-hidden="true" />
-                          ) : (
-                            <span className="size-4 shrink-0 rounded-full border-2 border-black/15" />
-                          )}
-                          <span className={item.status === "todo" ? "text-[#555]" : "text-[#888] line-through"}>{item.label.en}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-3">
-                    <Button size="lg" onClick={() => openWorkspace("/system")}>
-                      Finish setup
-                      <ArrowRight className="size-4" aria-hidden="true" />
-                    </Button>
-                    <Button size="lg" variant="outline" onClick={() => openWorkspace("/")}>
-                      Go to Today
-                    </Button>
-                  </div>
-                </div>
+                </span>
               ) : null}
             </div>
-
-            <p className="mt-5 text-center text-xs leading-5 text-[#8a8a8a]">
-              Already have an account?{" "}
-              <Link href="/login" className="font-semibold text-[#151515] no-underline hover:underline">
-                Sign in
-              </Link>
-              . Creating a company needs a connection to our server.
-            </p>
-          </div>
-        </section>
+            {footer(
+              pill(
+                status === "creating" ? copy.review.creating : status === "error" && !draft.awaitingCode ? copy.review.retry : draft.awaitingCode ? copy.review.verify : copy.review.create,
+                draft.awaitingCode ? code.length === 6 : true,
+                status === "creating",
+              ),
+            )}
+          </form>
+        )}
       </div>
     </main>
-  );
-}
-
-function StepHeading({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
-  return (
-    <div>
-      <p className="text-[11px] font-black uppercase tracking-[0.18em] text-[#8a6a00]">{eyebrow}</p>
-      <h1 className="mt-2 text-3xl font-black leading-[1.05] tracking-[-0.05em]">{title}</h1>
-      <p className="mt-2 text-sm leading-6 text-[#666]">{copy}</p>
-    </div>
   );
 }

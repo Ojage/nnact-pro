@@ -198,6 +198,14 @@ export async function resendRegistrationCode(registrationKey: string): Promise<R
   }, { branch: false });
 }
 
+/** Renames or locates a branch (owners only). Used right after sign-up for the Main Branch. */
+export async function updateBranch(publicId: string, patch: { name?: string; city?: string | null }): Promise<unknown> {
+  return request(`/api/branches/${encodeURIComponent(publicId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  }, { branch: false });
+}
+
 /** A signed-in person adds a company under their existing account. */
 export async function addCompany(input: {
   registrationKey: string;
