@@ -32,6 +32,7 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   fromDriver: (value: Buffer) => value,
 });
 import type { PortalLinkScope, PricingSnapshot, WalkthroughProgressMap } from "@nnact/shared";
+import { identities } from "./identities.js";
 export type { VerificationCode } from "./schema.types.js";
 
 export const jobStatus = pgEnum("job_status", [
@@ -119,6 +120,8 @@ export const users = pgTable(
     branchAccess: text("branch_access").$type<"all" | "specific">().default("all").notNull(),
     active: boolean("active").default(true).notNull(),
     mustChangePassword: boolean("must_change_password").default(false).notNull(),
+    /** The person (identity) this membership belongs to (migration 0070). */
+    identityId: uuid("identity_id").references(() => identities.id, { onDelete: "restrict" }),
     /** Set only on a sandbox shadow user: the real person it stands for. */
     productionUserId: uuid("production_user_id"),
     /** The environment this person last chose; each person chooses independently. */

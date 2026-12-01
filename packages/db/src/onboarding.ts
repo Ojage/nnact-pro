@@ -3,6 +3,7 @@
 import { sql } from "drizzle-orm";
 import { index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { orgs, userRole, users } from "./schema.js";
+import { identities } from "./identities.js";
 export type { BusinessRegistration, OrganizationOnboarding, StaffInvitation } from "./onboarding.types.js";
 
 export const businessRegistrations = pgTable(
@@ -12,9 +13,11 @@ export const businessRegistrations = pgTable(
     keyHash: text("key_hash").notNull(),
     businessName: text("business_name").notNull(),
     ownerName: text("owner_name").notNull(),
-    phone: text("phone").notNull(),
+    /** Null when a signed-in person adds a company under their existing identity. */
+    phone: text("phone"),
     email: text("email"),
-    passwordHash: text("password_hash").notNull(),
+    passwordHash: text("password_hash"),
+    identityId: uuid("identity_id").references(() => identities.id, { onDelete: "set null" }),
     businessInfo: jsonb("business_info").$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
     locale: text("locale").$type<"en" | "fr">().default("fr").notNull(),
     verificationChannel: text("verification_channel").$type<"phone" | "email" | "none">().notNull(),
