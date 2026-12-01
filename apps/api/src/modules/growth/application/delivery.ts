@@ -11,6 +11,7 @@
 // Resend connection.
 
 import { createTransport } from "nodemailer";
+import { externalEffectsBlocked } from "../../../platform/environment/environment.js";
 import { resolveSmtpConfig } from "../../communications/index.js";
 import { resolveColdTransportConfig, type TransportId } from "../domain/transport-policy.js";
 
@@ -36,6 +37,9 @@ function resolveTransportConfig(
 }
 
 export async function sendGrowthEmail(input: SendGrowthEmailInput): Promise<SendGrowthEmailResult> {
+  if (await externalEffectsBlocked({ kind: "campaign", summary: "Growth email" })) {
+    return { ok: false, error: "campaign sending is disabled in the sandbox" };
+  }
   if (!input.senderIdentity) {
     return { ok: false, error: "no sender identity" };
   }

@@ -1,6 +1,7 @@
 // Minimal fetch helper with timeout for outbound provider calls.
 // Network errors are thrown as normalized errors caller maps to the taxonomy.
 import { errorFromHttpStatus } from "../domain/errors.js";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import type { NormalizedProviderError } from "@nnact/shared";
 import type { HttpResponse } from "./http.types.js";
 export type { HttpResponse } from "./http.types.js";
@@ -10,6 +11,9 @@ export async function providerFetch(
   init: { method?: string; headers?: Record<string, string>; body?: string } = {},
   timeoutMs = 15_000,
 ): Promise<HttpResponse> {
+  if (await externalEffectsBlocked({ kind: "publishing", summary: "Social publishing" })) {
+    throw new Error("publishing is disabled in the sandbox");
+  }
   let timer: NodeJS.Timeout | undefined;
   try {
     const controller = new AbortController();

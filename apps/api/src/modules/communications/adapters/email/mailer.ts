@@ -2,6 +2,7 @@
 // no credentials ever live in the repository. When SMTP is not configured the
 // mailer fails closed: sendEmail resolves null instead of attempting a send.
 import nodemailer, { type Transporter } from "nodemailer";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import type { EmailCategory, EmailMessage, SendResult, SmtpConfig } from "./mailer.types.js";
 export type { EmailAttachment, EmailCategory, EmailMessage, SendResult, SmtpConfig } from "./mailer.types.js";
 
@@ -71,6 +72,9 @@ export async function sendEmail(
   message: EmailMessage,
   injected?: { transport?: Transporter; config?: SmtpConfig | null },
 ): Promise<SendResult | null> {
+  if (await externalEffectsBlocked({ kind: "email", summary: message.subject })) {
+    return { messageId: "sandbox-simulated", accepted: [] };
+  }
   const config = injected?.config === undefined ? resolveSmtpConfig() : injected.config;
   if (!config) return null;
   const transport = injected?.transport ?? createSmtpTransport(config);

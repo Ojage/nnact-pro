@@ -2,6 +2,7 @@
 // revoke links; token routes are anonymous and are authorized by the bearer
 // token itself, which is stored only as a SHA-256 hash.
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import { z } from "zod";
 import { and, desc, eq, sql } from "drizzle-orm";
 import {
@@ -316,6 +317,9 @@ export async function portalRoutes(app: FastifyInstance) {
     if (remaining <= 0) return reply.code(409).send({ error: "invoice has no remaining balance" });
 
     const customerOrigin = resolvePublicCustomerUrl();
+    if (await externalEffectsBlocked({ kind: "payment", summary: "Card checkout" }, active!.link.orgId)) {
+      return reply.code(409).send({ error: "Payments are simulated in the sandbox: record a payment instead.", code: "SANDBOX_SIMULATED" });
+    }
     const Stripe = (await import("stripe")).default;
     const stripe = new Stripe(key);
     const session = await stripe.checkout.sessions.create(

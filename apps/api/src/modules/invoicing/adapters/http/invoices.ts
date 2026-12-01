@@ -1,4 +1,5 @@
 import { visibleJobsWhere } from "../../../jobs/index.js";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { eq, and, asc, desc, inArray, ne, sql } from "drizzle-orm";
@@ -448,6 +449,9 @@ export async function invoiceRoutes(app: FastifyInstance) {
     if (remaining <= 0) return reply.code(409).send({ error: "invoice has no remaining balance" });
 
     const webOrigin = resolvePublicWebUrl();
+    if (await externalEffectsBlocked({ kind: "payment", summary: "Card checkout" }, orgId)) {
+      return reply.code(409).send({ error: "Payments are simulated in the sandbox: record a payment instead.", code: "SANDBOX_SIMULATED" });
+    }
     const Stripe = (await import("stripe")).default;
     const stripe = new Stripe(key);
     const session = await stripe.checkout.sessions.create(

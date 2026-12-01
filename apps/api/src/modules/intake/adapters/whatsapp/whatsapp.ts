@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import { eq } from "drizzle-orm";
 import { db, whatsappConfigs } from "@nnact/db";
 import { decryptSecret } from "../../../marketing/index.js";
@@ -87,6 +88,7 @@ export async function sendWhatsappText(
   body: string,
   config: WhatsAppConfig,
 ): Promise<{ messageId: string } | null> {
+  if (await externalEffectsBlocked({ kind: "whatsapp", summary: "WhatsApp message" })) return { messageId: "sandbox-simulated" };
   const response = await postJson(`https://graph.facebook.com/${GRAPH_API}/${encodeURIComponent(config.phoneNumberId)}/messages`, {
     headers: { authorization: `Bearer ${config.accessToken}` },
     timeoutMs: 30_000,

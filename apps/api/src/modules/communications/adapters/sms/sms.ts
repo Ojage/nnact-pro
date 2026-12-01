@@ -1,4 +1,5 @@
 import type { ISmsSender, SmsProvider } from "./types.js";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import { SmsError } from "./types.js";
 import { etechKeysService } from "./etech-keys.js";
 import { etechKeysSettingsStore } from "./etech-keys-store.js";
@@ -42,6 +43,7 @@ export async function sendSms(
   message: string,
   options?: { from?: string; provider?: SmsProvider },
 ): Promise<void> {
+  if (await externalEffectsBlocked({ kind: "sms", summary: "SMS" })) return;
   const sender = options?.provider ? resolveSender(options.provider) : await resolveActiveProvider();
   await sender.sendSMS({ to, message, from: options?.from });
   // Fire a tick on the store so any DB-persisted provider state is read next send.

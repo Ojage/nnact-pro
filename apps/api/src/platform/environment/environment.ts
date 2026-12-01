@@ -8,7 +8,7 @@
 // sent.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { eq } from "drizzle-orm";
-import { db, orgs } from "@nnact/db";
+import { auditEvents, db, orgs } from "@nnact/db";
 import type { EnvironmentKind } from "@nnact/shared";
 import type { EnvironmentContext, SimulatedEffect } from "./environment.types.js";
 export type { EnvironmentContext, SimulatedEffect } from "./environment.types.js";
@@ -69,5 +69,14 @@ export async function externalEffectsBlocked(effect: SimulatedEffect, orgId?: st
   if (!sandbox) return false;
   simulated.push(effect);
   if (simulated.length > 200) simulated.shift();
+  // Kept as sandbox activity for the owner to review. Best effort: a failed
+  // record never turns a simulated effect into a real one.
+  const target = orgId ?? storage.getStore()?.orgId ?? null;
+  if (target && UUID.test(target)) {
+    await db
+      .insert(auditEvents)
+      .values({ orgId: target, action: "sandbox.simulated_effect", targetType: effect.kind, details: { summary: effect.summary.slice(0, 200) } })
+      .catch(() => undefined);
+  }
   return true;
 }

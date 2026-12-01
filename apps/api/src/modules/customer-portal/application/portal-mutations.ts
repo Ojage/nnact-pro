@@ -1,4 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
+import { externalEffectsBlocked } from "../../../platform/environment/environment.js";
 import { db, invoices, payments, estimates, estimateOptions, customerAccountLinks } from "@nnact/db";
 import type { FastifyReply } from "fastify";
 import { requirePortalScope, assertEstimateBelongsToCustomer, type ActivePortalLink } from "./portal-session.js";
@@ -59,6 +60,10 @@ export async function portalCheckoutForActiveLink(
   const customerOrigin = resolvePublicCustomerUrl();
   const successUrl = returnUrls?.successUrl ?? `${customerOrigin}/portal?paid=1`;
   const cancelUrl = returnUrls?.cancelUrl ?? `${customerOrigin}/portal`;
+  if (await externalEffectsBlocked({ kind: "payment", summary: "Card checkout" }, active.link.orgId)) {
+    await reply.code(409).send({ error: "Payments are simulated in the sandbox.", code: "SANDBOX_SIMULATED" });
+    return null;
+  }
   const Stripe = (await import("stripe")).default;
   const stripe = new Stripe(key);
   const session = await stripe.checkout.sessions.create(

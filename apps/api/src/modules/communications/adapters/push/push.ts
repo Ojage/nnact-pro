@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { externalEffectsBlocked } from "../../../../platform/environment/environment.js";
 import { db, devicePushTokens } from "@nnact/db";
 import { firebaseMessaging } from "./firebase.js";
 
@@ -11,6 +12,7 @@ export async function sendPushToUser(
     link?: string;
   },
 ): Promise<void> {
+  if (await externalEffectsBlocked({ kind: "push", summary: input.title })) return;
   const messaging = firebaseMessaging();
   if (!messaging) return;
 

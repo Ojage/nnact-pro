@@ -190,8 +190,9 @@ async function verifyCustomerRequest(req: FastifyRequest, reply: FastifyReply) {
 async function resolveTargetOrgId(requested?: string) {
   const orgId = requested ?? resolveDefaultOrgId();
   if (!orgId) return null;
-  const [org] = await db.select({ id: orgs.id }).from(orgs).where(eq(orgs.id, orgId)).limit(1);
-  return org?.id ?? null;
+  const [org] = await db.select({ id: orgs.id, environment: orgs.environment }).from(orgs).where(eq(orgs.id, orgId)).limit(1);
+  // Real customers never sign up into a sandbox; sandbox testing uses portal links.
+  return org && org.environment === "production" ? org.id : null;
 }
 
 export async function customerAuthRoutes(app: FastifyInstance) {

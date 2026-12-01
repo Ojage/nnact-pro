@@ -2,6 +2,7 @@
 // the retry worker (retry.ts). Keeps the request-shaping and the HTTP attempt in
 // one place so a delivery and a re-delivery are byte-identical.
 import { signWebhook } from "./crypto.js";
+import { externalEffectsBlocked } from "../../../platform/environment/environment.js";
 import { isNotifyTransform, toNotificationDelivery } from "./notify-transform.js";
 import type { AttemptResult, DeliveryParams } from "./delivery.types.js";
 export type { AttemptResult, DeliveryParams } from "./delivery.types.js";
@@ -45,6 +46,9 @@ export async function attemptDelivery(
   headers: Record<string, string>,
   body: string,
 ): Promise<AttemptResult> {
+  if (await externalEffectsBlocked({ kind: "webhook", summary: "Plugin webhook" })) {
+    return { ok: false, status: null, error: "webhooks are not delivered from the sandbox" };
+  }
   try {
     const res = await fetch(url, {
       method: "POST",
