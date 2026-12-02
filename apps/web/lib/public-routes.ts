@@ -5,6 +5,7 @@ export function isPublicPath(pathname: string | null | undefined): boolean {
     pathname === "/login" ||
     pathname === "/forgot-password" ||
     pathname === "/signup" ||
+    pathname.startsWith("/desktop/") ||
     pathname.startsWith("/signup/") ||
     pathname === "/product" ||
     pathname.startsWith("/product/") ||

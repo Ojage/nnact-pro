@@ -22,6 +22,7 @@ import { aiModule } from "./ai/routes.js";
 import { searchModule } from "./search/routes.js";
 import { onboardingModule } from "./onboarding/routes.js";
 import { environmentsModule } from "./environments/routes.js";
+import { desktopModule } from "./desktop/routes.js";
 
 /**
  * Registers every business module's routes under the caller's prefix.
@@ -51,4 +52,5 @@ export async function registerModules(app: FastifyInstance) {
   await app.register(searchModule);
   await app.register(onboardingModule);
   await app.register(environmentsModule);
+  await app.register(desktopModule);
 }

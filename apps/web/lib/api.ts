@@ -1,7 +1,7 @@
 import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import { loadingStore } from "@/lib/loadingStore";
 import { createResilientFetch } from "@/lib/resilience";
-import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MembershipOption, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OrganizationChoice, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, RegistrationCompleteResult, RegistrationStatusDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
+import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DesktopAuthorizationGrant, DesktopAuthorizationRequest, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MembershipOption, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OrganizationChoice, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, RegistrationCompleteResult, RegistrationStatusDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
 export type { MembershipOption, OrganizationChoice } from "./api.types";
 export type { BranchAccessDTO, BranchRecordDTO, BusinessSettingsDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, Estimate, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, LoginResult, MessageLogDTO, OrgSettingsDTO, OtpRequestResult, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RegistrationCompleteResult, RegistrationStatusDTO, SmsSettingsDTO, SmsSettingsRow, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO } from "./api.types";
 
@@ -174,6 +174,11 @@ export async function resetPassword(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+/** Approves the desktop app's browser sign-in; returns the one-time code for its loopback address. */
+export async function approveDesktopSignIn(input: DesktopAuthorizationRequest): Promise<DesktopAuthorizationGrant> {
+  return request("/api/desktop/authorizations", { method: "POST", body: JSON.stringify(input) }, { branch: false });
 }
 
 export async function currentUser(): Promise<LoginResult["user"]> {

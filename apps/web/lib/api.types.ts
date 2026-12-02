@@ -514,3 +514,17 @@ export interface SmsTestResultDTO {
   creditsUsed: number | null;
   message: string;
 }
+
+/** What the desktop app asks for when it opens the browser to sign in. */
+export interface DesktopAuthorizationRequest {
+  codeChallenge: string;
+  codeChallengeMethod: "S256";
+  redirectUri: string;
+  deviceName: string;
+  platform: "windows" | "linux" | "macos";
+}
+
+export interface DesktopAuthorizationGrant {
+  code: string;
+  redirectUri: string;
+}
