@@ -50,17 +50,19 @@ img = Image.fromarray((np.clip(result, 0, 1) * 255).astype(np.uint8))
 
 logo = Image.open(logo_path).convert("RGBA")
 
-def scene(name, box, size, stamp=True):
-    crop = img.crop(box).resize(size, Image.LANCZOS).convert("RGBA")
+def scene(name, box, stamp=False):
+    # Native resolution: never upscale, so the art stays sharp on high-density screens.
+    crop = img.crop(box).convert("RGBA")
     if stamp:
-        mark = logo.resize((88, 88), Image.LANCZOS)
-        crop.alpha_composite(mark, (40, 36))
-    crop.convert("RGB").save(os.path.join(out_dir, f"signup-{name}.webp"), "WEBP", quality=86, method=6)
+        mark = logo.resize((110, 110), Image.LANCZOS)
+        crop.alpha_composite(mark, (44, 40))
+    crop.convert("RGB").save(os.path.join(out_dir, f"signup-{name}.webp"), "WEBP", quality=92, method=6)
 
-portrait = (720, 900)
-scene("account", (60, 124, 60 + 720, 124 + 900), portrait, stamp=False)
-scene("company", (560, 60, 560 + 760, 60 + 950), portrait, stamp=False)
-scene("branch", (900, 170, 900 + 600, 170 + 750), portrait, stamp=False)
-scene("review", (360, 60, 360 + 760, 60 + 950), portrait, stamp=False)
-scene("done", (190, 0, 190 + 819, 1024), portrait, stamp=True)
+# 4:5 portrait cuts at the source's full height (819 x 1024).
+W, H = 819, 1024
+scene("account", (40, 0, 40 + W, H))
+scene("company", (560, 0, 560 + W, H))
+scene("branch", (717, 0, 717 + W, H))
+scene("review", (380, 0, 380 + W, H))
+scene("done", (190, 0, 190 + W, H), stamp=True)
 print("ok")

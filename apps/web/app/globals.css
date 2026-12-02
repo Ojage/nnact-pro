@@ -927,10 +927,13 @@ html:has(.welcome-page) {
   .onboard-art {
     display: block;
     position: fixed;
-    top: 20px;
+    top: 50%;
     right: 32px;
-    bottom: 20px;
-    width: clamp(320px, 34vw, 560px);
+    translate: 0 -50%;
+    /* The scenes are 4:5; matching that ratio shows them whole instead of
+       zooming in, which is what made them look soft. */
+    width: min(clamp(320px, 34vw, 560px), calc((100dvh - 40px) * 0.8));
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     border-radius: 18px;
     background: #ffffff;
@@ -940,7 +943,7 @@ html:has(.welcome-page) {
 /* Keep the form clear of the panel whatever the window width. */
 @media (min-width: 1100px) {
   .onboard-column {
-    max-width: min(720px, calc(100vw - 132px - clamp(320px, 34vw, 560px) - 96px));
+    max-width: min(720px, calc(100vw - 132px - min(clamp(320px, 34vw, 560px), calc((100dvh - 40px) * 0.8)) - 96px));
   }
 }
 
