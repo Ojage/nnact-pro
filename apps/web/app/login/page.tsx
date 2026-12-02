@@ -21,6 +21,7 @@ import {
   normalizePhone,
 } from "@nnact/shared";
 import type { LoginMode, OtpStage } from "./page.types";
+import { SigninLandscape } from "@/components/signin-landscape";
 
 const OTP_DIGITS = 6;
 
@@ -172,8 +173,9 @@ export default function LoginPage() {
 
   if (choice) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-100 p-4">
-        <Card className="w-full max-w-sm">
+      <div className="signin-backdrop flex min-h-screen items-center justify-center p-4">
+        <SigninLandscape />
+        <Card className="relative w-full max-w-sm">
           <CardHeader>
             <BrandMark size="lg" showSubtitle={false} className="mb-2" />
             <CardTitle>Choose an organization</CardTitle>
@@ -198,8 +200,9 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-100 p-4">
-      <Card className="w-full max-w-sm">
+    <div className="signin-backdrop flex min-h-screen items-center justify-center p-4">
+      <SigninLandscape />
+      <Card className="relative w-full max-w-sm">
         <CardHeader>
           <BrandMark size="lg" showSubtitle={false} className="mb-2" />
           <CardTitle>Sign in</CardTitle>

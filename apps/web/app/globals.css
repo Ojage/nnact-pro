@@ -993,3 +993,40 @@ html:has(.welcome-page) {
     translate: 0 0;
   }
 }
+
+/* Sign-in: the page takes the landscape's sky colour, and the hills sit along
+ * the bottom edge behind the card. In dark mode the art steps back. */
+.signin-backdrop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fbf6ea;
+}
+
+.signin-landscape {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  width: 100%;
+  height: min(62vh, 640px);
+  object-fit: cover;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Narrow screens see a slice of the scene: anchor it on the workshop. */
+@media (max-width: 640px) {
+  .signin-landscape {
+    height: 30vh;
+    object-position: 4% bottom;
+  }
+}
+
+.dark .signin-backdrop {
+  background: #14130f;
+}
+
+.dark .signin-landscape {
+  opacity: 0.16;
+}
