@@ -320,7 +320,7 @@ export default function NewGrowthProspectPage() {
             {isLoading ? "Saving…" : "Add prospect"}
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/growth">Cancel</Link>
+            <Link href="/growth/prospects">Cancel</Link>
           </Button>
         </div>
         {blocked ? (

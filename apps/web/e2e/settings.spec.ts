@@ -34,6 +34,7 @@ async function mockSettingsApi(page: Page, patches: unknown[]) {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (path === "/api/auth/me") return json(route, user);
+    if (path === "/api/auth/memberships") return json(route, { memberships: [] });
     if (path === "/api/notifications/unread-count") return json(route, { count: 0 });
     if (path === "/api/notifications") return json(route, []);
     if (path === "/api/org/logo" && request.method() === "POST") return json(route, { ...org, logoUrl: "http://127.0.0.1:3001/api/public/org-1/logo?v=1" }, 201);
@@ -56,20 +57,20 @@ test("company operations settings deep-link, validate, save, and fit mobile", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/settings?section=hours");
 
-  await expect(page.getByRole("button", { name: "Business Hours" })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("button", { name: "Save settings" })).toBeDisabled();
+  await expect(page.getByLabel("Settings section")).toHaveValue("hours");
+  await expect(page.getByRole("button", { name: "Save changes" })).toBeDisabled();
   await page.getByText("Sun", { exact: true }).click();
   await page.getByLabel("Closing time").fill("07:00");
-  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Closing time must be later than opening time.", { exact: true })).toBeVisible();
 
   await page.getByLabel("Closing time").fill("18:00");
-  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByRole("status")).toHaveText("Business settings saved.");
   expect(patches).toHaveLength(1);
   expect((patches[0] as typeof org).businessSettings.businessHours).toMatchObject({ endTime: "18:00", workDays: expect.arrayContaining(["sun"]) });
 
-  await page.getByRole("button", { name: "Service Areas" }).click();
+  await page.getByLabel("Settings section").selectOption("areas");
   await page.getByLabel("Service area").fill("50309, 50309, Des Moines");
   await page.getByRole("button", { name: "Add area" }).click();
   await expect(page.getByRole("list", { name: "Configured service areas" }).getByRole("listitem")).toHaveCount(2);
@@ -115,6 +116,7 @@ test("owners add branches and assign branch access", async ({ page }) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (path === "/api/auth/me") return json(route, user);
+    if (path === "/api/auth/memberships") return json(route, { memberships: [] });
     if (path === "/api/notifications/unread-count") return json(route, { count: 0 });
     if (path === "/api/notifications") return json(route, []);
     if (path === "/api/users") return json(route, [user, member]);
