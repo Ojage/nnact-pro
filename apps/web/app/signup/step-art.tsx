@@ -5,15 +5,16 @@ import type { ArtImage, ArtScene } from "./step-art.types";
 
 /**
  * The illustration panel on the far right of company sign-up, one scene per
- * step, cut from the NNACT Pro company-setup illustration recoloured in brand
- * yellow. Decorative: hidden from assistive technology and on narrow screens.
+ * step: original NNACT Pro vector art in the brand palette, rendered to WebP
+ * at 2x (sources and render steps in scripts/brand/signup-art). Decorative:
+ * hidden from assistive technology and on narrow screens.
  */
 const SCENES: Record<ArtScene, ArtImage> = {
-  account: { src: "/brand/signup/signup-account.webp", width: 819, height: 1024, fit: "cover" },
-  company: { src: "/brand/signup/signup-company.webp", width: 819, height: 1024, fit: "cover" },
-  branch: { src: "/brand/signup/signup-branch.webp", width: 819, height: 1024, fit: "cover" },
-  review: { src: "/brand/signup/signup-review.webp", width: 819, height: 1024, fit: "cover" },
-  done: { src: "/brand/signup/signup-done.webp", width: 819, height: 1024, fit: "cover" },
+  account: { src: "/brand/signup/signup-account.webp", width: 1640, height: 2050, fit: "cover" },
+  company: { src: "/brand/signup/signup-company.webp", width: 1640, height: 2050, fit: "cover" },
+  branch: { src: "/brand/signup/signup-branch.webp", width: 1640, height: 2050, fit: "cover" },
+  review: { src: "/brand/signup/signup-review.webp", width: 1640, height: 2050, fit: "cover" },
+  done: { src: "/brand/signup/signup-done.webp", width: 1640, height: 2050, fit: "cover" },
 };
 
 export function StepArt({ scene }: { scene: ArtScene }) {
@@ -27,7 +28,7 @@ export function StepArt({ scene }: { scene: ArtScene }) {
         fill
         priority={scene === "account"}
         sizes="(min-width: 1100px) 34vw, 0px"
-        // Already WebP at the source's full resolution; re-encoding would only blur it.
+        // Already a 2x WebP; re-encoding would only blur it.
         unoptimized
         className="onboard-art-image"
         style={{ objectFit: art.fit }}
