@@ -981,3 +981,15 @@ html:has(.welcome-page) {
     scale: 1;
   }
 }
+
+/* Product hero preview: a new item settles in from slightly below. */
+@keyframes hero-arrive {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

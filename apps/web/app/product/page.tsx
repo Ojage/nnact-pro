@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { NNACT_PRODUCT } from "@nnact/shared";
 import { Reveal } from "@/components/marketing/reveal";
+import { HeroStage } from "@/components/marketing/hero/hero-stage";
+import { HeroStory } from "@/components/marketing/hero/hero-story";
 import { SITE_CONFIG, pageMetadata } from "@/lib/site-metadata";
 import styles from "./product.module.css";
 
@@ -106,14 +108,10 @@ const trustPoints = [
 
 export default function ProductPage() {
   return (
-    <main className="overflow-x-hidden bg-[#f7f6f2] text-[#151515]">
-      <section className="relative overflow-hidden bg-[#07090e] text-white">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,rgba(255,212,0,0.22),transparent_35%),radial-gradient(circle_at_12%_45%,rgba(82,132,255,0.16),transparent_28%),radial-gradient(circle_at_88%_18%,rgba(0,196,140,0.14),transparent_26%)]" />
-        <div className={`pointer-events-none absolute inset-0 ${styles.grid}`} />
-        <div className={`pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#ffd400]/20 blur-[110px] ${styles.glow}`} />
-
+    <main className="overflow-x-clip bg-[#f7f6f2] text-[#151515]">
+      <HeroStage className="overflow-x-clip bg-[#fafaf7] text-[#151515]">
         <header className="relative z-20 mx-auto flex h-20 w-[min(1180px,calc(100%-32px))] items-center justify-between">
-          <Link href="/product" className="flex items-center gap-3 text-white no-underline">
+          <Link href="/product" className="flex items-center gap-3 text-[#151515] no-underline">
             <Image
               src={SITE_CONFIG.productLogoPath}
               alt={NNACT_PRODUCT.name}
@@ -125,9 +123,9 @@ export default function ProductPage() {
             <span className="text-[15px] font-black tracking-[-0.03em]">{NNACT_PRODUCT.name}</span>
           </Link>
 
-          <nav className="hidden items-center gap-7 text-sm font-semibold text-white/60 md:flex">
+          <nav className="hidden items-center gap-7 text-sm font-semibold md:flex" aria-label="Product">
             {navigation.map((item) => (
-              <a key={item.href} href={item.href} className="text-white/60 no-underline transition hover:text-white">
+              <a key={item.href} href={item.href} className="text-[#5f5f5f] no-underline transition-colors hover:text-[#151515]">
                 {item.label}
               </a>
             ))}
@@ -136,7 +134,7 @@ export default function ProductPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/login"
-              className="hidden rounded-full px-4 py-2 text-sm font-semibold text-white/70 no-underline transition hover:bg-white/10 hover:text-white sm:inline-flex"
+              className="hidden rounded-full px-4 py-2 text-sm font-semibold text-[#3a3a3a] no-underline transition-colors hover:bg-[#efece5] sm:inline-flex"
             >
               Sign in
             </Link>
@@ -150,167 +148,57 @@ export default function ProductPage() {
           </div>
         </header>
 
-        <div className="relative z-10 mx-auto w-[min(1180px,calc(100%-32px))] pb-24 pt-20 text-center sm:pt-24">
+        <div className="relative mx-auto w-[min(1180px,calc(100%-32px))] pt-16 text-center sm:pt-20">
           <Reveal>
-            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white/70 backdrop-blur-md">
+            <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-[#e7e4dc] bg-white px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-[#5f5f5f]">
               <span className="size-1.5 rounded-full bg-[#ffd400]" />
               Built for technical service teams
             </div>
             <h1 className="mx-auto mt-7 max-w-5xl text-5xl font-black leading-[0.98] tracking-[-0.065em] sm:text-6xl lg:text-[5.75rem]">
               Every job. Every technician.
-              <span className="block bg-gradient-to-r from-[#ffd400] via-[#ffe98a] to-[#8ee8c4] bg-clip-text text-transparent">
-                One clear system.
+              <span className="mt-2 block">
+                <span className="box-decoration-clone bg-[linear-gradient(transparent_62%,#ffd400_62%,#ffd400_92%,transparent_92%)] px-1">
+                  One clear system.
+                </span>
               </span>
             </h1>
-            <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-white/65 sm:text-xl">
+            <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-[#5f5f5f] sm:text-xl">
               NNACT Pro joins dispatch, field work, repair knowledge, billing, and customer follow-up so your team can
               stop stitching the day together with paper and chat.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/signup"
-                className="inline-flex items-center gap-2 rounded-full bg-[#ffd400] px-6 py-3.5 text-sm font-black text-[#151515] no-underline shadow-[0_18px_60px_-20px_rgba(255,212,0,0.8)] transition hover:bg-[#ffe45c] active:scale-[0.98]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#ffd400] px-6 py-3.5 text-sm font-black text-[#151515] no-underline transition hover:bg-[#ffe45c] active:scale-[0.98]"
               >
                 Create your company
                 <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-6 py-3.5 text-sm font-bold text-white no-underline backdrop-blur-md transition hover:bg-white/[0.12]"
+                className="inline-flex items-center gap-2 rounded-full border border-[#e7e4dc] bg-white px-6 py-3.5 text-sm font-bold text-[#151515] no-underline transition-colors hover:bg-[#f3f1ec]"
               >
                 <Play className="size-4" aria-hidden="true" />
                 Sign in
               </Link>
             </div>
-            <p className="mt-5 text-xs font-semibold text-white/40">Guided setup · No sales call required · Built for Cameroon</p>
-          </Reveal>
-
-          <Reveal delay={0.12} className="relative mx-auto mt-16 max-w-[1000px]">
-            <div className="absolute -inset-8 rounded-[40px] bg-[#ffd400]/10 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[24px] border border-white/15 bg-[#10131a] shadow-[0_50px_140px_-30px_rgba(0,0,0,0.9)]">
-              <div className="flex h-11 items-center gap-2 border-b border-white/10 bg-white/[0.035] px-4">
-                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-                <span className="size-2.5 rounded-full bg-[#febc2e]" />
-                <span className="size-2.5 rounded-full bg-[#28c840]" />
-                <div className="mx-auto hidden h-6 w-64 items-center justify-center rounded-md border border-white/10 bg-black/20 text-[10px] font-semibold text-white/35 sm:flex">
-                  app.nnact.com/today
-                </div>
-              </div>
-              <div className="grid min-h-[440px] grid-cols-1 sm:grid-cols-[176px_1fr]">
-                <aside className="hidden border-r border-white/10 bg-white/[0.025] p-4 sm:block">
-                  <div className="flex items-center gap-2 rounded-lg bg-white/10 px-2.5 py-2">
-                    <div className="size-6 rounded-md bg-[#ffd400]" />
-                    <div className="h-2 w-20 rounded-full bg-white/50" />
-                  </div>
-                  <div className="mt-6 grid gap-1.5">
-                    {["Today", "Dispatch", "Jobs", "Schedule", "Customers", "Estimates", "Invoices"].map((item, index) => (
-                      <div
-                        key={item}
-                        className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-[11px] font-semibold ${
-                          index === 0 ? "bg-white/10 text-white" : "text-white/35"
-                        }`}
-                      >
-                        <span className={`size-1.5 rounded-full ${index === 0 ? "bg-[#ffd400]" : "bg-white/20"}`} />
-                        {item}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-10 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                    <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/30">This week</p>
-                    <p className="mt-2 text-2xl font-black tracking-tight text-white">18</p>
-                    <p className="text-[10px] text-white/35">completed visits</p>
-                  </div>
-                </aside>
-
-                <div className="relative overflow-hidden p-4 text-left sm:p-6">
-                  <div className={`pointer-events-none absolute left-1/2 top-0 h-24 w-64 -translate-x-1/2 bg-[#ffd400]/10 blur-2xl ${styles.scan}`} />
-                  <div className="relative flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#ffd400]">Monday overview</p>
-                      <h2 className="mt-1 text-xl font-black tracking-[-0.04em] text-white sm:text-2xl">Good morning, NNACT</h2>
-                      <p className="text-[11px] text-white/35">7 visits scheduled · 2 technicians on the road</p>
-                    </div>
-                    <div className="hidden rounded-lg bg-[#ffd400] px-3 py-2 text-[11px] font-black text-[#151515] sm:block">
-                      + New job
-                    </div>
-                  </div>
-
-                  <div className="relative mt-6 grid gap-2.5 sm:grid-cols-3">
-                    {[
-                      { label: "Today's visits", value: "7", note: "3 ready to start", tone: "text-[#8ee8c4]" },
-                      { label: "In progress", value: "4", note: "2 on site now", tone: "text-[#ffd400]" },
-                      { label: "Ready to invoice", value: "3", note: "XAF 486,000", tone: "text-[#9db8ff]" },
-                    ].map((metric) => (
-                      <div key={metric.label} className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                        <p className="text-[10px] font-semibold text-white/35">{metric.label}</p>
-                        <p className={`mt-2 text-2xl font-black tracking-tight ${metric.tone}`}>{metric.value}</p>
-                        <p className="mt-1 text-[10px] text-white/30">{metric.note}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="relative mt-4 rounded-xl border border-white/10 bg-white/[0.035]">
-                    <div className="flex items-center justify-between border-b border-white/10 px-3 py-2.5">
-                      <p className="text-[11px] font-bold text-white">Today's schedule</p>
-                      <p className="text-[10px] text-white/30">Open board</p>
-                    </div>
-                    <div className="divide-y divide-white/[0.06]">
-                      {[
-                        ["09:00", "Cold room temperature fault", "Molyko Market", "In progress", "bg-[#ffd400]/15 text-[#ffd400]"],
-                        ["11:30", "Split AC installation", "Buea Town", "Assigned", "bg-[#9db8ff]/15 text-[#9db8ff]"],
-                        ["14:00", "Generator service", "Mile 17", "On the way", "bg-[#8ee8c4]/15 text-[#8ee8c4]"],
-                      ].map(([time, title, place, status, tone]) => (
-                        <div key={`${time}-${title}`} className="flex items-center gap-3 px-3 py-3">
-                          <div className="w-10 text-[10px] font-black text-white/45">{time}</div>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11px] font-bold text-white">{title}</p>
-                            <p className="mt-0.5 flex items-center gap-1 text-[9px] text-white/30">
-                              <MapPin className="size-2.5" aria-hidden="true" />
-                              {place}
-                            </p>
-                          </div>
-                          <span className={`rounded-full px-2 py-1 text-[9px] font-black ${tone}`}>{status}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={`absolute -right-3 top-24 hidden w-44 rounded-2xl border border-white/15 bg-[#171b24]/95 p-3 text-left shadow-2xl backdrop-blur-md lg:block ${styles["float-one"]}`}>
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="size-4 text-[#8ee8c4]" aria-hidden="true" />
-                <p className="text-[11px] font-bold text-white">Estimate approved</p>
-              </div>
-              <p className="mt-2 text-[10px] leading-4 text-white/40">Customer approved the replacement option. Ready to schedule.</p>
-            </div>
-            <div className={`absolute -left-4 bottom-24 hidden w-40 rounded-2xl border border-white/15 bg-[#171b24]/95 p-3 text-left shadow-2xl backdrop-blur-md lg:block ${styles["float-two"]}`}>
-              <div className="flex items-center gap-2">
-                <Camera className="size-4 text-[#ffd400]" aria-hidden="true" />
-                <p className="text-[11px] font-bold text-white">Photos added</p>
-              </div>
-              <p className="mt-2 text-[10px] leading-4 text-white/40">4 new photos and a voice note from the job.</p>
-            </div>
-            <div className={`absolute -right-6 bottom-10 hidden w-36 rounded-2xl border border-white/15 bg-[#171b24]/95 p-3 text-left shadow-2xl backdrop-blur-md xl:block ${styles["float-three"]}`}>
-              <p className="text-[9px] font-black uppercase tracking-[0.16em] text-white/30">Customer portal</p>
-              <p className="mt-2 text-[11px] font-bold leading-4 text-white">Invoice paid online</p>
-              <p className="mt-1 text-[10px] text-[#8ee8c4]">XAF 124,000</p>
-            </div>
+            <p className="mt-5 text-xs font-semibold text-[#6b6b6b]">Guided setup · No sales call required · Built for Cameroon</p>
           </Reveal>
         </div>
 
-        <div className="relative z-10 border-t border-white/10 bg-black/20 py-5">
-          <div className={`mx-auto flex w-[min(1180px,calc(100%-32px))] flex-wrap items-center justify-center gap-x-6 gap-y-3 ${styles["marquee-mask"]}`}>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/30">One workspace for</p>
+        <HeroStory />
+
+        <div className="relative border-t border-[#e7e4dc] bg-white py-5">
+          <div className="mx-auto flex w-[min(1180px,calc(100%-32px))] flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#6b6b6b]">One workspace for</p>
             {trustPoints.map((item) => (
-              <span key={item} className="text-[11px] font-bold text-white/55">
+              <span key={item} className="text-[11px] font-bold text-[#3a3a3a]">
                 {item}
               </span>
             ))}
           </div>
         </div>
-      </section>
+      </HeroStage>
 
       <section id="platform" className="bg-[#f7f6f2] py-24">
         <div className="mx-auto w-[min(1180px,calc(100%-32px))]">

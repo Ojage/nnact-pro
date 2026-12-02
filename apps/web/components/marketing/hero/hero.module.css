@@ -1,0 +1,81 @@
+/* Spotlight sizes are registered so they can ease in and out; the pointer
+ * position is not, so the light follows the cursor directly. */
+@property --spot-inner {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --spot-outer {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  --mouse-x: 50%;
+  --mouse-y: 30%;
+}
+
+/* A faint grid is always there; the spotlight lifts it near the pointer. */
+.dots,
+.glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.dots {
+  background-image: radial-gradient(rgb(30 30 30 / 0.22) 1.1px, transparent 1.3px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(circle at var(--mouse-x) var(--mouse-y), black var(--spot-inner, 0px), transparent var(--spot-outer, 0px));
+  mask-image: radial-gradient(circle at var(--mouse-x) var(--mouse-y), black var(--spot-inner, 0px), transparent var(--spot-outer, 0px));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.glow {
+  background: radial-gradient(560px circle at var(--mouse-x) var(--mouse-y), rgb(255 212 0 / 0.18), transparent 62%);
+  opacity: 0;
+}
+
+/* Only for a hovering mouse: touch screens keep the plain light page. */
+@media (hover: hover) and (pointer: fine) {
+  .stage:hover {
+    --spot-inner: 90px;
+    --spot-outer: 280px;
+  }
+
+  .stage:hover .glow {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dots {
+      transition: --spot-inner 0.45s ease-out, --spot-outer 0.45s ease-out;
+    }
+
+    .glow {
+      transition: opacity 0.45s ease-out;
+    }
+  }
+}
+
+/* The story steps: the active one is fully legible, the rest step back. */
+.step {
+  transition: opacity 0.3s ease-out;
+}
+
+.step[data-active="false"] {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step[data-active="true"] .marker {
+    transition: transform 0.3s ease-out;
+    transform: scale(1.08);
+  }
+}
