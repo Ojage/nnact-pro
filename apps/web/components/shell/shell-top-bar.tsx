@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, ChevronDown, CircleHelp, FlaskConical, GitBranch, GraduationCap, LogOut, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
+import { Bot, ChevronDown, CircleHelp, FlaskConical, Laptop, GitBranch, GraduationCap, LogOut, Menu, Moon, Search, Sun, UserRound } from "lucide-react";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { GlobalSearch } from "@/components/global-search";
 import { NotificationsPopover } from "@/components/notifications-popover";
@@ -62,6 +62,12 @@ function AccountMenu() {
         <DropdownMenuItem onSelect={() => requestLearn()}>
           <GraduationCap />
           Learn NNACT
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/download">
+            <Laptop />
+            Desktop app
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={toggle}>
           {theme === "dark" ? <Sun /> : <Moon />}
