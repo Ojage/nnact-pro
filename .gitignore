@@ -29,3 +29,6 @@ data/uploads/
 .services/
 # Personal Claude Code settings (for example a plugin disabled locally)
 .claude/settings.local.json
+
+# Python bytecode caches
+__pycache__/
