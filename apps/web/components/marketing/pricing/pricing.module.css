@@ -1,0 +1,136 @@
+/* Billing switch: a native radio group drawn as a segmented control. */
+.cycle {
+  display: inline-flex;
+  gap: 4px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #e7e4dc;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.cycle label {
+  position: relative;
+  cursor: pointer;
+}
+
+.cycle input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cycle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #5f5f5f;
+}
+
+.cycle small {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff3b0;
+  color: #7a5b00;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cycle input:checked + span {
+  background: #151515;
+  color: #fff;
+}
+
+.cycle input:checked + span small {
+  background: #ffd400;
+  color: #151515;
+}
+
+.cycle input:focus-visible + span {
+  outline: 2px solid #9c7400;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cycle span {
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+}
+
+/* FAQ: plain details items (not exclusive, so answers can be compared). */
+.faq details {
+  border-bottom: 1px solid #e7e4dc;
+}
+
+.faq summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 0;
+  list-style: none;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus, right before the question. */
+.faq summary::before {
+  content: "";
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    linear-gradient(#151515, #151515) center / 10px 2px no-repeat,
+    linear-gradient(#151515, #151515) center / 2px 10px no-repeat,
+    #ffd400;
+}
+
+.faq details[open] > summary::before {
+  background:
+    linear-gradient(#151515, #151515) center / 10px 2px no-repeat,
+    #ffd400;
+}
+
+.faq summary:focus-visible {
+  outline: 2px solid #9c7400;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.faq details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq details::details-content {
+    transition:
+      block-size 0.3s ease-in-out,
+      content-visibility 0.3s allow-discrete;
+  }
+}
+
+/* ROI sliders in brand colours. */
+.range {
+  width: 100%;
+  accent-color: #151515;
+}

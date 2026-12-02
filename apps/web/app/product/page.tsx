@@ -23,6 +23,7 @@ import { NNACT_PRODUCT } from "@nnact/shared";
 import { Reveal } from "@/components/marketing/reveal";
 import { HeroStage } from "@/components/marketing/hero/hero-stage";
 import { HeroStory } from "@/components/marketing/hero/hero-story";
+import { PricingSection } from "@/components/marketing/pricing/pricing-section";
 import { SITE_CONFIG, pageMetadata } from "@/lib/site-metadata";
 import styles from "./product.module.css";
 
@@ -37,6 +38,7 @@ const navigation = [
   { label: "Workflow", href: "#workflow" },
   { label: "Field app", href: "#field-app" },
   { label: "Branches", href: "#branches" },
+  { label: "Pricing", href: "#pricing" },
 ];
 
 const features = [
@@ -429,6 +431,8 @@ export default function ProductPage() {
           </Reveal>
         </div>
       </section>
+
+      <PricingSection />
 
       <section className="bg-[#ffd400] py-20 text-[#151515]">
         <div className="mx-auto flex w-[min(1180px,calc(100%-32px))] flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
