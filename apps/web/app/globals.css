@@ -953,6 +953,24 @@ html:has(.welcome-page) {
   }
 }
 
+/* The Lottie animation sits over the still image and fades in once its first
+ * frame is drawn; the still then steps aside. */
+.onboard-art-motion {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.onboard-art-motion[data-playing="true"] {
+  opacity: 1;
+}
+
+.onboard-art-image[data-hidden="true"] {
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
+}
+
 @keyframes onboard-art-in {
   from {
     opacity: 0;
