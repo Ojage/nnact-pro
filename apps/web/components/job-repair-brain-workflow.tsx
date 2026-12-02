@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Input } from "@/components/ui/input";
+import type { Outcome, Props } from "./job-repair-brain-workflow.types";
 
 const STEPS = [
   "Equipment",
@@ -30,7 +31,7 @@ const STEPS = [
   "Learn",
 ] as const;
 
-const OUTCOMES = [
+export const OUTCOMES = [
   "successful",
   "partial",
   "failed",
@@ -40,15 +41,6 @@ const OUTCOMES = [
   "replacement_recommended",
   "unrepairable",
 ] as const;
-
-type Outcome = (typeof OUTCOMES)[number];
-
-interface Props {
-  jobId: string;
-  customerId: string;
-  jobStatus: string;
-  jobDescription?: string | null;
-}
 
 export function JobRepairBrainWorkflow({ jobId, customerId, jobStatus, jobDescription }: Props) {
   const router = useRouter();

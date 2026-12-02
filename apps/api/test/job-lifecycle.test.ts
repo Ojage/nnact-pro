@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { jobNumber, jobStatusLabel, nextJobStatus } from "../src/job-lifecycle.js";
+import { jobNumber, jobStatusLabel, nextJobStatus } from "../src/modules/jobs/domain/job-status.js";
 
 test("jobNumber formats the configured prefix and zero-padded sequence", () => {
   assert.equal(jobNumber(0, "JOB", 1000), "JOB-1000");

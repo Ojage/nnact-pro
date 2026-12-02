@@ -6,6 +6,7 @@ import { Check, CheckCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Skeleton } from "@/components/ui/skeleton";
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import {
   useJobVoiceNotesQuery,
   useMarkJobVoiceNotesDeliveredMutation,
@@ -70,7 +71,8 @@ function VoiceNotePlayer({
   useEffect(() => {
     let objectUrl: string | null = null;
     const token = localStorage.getItem("NNPtoken");
-    void fetch(`${API_URL}/api/voice-notes/${note.id}/file`, {
+    const filePath = appendBranchToPath(`/api/voice-notes/${note.id}/file`, getActiveBranchFromLocation(), API_URL);
+    void fetch(`${API_URL}${filePath}`, {
       headers: token ? { authorization: `Bearer ${token}` } : {},
     })
       .then((r) => r.blob())

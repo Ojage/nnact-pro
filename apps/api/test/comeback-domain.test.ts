@@ -12,7 +12,7 @@ import {
   sumComebackCosts,
   COMEBACK_STATUS_LABEL,
 } from "@nnact/shared";
-import { comebackSeqNumber } from "../src/comeback-utils.js";
+import { comebackSeqNumber } from "../src/modules/jobs/application/comebacks.js";
 
 const DAY = 86_400_000;
 

@@ -1,0 +1,28 @@
+{
+  "name": "@nnact/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NNACT Pro for Windows and Linux: the offline-first console for branch offices.",
+  "author": "NNACT",
+  "license": "AGPL-3.0-only",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --import tsx --test 'test/*.test.ts'",
+    "dist:linux": "node scripts/build.mjs && electron-builder --linux AppImage deb",
+    "dist:win": "node scripts/build.mjs && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "@nnact/shared": "workspace:*",
+    "@types/node": "^22",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "electron-updater": "6.8.11",
+    "esbuild": "0.25.12",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "homepage": "https://pro.nnact.com"
+}

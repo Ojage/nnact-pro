@@ -1,7 +1,9 @@
 "use client";
 
 import { cn } from "@/components/ui/utils";
-import type { AgentOfficeConnection } from "@/lib/agent-office/stream";
+
+import type { ConnectionBadgeProps } from "./ConnectionBadge.types";
+export type { ConnectionBadgeProps } from "./ConnectionBadge.types";
 
 const STATES = {
   idle: {
@@ -30,11 +32,6 @@ const STATES = {
     text: "text-[#b06000] dark:text-[#fdd663]",
   },
 } as const;
-
-export interface ConnectionBadgeProps {
-  state: AgentOfficeConnection;
-  className?: string;
-}
 
 export function ConnectionBadge({ state, className }: ConnectionBadgeProps) {
   const config = STATES[state];

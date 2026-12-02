@@ -1,6 +1,7 @@
 // NNACT Pro technician app — Coursera-inspired field operations dashboard.
 import { useCallback, useEffect, useState } from "react";
-import { Linking, View } from "react-native";
+import { clearFieldSync } from "./src/sync/field-sync";
+import { Linking, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { AppSearchModal, defaultStaffSuggestions, staffSearchToItems, AnimatedScreen, TabTransition } from "@nnact/mobile-ui";
 import type { MobileSearchResultItem } from "@nnact/shared";
@@ -602,6 +603,8 @@ export default function App() {
     void (async () => {
       try {
         await clearStaffSession();
+        // Synced copies go; work that never reached the server stays on the device.
+        await clearFieldSync().catch(() => undefined);
       } finally {
         setSigningOut(false);
       }
@@ -701,7 +704,7 @@ export default function App() {
     );
   }
 
-  return (
+  const app = (
     <FieldApp
       session={session}
       onSession={handleSessionChange}
@@ -712,5 +715,19 @@ export default function App() {
       searchPlaceholder={searchPlaceholder}
       searchFonts={searchFonts}
     />
+  );
+  if (session.environment !== "sandbox") return app;
+  return (
+    <View style={{ flex: 1 }}>
+      <View
+        accessibilityRole="alert"
+        style={{ paddingTop: 44, paddingBottom: 8, paddingHorizontal: 16, backgroundColor: "#fff8d1", borderBottomWidth: 1, borderBottomColor: "#7a5b00" }}
+      >
+        <Text style={{ color: "#7a5b00", fontWeight: "700", fontSize: 13 }}>
+          Sandbox · Bac à sable — training data, nothing is sent or charged.
+        </Text>
+      </View>
+      <View style={{ flex: 1 }}>{app}</View>
+    </View>
   );
 }

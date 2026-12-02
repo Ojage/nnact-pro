@@ -1,19 +1,22 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { SSE_POLICY, parseAgentOfficeEvent, type AgentOfficeEvent } from "@nnact/shared";
+import { SSE_POLICY, parseAgentOfficeEvent } from "@nnact/shared";
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
+import { BRANCH_CHANGE_EVENT } from "@/lib/branches";
+import type { AgentOfficeConnection, EventListener, StateListener } from "./stream.types";
+export type { AgentOfficeConnection } from "./stream.types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
+export function getAgentOfficeStreamUrl(): string {
+  const path = appendBranchToPath("/api/agent-office/stream", getActiveBranchFromLocation(), API_BASE);
+  return `${API_BASE}${path}`;
+}
 export const AGENT_OFFICE_STREAM_URL = `${API_BASE}/api/agent-office/stream`;
 
 export const STREAM_RETRY_FROM_POLLING_MS = SSE_POLICY.retryFromPollingMs;
 export const STREAM_ERRORS_BEFORE_POLLING = SSE_POLICY.errorsBeforePolling;
 export const AGENT_OFFICE_POLL_MS = SSE_POLICY.pollMs;
-
-export type AgentOfficeConnection = "idle" | "connecting" | "live" | "reconnecting" | "polling";
-
-type EventListener = (event: AgentOfficeEvent) => void;
-type StateListener = (state: AgentOfficeConnection, previous: AgentOfficeConnection) => void;
 
 /**
  * One EventSource for the whole page, shared by every cache entry that wants
@@ -32,7 +35,7 @@ class AgentOfficeStream {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private state: AgentOfficeConnection = "idle";
 
-  constructor(private readonly url: string) {}
+  constructor(private readonly getUrl: () => string) {}
 
   getState = (): AgentOfficeConnection => this.state;
 
@@ -52,6 +55,13 @@ class AgentOfficeStream {
     };
   };
 
+  reconnect() {
+    if (this.listeners.size === 0) return;
+    this.source?.close();
+    this.source = null;
+    this.open();
+  }
+
   private setState(next: AgentOfficeConnection) {
     if (next === this.state) return;
     const previous = this.state;
@@ -65,7 +75,7 @@ class AgentOfficeStream {
       this.setState("polling");
       return;
     }
-    const source = new EventSource(this.url, { withCredentials: true });
+    const source = new EventSource(this.getUrl(), { withCredentials: true });
     this.source = source;
     this.setState(this.errors > 0 ? "reconnecting" : "connecting");
     source.onopen = () => {
@@ -111,7 +121,11 @@ class AgentOfficeStream {
   }
 }
 
-export const agentOfficeStream = new AgentOfficeStream(AGENT_OFFICE_STREAM_URL);
+export const agentOfficeStream = new AgentOfficeStream(getAgentOfficeStreamUrl);
+
+if (typeof window !== "undefined") {
+  window.addEventListener(BRANCH_CHANGE_EVENT, () => agentOfficeStream.reconnect());
+}
 
 const subscribeState = (onChange: () => void) => agentOfficeStream.watch(() => onChange());
 const serverState = (): AgentOfficeConnection => "idle";

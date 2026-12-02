@@ -1,15 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
-
-export type BackButtonColors = {
-  foreground: string;
-  mutedForeground: string;
-  surfaceMuted: string;
-  borderLight: string;
-  onEmphasis?: string;
-  background: string;
-  primary: string;
-};
+import type { BackButtonColors } from "./BackButton.types";
+export type { BackButtonColors } from "./BackButton.types";
 
 export function BackButton({
   colors,

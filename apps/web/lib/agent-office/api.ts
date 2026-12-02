@@ -24,27 +24,10 @@ import {
   startThrottledFlush,
 } from "./buffer";
 import { agentOfficeStream } from "./stream";
+import type { AgentControlArgs, AgentProcessResult, RevealedRunContent } from "./api.types";
+export type { AgentControlArgs, AgentProcessResult, RevealedRunContent } from "./api.types";
 
 const BASE = "/api/agent-office";
-
-export interface AgentControlArgs {
-  agentId: string;
-  reason: string;
-}
-
-export interface AgentProcessResult {
-  ok: true;
-  pid?: number;
-  started?: boolean;
-  /** True when workers run as a server service (production): the action resumed the agent. */
-  managed?: boolean;
-}
-
-export interface RevealedRunContent {
-  input: unknown;
-  output: unknown;
-  revealedAt: string;
-}
 
 const officeApi = apiSlice.enhanceEndpoints({ addTagTypes: ["AgentOffice", "AgentOfficeRuns"] }).injectEndpoints({
   endpoints: (builder) => ({

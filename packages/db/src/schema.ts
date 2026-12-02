@@ -32,6 +32,8 @@ const bytea = customType<{ data: Buffer; driverData: Buffer }>({
   fromDriver: (value: Buffer) => value,
 });
 import type { PortalLinkScope, PricingSnapshot, WalkthroughProgressMap } from "@nnact/shared";
+import { identities } from "./identities.js";
+export type { VerificationCode } from "./schema.types.js";
 
 export const jobStatus = pgEnum("job_status", [
   "draft",
@@ -88,6 +90,10 @@ export const orgs = pgTable("orgs", {
   publicAddress: text("public_address"),
   removeOpenFieldProAttribution: boolean("remove_openfieldpro_attribution").default(false).notNull(),
   businessSettings: jsonb("business_settings").$type<Record<string, unknown>>().default(sql`'{}'::jsonb`).notNull(),
+  /** 'production' or 'sandbox'. A sandbox org is linked to its production org (migration 0067). */
+  environment: text("environment").$type<"production" | "sandbox">().default("production").notNull(),
+  /** Set only on a sandbox org: the production org it belongs to. */
+  productionOrgId: uuid("production_org_id"),
   updatedAt: updatedAt(),
   createdAt: ts(),
 });
@@ -114,6 +120,14 @@ export const users = pgTable(
     branchAccess: text("branch_access").$type<"all" | "specific">().default("all").notNull(),
     active: boolean("active").default(true).notNull(),
     mustChangePassword: boolean("must_change_password").default(false).notNull(),
+    /** The person (identity) this membership belongs to (migration 0070). */
+    identityId: uuid("identity_id").references(() => identities.id, { onDelete: "restrict" }),
+    /** Set only on a sandbox shadow user: the real person it stands for. */
+    productionUserId: uuid("production_user_id"),
+    /** The environment this person last chose; each person chooses independently. */
+    preferredEnvironment: text("preferred_environment").$type<"production" | "sandbox">().default("production").notNull(),
+    /** Whether the owner let this person use the sandbox. Owners always may. */
+    sandboxAccess: boolean("sandbox_access").default(false).notNull(),
     /** Per-user guided-walkthrough progress, keyed by walkthrough id. */
     walkthroughProgress: jsonb("walkthrough_progress")
       .$type<WalkthroughProgressMap>()
@@ -146,8 +160,6 @@ export const verificationCodes = pgTable(
     targetPurpose: index("verification_codes_target_purpose_idx").on(t.target, t.purpose),
   }),
 );
-
-export type VerificationCode = typeof verificationCodes.$inferSelect;
 
 export const customers = pgTable(
   "customers",
@@ -189,6 +201,7 @@ export const jobs = pgTable(
   {
     id: id(),
     orgId: orgId(),
+    branchId: uuid("branch_id").notNull(),
     customerId: uuid("customer_id")
       .notNull()
       .references(() => customers.id, { onDelete: "cascade" }),
@@ -247,6 +260,7 @@ export const jobs = pgTable(
   },
   (t) => ({
     orgStatus: index("jobs_org_status_idx").on(t.orgId, t.status),
+    orgBranch: index("jobs_org_branch_idx").on(t.orgId, t.branchId),
     orgAssigned: index("jobs_org_assigned_idx").on(t.orgId, t.assignedTo, t.scheduledAt),
     sched: index("jobs_scheduled_idx").on(t.scheduledAt),
     tracking: uniqueIndex("jobs_tracking_hash_idx").on(t.trackingTokenHash),

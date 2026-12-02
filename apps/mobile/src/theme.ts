@@ -2,6 +2,8 @@
 // adapted for home-service customers: deep blue hero, gold accents, card discovery.
 
 import { useColorScheme } from "react-native";
+import type { Palette } from "./theme.types";
+export type { Palette } from "./theme.types";
 
 export const gcp = {
   primary: "#1a73e8",
@@ -21,7 +23,7 @@ export const gcp = {
   onPrimary: "#ffffff",
 } as const;
 
-const light = {
+export const light = {
   background: "#f3f7fc",
   surface: "#fafcfe",
   surfaceMuted: "#e8f1fa",
@@ -70,8 +72,6 @@ const light = {
 
   gcp,
 };
-
-export type Palette = typeof light;
 
 const dark: Palette = {
   background: "#0d1117",

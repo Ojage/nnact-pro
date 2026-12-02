@@ -9,7 +9,7 @@ import {
   isSimilarCompany,
   scoreDuplicate,
   type DuplicateCandidate,
-} from "../src/growth/duplicates.js";
+} from "../src/modules/growth/domain/duplicates.js";
 
 const acme: DuplicateCandidate = {
   id: "a1111111-1111-4111-8111-111111111111",

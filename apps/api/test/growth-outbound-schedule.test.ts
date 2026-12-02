@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isStepDue, isWithinQuietHours } from "../src/growth/outbound.js";
+import { isStepDue, isWithinQuietHours } from "../src/modules/growth/application/outbound.js";
 
 const HOUR_MS = 3_600_000;
 

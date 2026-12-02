@@ -2,6 +2,8 @@ import * as React from 'react';
 
 import { cn } from './utils';
 import { Textarea } from './textarea';
+import type { LimitedTextareaProps } from "./limited-textarea.types";
+export type { LimitedTextareaProps } from "./limited-textarea.types";
 
 export function getCharacterLimitState(value: string, maxLength: number) {
   const length = value.length;
@@ -10,13 +12,6 @@ export function getCharacterLimitState(value: string, maxLength: number) {
     isOverLimit: length > maxLength,
     remaining: maxLength - length,
   };
-}
-
-export interface LimitedTextareaProps
-  extends Omit<React.ComponentProps<typeof Textarea>, 'maxLength'> {
-  maxLength: number;
-  showCounter?: boolean;
-  counterClassName?: string;
 }
 
 const LimitedTextarea = React.forwardRef<HTMLTextAreaElement, LimitedTextareaProps>(

@@ -1,73 +1,8 @@
 import { FEATURE_COMMANDS } from "@/lib/feature-search";
 import { fuzzyScore } from "@/lib/fuzzy";
 import { NAV_SECTIONS, rolesForRoute, type NavRole } from "@/lib/nav";
-
-export type ModuleIconName =
-  | "activity"
-  | "agents"
-  | "billing"
-  | "book"
-  | "calendar"
-  | "chart"
-  | "check"
-  | "clipboard"
-  | "command"
-  | "credit-card"
-  | "database"
-  | "file"
-  | "finance"
-  | "grid"
-  | "help"
-  | "home"
-  | "image"
-  | "mail"
-  | "megaphone"
-  | "news"
-  | "plug"
-  | "search"
-  | "settings"
-  | "shield"
-  | "sparkles"
-  | "star"
-  | "tools"
-  | "trend"
-  | "users"
-  | "wallet"
-  | "wrench";
-
-export interface ModuleEntry {
-  id: string;
-  href: string;
-  label: string;
-  section: string;
-  icon: ModuleIconName;
-  description: string;
-  keywords: string[];
-  roles: readonly NavRole[];
-}
-
-export type ModuleFilter = "all" | "favorites" | "recent";
-export type ModuleSort = "relevance" | "name" | "section";
-
-export interface ModuleSearchOptions {
-  query?: string;
-  sections?: string[];
-  filter?: ModuleFilter;
-  sort?: ModuleSort;
-  favorites?: string[];
-  recent?: string[];
-}
-
-export interface ModuleSearchResult {
-  entry: ModuleEntry;
-  score: number;
-}
-
-interface ModuleMeta {
-  description: string;
-  keywords: string[];
-  icon: ModuleIconName;
-}
+import type { ModuleEntry, ModuleMeta, ModuleSearchOptions, ModuleSearchResult } from "./modules.types";
+export type { ModuleEntry, ModuleFilter, ModuleIconName, ModuleSearchOptions, ModuleSearchResult, ModuleSort } from "./modules.types";
 
 const MODULE_META: Record<string, ModuleMeta> = {
   "/": {
@@ -285,10 +220,30 @@ const MODULE_META: Record<string, ModuleMeta> = {
     keywords: ["analytics", "metrics", "dashboards", "insights"],
     icon: "chart",
   },
-  "/growth/intelligence": {
-    description: "Turn customer and market signals into prioritized growth opportunities.",
-    keywords: ["signals", "insights", "opportunities", "research"],
-    icon: "sparkles",
+  "/growth": {
+    description: "See pipeline, approvals, sender health and outreach safety in one overview.",
+    keywords: ["marketing", "campaigns", "workspace", "overview", "alerts"],
+    icon: "megaphone",
+  },
+  "/growth/prospects": {
+    description: "Review researched companies, contacts and their outreach lifecycle.",
+    keywords: ["prospects", "leads", "companies", "contacts", "pipeline"],
+    icon: "users",
+  },
+  "/growth/prospects/search": {
+    description: "Discover prospects by sector and location, then score and import them.",
+    keywords: ["discovery", "search", "sectors", "csv", "import"],
+    icon: "users",
+  },
+  "/growth/competitors": {
+    description: "Review competitors, their positioning and suggested classifications.",
+    keywords: ["competitors", "market", "review", "positioning"],
+    icon: "users",
+  },
+  "/growth/sectors": {
+    description: "Manage target industries, hypotheses and allocation weights.",
+    keywords: ["sectors", "industries", "allocation", "hypotheses"],
+    icon: "chart",
   },
   "/growth/knowledge": {
     description: "Manage growth playbooks, messaging, and reusable campaign knowledge.",
@@ -314,11 +269,6 @@ const MODULE_META: Record<string, ModuleMeta> = {
     description: "Measure campaign performance, funnel conversion, and revenue impact.",
     keywords: ["metrics", "conversion", "campaigns", "roi"],
     icon: "chart",
-  },
-  "/growth": {
-    description: "Open the growth workspace and coordinate marketing activity.",
-    keywords: ["marketing", "campaigns", "workspace", "overview"],
-    icon: "megaphone",
   },
   "/growth/campaigns": {
     description: "Create, schedule, and monitor multi-channel marketing campaigns.",

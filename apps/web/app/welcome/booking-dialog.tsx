@@ -4,13 +4,7 @@ import { useRef, useState } from "react";
 import { buildWhatsAppUrl, NNACT_COMPANY } from "@nnact/shared";
 import { welcomeServices } from "./content";
 import { cn } from "@/lib/utils";
-
-type BookVisitButtonProps = {
-  label?: string;
-  service?: string;
-  variant?: "primary" | "quiet" | "light";
-  className?: string;
-};
+import type { BookVisitButtonProps } from "./booking-dialog.types";
 
 export function BookVisitButton({
   label = "Book a visit",

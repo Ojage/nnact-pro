@@ -2,14 +2,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { useMemo } from "react";
 import type { JobDTO } from "@nnact/shared";
 import { useTheme, fonts, type Palette } from "../src/theme";
-
-interface Appointment {
-  id: string;
-  jobId: string;
-  technicianId: string | null;
-  startsAt: string;
-  endsAt: string;
-}
+import type { Appointment } from "./AppointmentCard.types";
 
 function formatTime(iso: string): string {
   const d = new Date(iso);

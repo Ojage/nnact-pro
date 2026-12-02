@@ -7,14 +7,8 @@ import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
 import { EXPENSE_DEFAULT_CATEGORIES, DEFAULT_COST_CENTERS } from "@nnact/shared";
 import { expenseCategories, costCenters } from "../index.js";
 import { NNACT_ORG_ID } from "./ids.js";
-
-export type FinanceSetupSeedResult = {
-  orgId: string;
-  createdCategories: number;
-  skippedCategories: number;
-  createdCostCenters: number;
-  skippedCostCenters: number;
-};
+import type { FinanceSetupSeedResult } from "./nnact-finance-setup.types.js";
+export type { FinanceSetupSeedResult } from "./nnact-finance-setup.types.js";
 
 export async function seedNnactFinanceSetup(
   db: PostgresJsDatabase,

@@ -1,10 +1,8 @@
-import type { CustomerAuthResponseDTO } from "@nnact/shared";
+
+import type { CustomerSession } from "./customer-session.types";
+export type { CustomerSession } from "./customer-session.types";
 
 const STORAGE_KEY = "nnact.customer.session";
-
-export interface CustomerSession extends CustomerAuthResponseDTO {
-  activeOrgId: string | null;
-}
 
 export function loadCustomerSession(): CustomerSession | null {
   if (typeof window === "undefined") return null;

@@ -8,29 +8,8 @@ import { requireService, type ServiceDefinition, type ServicesConfig } from "./c
 import { CLI_ENTRY, runFile, type Paths } from "./paths.ts";
 import { groupAlive, isPortOpen, ownership, portHolder, procGroup, signalGroup, sleep, waitForGroupExit } from "./proc.ts";
 import type { RunRecord } from "./runner.ts";
-
-export type ServiceState = "stopped" | "starting" | "running" | "unhealthy" | "crashed" | "stopping";
-
-export interface ServiceStatus {
-  name: string;
-  description: string;
-  state: ServiceState;
-  pid: number | null;
-  port: number | null;
-  startedAt: string | null;
-  uptimeMs: number | null;
-  healthy: boolean | null;
-  exitCode: number | null;
-  detail: string | null;
-  autostart: boolean;
-}
-
-export interface ActionResult {
-  ok: boolean;
-  name: string;
-  message: string;
-  unchanged?: boolean;
-}
+import type { ActionResult, ServiceStatus } from "./supervisor.types.ts";
+export type { ActionResult, ServiceState, ServiceStatus } from "./supervisor.types.ts";
 
 /** Dev servers can take a while to compile before they answer. */
 export const START_GRACE_MS = 90_000;

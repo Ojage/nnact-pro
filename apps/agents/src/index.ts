@@ -3,10 +3,10 @@
 // own scoped token. The kill switch (agent_controls, set from the Agent
 // Office) and the per-agent daily cost cap are checked before every lease.
 import { and, eq, isNull, lt } from "drizzle-orm";
-import { createAgentLoop, createStructuredAgentLogger, type AgentLoop, type AgentWorkContext } from "@nnact/agent-kit";
+import { createAgentLoop, createStructuredAgentLogger } from "@nnact/agent-kit";
 import { db, agentMedia, orgs } from "@nnact/db";
 import { AGENT_ID, type AgentId } from "@nnact/shared";
-import { deleteAgentMedia } from "../../api/src/agent/media-storage.js";
+import { deleteAgentMedia } from "../../api/src/modules/intake/adapters/storage/media-storage.js";
 import { compareAssignments, processDispatchJob } from "./agents/dispatch/handler.js";
 import { processIntakeMessage } from "./agents/intake/handler.js";
 import { processQuoteJob } from "./agents/quoting/handler.js";
@@ -17,6 +17,8 @@ import { DbAgentLeaseStore } from "./platform/lease-store.js";
 import { AgentOffice } from "./platform/office.js";
 import { enqueueWorkForAgent } from "./platform/work-source.js";
 import { extraHandlers } from "./agents/registry.js";
+import type { AgentHandler, Worker } from "./index.types.js";
+export type { AgentHandler } from "./index.types.js";
 
 const POLL_MS = Number(process.env.AGENT_POLL_MS ?? 15_000);
 const API_URL = (process.env.AGENT_API_URL ?? "http://api:3001").replace(/\/$/, "");
@@ -29,8 +31,6 @@ const killSwitch = createDbKillSwitch();
 const costGuard = createDbCostGuard();
 const logger = createStructuredAgentLogger();
 
-export type AgentHandler = (api: AgentPlatformApi, office: AgentOffice, context: AgentWorkContext) => Promise<void>;
-
 const HANDLERS: Partial<Record<AgentId, AgentHandler>> = {
   [AGENT_ID.intake]: (api, office, context) =>
     processIntakeMessage(api, office, String(context.lease.payload.messageId ?? context.lease.leaseKey), context.lease.id),
@@ -38,13 +38,6 @@ const HANDLERS: Partial<Record<AgentId, AgentHandler>> = {
   [AGENT_ID.dispatch]: (api, office, context) => processDispatchJob(api, office, context.orgId, String(context.lease.payload.jobId), context.lease.id),
   ...extraHandlers,
 };
-
-interface Worker {
-  agentId: AgentId;
-  api: AgentPlatformApi;
-  office: AgentOffice;
-  loop: AgentLoop;
-}
 
 function createWorker(agentId: AgentId): Worker {
   const handler = HANDLERS[agentId];

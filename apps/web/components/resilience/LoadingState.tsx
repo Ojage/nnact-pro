@@ -4,14 +4,8 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { LOADING_POLICY, RESILIENCE_MESSAGES } from "@nnact/shared";
 import { cn } from "@/components/ui/utils";
-
-export interface LoadingStateProps {
-  label?: string;
-  hint?: string;
-  onCancel?: () => void;
-  delayed?: boolean;
-  className?: string;
-}
+import type { LoadingStateProps } from "./LoadingState.types";
+export type { LoadingStateProps } from "./LoadingState.types";
 
 export function LoadingState({
   label = "Loading",

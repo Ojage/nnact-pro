@@ -1,22 +1,5 @@
-// Shared navigation and auth helpers used by Sidebar, MobileNav, and CommandPalette.
-// NNACT Pro is an open-source field-service operations platform with appliance-service workflows.
-
-export interface NavLink {
-  href: string;
-  label: string;
-  icon: string;
-  /** [data-tour] id for the guided-walkthrough engine (see shared walkthroughs). */
-  tour?: string;
-}
-
-export interface NavSection {
-  label: string;
-  home: string;
-  links: NavLink[];
-}
-
-/** Staff roles in NNACT Pro. Owner sees everything; the matrix below narrows the rest. */
-export type NavRole = "owner" | "dispatcher" | "secretary" | "technician";
+import type { NavLink, NavRole, NavSection } from "./nav.types";
+export type { NavLink, NavRole, NavSection } from "./nav.types";
 
 const ALL_ROLES: readonly NavRole[] = ["owner", "dispatcher", "secretary", "technician"];
 
@@ -183,13 +166,16 @@ export const NAV_SECTIONS: NavSection[] = [
     label: "Growth",
     home: "/growth",
     links: [
-      { href: "/growth/intelligence", label: "Growth Intelligence", icon: "◎" },
+      { href: "/growth", label: "Overview", icon: "◎" },
+      { href: "/growth/prospects", label: "Prospects", icon: "◈" },
+      { href: "/growth/prospects/search", label: "Prospect Search", icon: "⌕" },
       { href: "/growth/knowledge", label: "Project Knowledge", icon: "▤" },
+      { href: "/growth/competitors", label: "Competitors", icon: "◇" },
+      { href: "/growth/sectors", label: "Sector Opportunities", icon: "⊞" },
       { href: "/growth/autopilot", label: "Autopilot", icon: "⟲" },
       { href: "/growth/inbox", label: "Unified Inbox", icon: "✉" },
       { href: "/growth/pipeline", label: "Pipeline", icon: "◆" },
       { href: "/growth/analytics", label: "Growth Analytics", icon: "◩" },
-      { href: "/growth", label: "Prospects", icon: "◈" },
       { href: "/growth/campaigns", label: "Campaigns", icon: "▤" },
       { href: "/growth/senders", label: "Sender Registry", icon: "✉" },
       { href: "/growth/suppressions", label: "Suppression List", icon: "⊘" },

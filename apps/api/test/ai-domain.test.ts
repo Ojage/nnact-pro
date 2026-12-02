@@ -2,10 +2,10 @@
 // These files never touch the database, HTTP, or provider SDKs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { nextSlot, dueSlots, slotKey, parseSlotKey, zoneOffsetMinutes, toUtc, hashValue, estimateCostCents } from "../src/ai/domain.js";
-import { findNearDuplicate } from "../src/ai/duplicate.js";
-import { blocksToBodyDocument } from "../src/ai/blocknote.js";
-import { pickTopicSeed, categoryFor } from "../src/ai/planner.js";
+import { nextSlot, dueSlots, slotKey, parseSlotKey, zoneOffsetMinutes, toUtc, hashValue, estimateCostCents } from "../src/modules/ai/domain.js";
+import { findNearDuplicate } from "../src/modules/ai/duplicate.js";
+import { blocksToBodyDocument } from "../src/modules/ai/blocknote.js";
+import { pickTopicSeed, categoryFor } from "../src/modules/ai/planner.js";
 
 const baseSettings = {
   timezone: "Africa/Douala", // UTC+1

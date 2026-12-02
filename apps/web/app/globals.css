@@ -884,3 +884,149 @@ html:has(.welcome-page) {
   --console-chart-mark: #b08a12;
   --console-chart-grid: #3c4043;
 }
+
+/* ---------------------------------------------------------------------------
+ * Company sign-up: a quiet, near-white page with one question per screen,
+ * underline-only fields and a pill action (modelled on Firebase's "Create a
+ * project"). Brand yellow appears only on the enabled primary action and the
+ * focused field.
+ * ------------------------------------------------------------------------- */
+:root {
+  --onboard-bg: #fafafa;
+  --onboard-text: #1f1f1f;
+  --onboard-muted: #5f6368;
+  --onboard-line: #dadce0;
+  --onboard-line-focus: #9c7400;
+  --onboard-disabled-bg: #e8eaed;
+  --onboard-disabled-text: #80868b;
+  --onboard-link: #7a5b00;
+  --onboard-error: #b3261e;
+}
+
+.dark {
+  --onboard-bg: #131314;
+  --onboard-text: #e3e3e3;
+  --onboard-muted: #a8acb0;
+  --onboard-line: #5f6368;
+  --onboard-line-focus: #ffd95c;
+  --onboard-disabled-bg: #2d2f31;
+  --onboard-disabled-text: #8e9196;
+  --onboard-link: #ffd95c;
+  --onboard-error: #f2b8b5;
+}
+
+/* Sign-up art panel: a rounded rectangle on the far right holding the
+ * company-setup illustration, one scene per step. Hidden below 1100px so the
+ * form keeps the space. The illustration is drawn on white, so the panel is
+ * white in both themes. */
+.onboard-art {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .onboard-art {
+    display: block;
+    position: fixed;
+    top: 50%;
+    right: 32px;
+    translate: 0 -50%;
+    /* The scenes are 4:5; matching that ratio shows them whole instead of
+       zooming in, which is what made them look soft. */
+    width: min(clamp(320px, 34vw, 560px), calc((100dvh - 40px) * 0.8));
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #ffffff;
+  }
+}
+
+/* Keep the form clear of the panel whatever the window width. */
+@media (min-width: 1100px) {
+  .onboard-column {
+    max-width: min(720px, calc(100vw - 132px - min(clamp(320px, 34vw, 560px), calc((100dvh - 40px) * 0.8)) - 96px));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .onboard-art-image {
+    animation: onboard-art-in 0.45s ease-out both;
+  }
+}
+
+/* The Lottie animation sits over the still image and fades in once its first
+ * frame is drawn; the still then steps aside. */
+.onboard-art-motion {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease-out;
+}
+
+.onboard-art-motion[data-playing="true"] {
+  opacity: 1;
+}
+
+.onboard-art-image[data-hidden="true"] {
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
+}
+
+@keyframes onboard-art-in {
+  from {
+    opacity: 0;
+    scale: 1.03;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Product hero preview: a new item settles in from slightly below. */
+@keyframes hero-arrive {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Sign-in: the page takes the landscape's sky colour, and the hills sit along
+ * the bottom edge behind the card. In dark mode the art steps back. */
+.signin-backdrop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #fbf6ea;
+}
+
+.signin-landscape {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  width: 100%;
+  height: min(62vh, 640px);
+  object-fit: cover;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Narrow screens see a slice of the scene: anchor it on the workshop. */
+@media (max-width: 640px) {
+  .signin-landscape {
+    height: 30vh;
+    object-position: 4% bottom;
+  }
+}
+
+.dark .signin-backdrop {
+  background: #14130f;
+}
+
+.dark .signin-landscape {
+  opacity: 0.16;
+}

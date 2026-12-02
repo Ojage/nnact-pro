@@ -1,9 +1,9 @@
 import { z } from "zod";
+export type { TriagePriority, TriageSuggestionDTO, TriageSuggestionWrite } from "./triage.types.js";
 
 export const TRIAGE_PRIORITIES = ["low", "normal", "high", "urgent"] as const;
 
 export const triagePrioritySchema = z.enum(TRIAGE_PRIORITIES);
-export type TriagePriority = z.infer<typeof triagePrioritySchema>;
 
 export const triageLikelyFaultSchema = z.object({
   name: z.string().trim().min(1).max(160),
@@ -36,9 +36,6 @@ export const triageSuggestionDTOSchema = z.object({
   confidence: z.number(),
   createdAt: z.string(),
 });
-
-export type TriageSuggestionWrite = z.infer<typeof triageSuggestionWriteSchema>;
-export type TriageSuggestionDTO = z.infer<typeof triageSuggestionDTOSchema>;
 
 export const triageOutcomeRequestSchema = z.object({
   state: z.enum(["accepted", "changed", "ignored"]),

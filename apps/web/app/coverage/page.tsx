@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
+import type { SearchParams } from "./page.types";
 
 const EMPTY: CoverageResponse = {
   workflows: [],
@@ -43,11 +44,13 @@ function severityPill(severity: string) {
   return "border-border bg-surface-300 text-fg-muted";
 }
 
-export default async function CoveragePage() {
+export default async function CoveragePage({ searchParams }: { searchParams?: SearchParams }) {
+  const params = (await searchParams) ?? {};
+  const branch = typeof params.branch === "string" ? params.branch : null;
   let coverage = EMPTY;
   let error: string | null = null;
   try {
-    coverage = await serverApi.diagnosticsCoverage();
+    coverage = await serverApi.diagnosticsCoverage(branch);
   } catch (caught) {
     error = caught instanceof Error ? caught.message : String(caught);
   }
@@ -76,7 +79,6 @@ export default async function CoveragePage() {
         </Card>
       )}
 
-      {/* --- Hero stats --- */}
       <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-6" data-tour="coverage-hero">
         {[
           ["Validated workflows", validated, "text-green"],
@@ -96,7 +98,6 @@ export default async function CoveragePage() {
       </div>
 
       <div className="space-y-8">
-        {/* --- Coverage gaps by product family --- */}
         <Card data-tour="coverage-families">
           <CardHeader>
             <CardTitle>
@@ -174,7 +175,6 @@ export default async function CoveragePage() {
           </CardContent>
         </Card>
 
-        {/* --- Workflow library health --- */}
         <Card>
           <CardHeader>
             <CardTitle>Workflow library</CardTitle>
@@ -261,7 +261,6 @@ export default async function CoveragePage() {
           </CardContent>
         </Card>
 
-        {/* --- Open corrections --- */}
         {coverage.quality.openCorrections > 0 && (
           <Card>
             <CardHeader>

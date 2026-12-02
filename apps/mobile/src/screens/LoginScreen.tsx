@@ -20,7 +20,8 @@ import {
   isValidCameroonMobile,
   normalizePhone,
 } from "@nnact/shared";
-import { staffLogin, staffLoginWithPhone, staffRequestOtp, staffVerifyOtp, staffRequestPasswordReset, staffResetPassword } from "../auth-api";
+import { OrganizationChoiceRequired, staffLogin, staffLoginWithPhone, staffRequestOtp, staffSelectOrganization, staffVerifyOtp, staffRequestPasswordReset, staffResetPassword } from "../auth-api";
+import type { MembershipOptionDTO } from "../auth-api";
 import type { StoredStaffSession } from "../auth-storage";
 import { Card, PrimaryButton, TextField } from "../components/ui";
 import { HeroCarousel } from "../components/HeroCarousel";
@@ -91,6 +92,35 @@ export function LoginScreen({
   const [verifying, setVerifying] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [choice, setChoice] = useState<{ memberships: MembershipOptionDTO[]; selectionToken: string } | null>(null);
+  const [choosing, setChoosing] = useState<string | null>(null);
+
+  /** Finishes a sign-in; a person in several organizations picks one first. */
+  async function finish(pending: Promise<StoredStaffSession>) {
+    try {
+      onSignedIn(await pending);
+    } catch (err) {
+      if (err instanceof OrganizationChoiceRequired) {
+        setChoice({ memberships: err.memberships, selectionToken: err.selectionToken });
+        return;
+      }
+      throw err;
+    }
+  }
+
+  async function chooseOrganization(membershipId: string) {
+    if (!choice || choosing) return;
+    setChoosing(membershipId);
+    setError(null);
+    try {
+      onSignedIn(await staffSelectOrganization(choice.selectionToken, membershipId));
+    } catch (err) {
+      setError(formatNetworkError(err));
+      setChoice(null);
+    } finally {
+      setChoosing(null);
+    }
+  }
 
   const [showReset, setShowReset] = useState(false);
   const [resetStage, setResetStage] = useState<"identifier" | "code">("identifier");
@@ -197,7 +227,7 @@ export function LoginScreen({
     setVerifying(true);
     setError(null);
     try {
-      onSignedIn(await staffVerifyOtp(requestedPhone, code));
+      await finish(staffVerifyOtp(requestedPhone, code));
     } catch (err) {
       setError(formatNetworkError(err));
       setDigits(Array(OTP_DIGITS).fill(""));
@@ -218,9 +248,9 @@ export function LoginScreen({
     setError(null);
     try {
       if (email.includes("@")) {
-        onSignedIn(await staffLogin(email.trim(), password));
+        await finish(staffLogin(email.trim(), password));
       } else if (email.trim()) {
-        onSignedIn(await staffLoginWithPhone(email.trim(), password));
+        await finish(staffLoginWithPhone(email.trim(), password));
       } else {
         setError("Enter your email or phone number.");
       }
@@ -264,7 +294,7 @@ export function LoginScreen({
       const payload = resetLooksLikeEmail
         ? { email: resetIdentifier.trim(), code: resetCode.trim(), newPassword: resetNewPassword }
         : { phone: resetIdentifier.trim(), code: resetCode.trim(), newPassword: resetNewPassword };
-      onSignedIn(await staffResetPassword(payload));
+      await finish(staffResetPassword(payload));
     } catch (err) {
       setError(formatNetworkError(err));
     } finally {
@@ -327,7 +357,29 @@ export function LoginScreen({
 
         <View style={styles.form}>
 <Card colors={colors} elevated>
-{showReset ? (
+{choice ? (
+  <>
+    <Text style={styles.codeTitle}>Choose an organization</Text>
+    <Text style={styles.codeSub}>
+      You work for several organizations. Each keeps its own jobs, role and branches. / Vous travaillez pour plusieurs organisations : choisissez-en une.
+    </Text>
+    {choice.memberships.map((item) => (
+      <View key={item.membershipId} style={{ marginTop: spacing.sm }}>
+        <PrimaryButton
+          colors={colors}
+          variant="secondary"
+          label={`${item.org.name} · ${item.role}`}
+          loading={choosing === item.membershipId}
+          disabled={Boolean(choosing)}
+          onPress={() => void chooseOrganization(item.membershipId)}
+        />
+      </View>
+    ))}
+    <View style={{ marginTop: spacing.md }}>
+      <PrimaryButton colors={colors} variant="ghost" label="Back to sign in" onPress={() => setChoice(null)} />
+    </View>
+  </>
+) : showReset ? (
   <>
     <Text style={styles.codeTitle}>Reset your password</Text>
     <Text style={styles.codeSub}>

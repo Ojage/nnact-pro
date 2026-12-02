@@ -1,19 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { fonts, spacing, type Palette } from "../theme";
-
-export type TabId = "today" | "jobs" | "diagnostics" | "office" | "account";
-
-export type StaffRole = "owner" | "dispatcher" | "secretary" | "technician";
-
-type TabConfig = {
-  id: TabId;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  iconActive: keyof typeof Ionicons.glyphMap;
-  /** Stub only: set to true to hide from the default technician tab set. */
-  officeOnly?: boolean;
-};
+import type { TabConfig, TabId } from "./BottomTabBar.types";
+export type { StaffRole, TabId } from "./BottomTabBar.types";
 
 const TABS: TabConfig[] = [
   { id: "today", label: "Today", icon: "today-outline", iconActive: "today" },

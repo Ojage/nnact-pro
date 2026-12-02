@@ -7,12 +7,7 @@ import { useSessionUser } from "@/lib/use-session-user";
 import { searchFeatureCommands } from "@/lib/feature-search";
 import type { FeatureCommand } from "@/lib/feature-search";
 import type { NavRole } from "@/lib/nav";
-
-interface DropdownRect {
-  top: number;
-  left: number;
-  width: number;
-}
+import type { DropdownRect } from "./sidebar-search.types";
 
 export function SidebarSearch() {
   const router = useRouter();

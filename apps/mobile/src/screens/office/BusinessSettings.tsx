@@ -6,6 +6,7 @@ import type { StoredStaffSession } from "../../auth-storage";
 import { orgSettings, updateOrgSettings, type OfficeOrgSettings } from "../../office-api";
 import { ActionButton, InlineError, OfficeHeader, SectionLabel, Sheet, Tag } from "./shared";
 import { fonts, spacing, type Palette } from "../../theme";
+import type { Editor } from "./BusinessSettings.types";
 
 const DEPOSIT_MODES: { value: DepositMode; label: string }[] = [
   { value: "none", label: "No deposit" },
@@ -24,8 +25,6 @@ const DUE_TERMS: { value: InvoiceDueTerm; label: string }[] = [
   { value: "work_completion", label: "On completion" },
   { value: "net_days", label: "Net days" },
 ];
-
-type Editor = "company" | "currency" | "estimate" | "invoice" | "numbering" | null;
 
 export function BusinessSettingsScreen({
   colors,

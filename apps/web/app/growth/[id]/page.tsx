@@ -96,7 +96,7 @@ export default function GrowthProspectDetailPage() {
       <div>
         <PageHeader title="Prospect not found" />
         <Button variant="outline" asChild>
-          <Link href="/growth">Back to prospects</Link>
+          <Link href="/growth/prospects">Back to prospects</Link>
         </Button>
       </div>
     );
@@ -159,7 +159,7 @@ export default function GrowthProspectDetailPage() {
           .join(" · ")}
         actions={
           <Button variant="outline" asChild>
-            <Link href="/growth">Back</Link>
+            <Link href="/growth/prospects">Back</Link>
           </Button>
         }
       />

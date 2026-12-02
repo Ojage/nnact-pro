@@ -4,7 +4,7 @@ import {
   requiredRolesForRequest,
   roleCanSyncOperation,
   technicianJobPatchAllowed,
-} from "../src/operational-authorization.js";
+} from "../src/platform/auth/authorization.js";
 
 test("owner-only and office write routes are classified explicitly", () => {
   assert.equal(requiredRolesForRequest("PATCH", "/api/users/user-1"), null);
@@ -19,6 +19,9 @@ test("owner-only and office write routes are classified explicitly", () => {
   assert.deepEqual(requiredRolesForRequest("PATCH", "/api/service-visits/visit-1"), ["owner", "dispatcher"]);
   assert.deepEqual(requiredRolesForRequest("POST", "/api/reviews"), ["owner", "dispatcher"]);
   assert.deepEqual(requiredRolesForRequest("POST", "/api/jobs"), ["owner", "dispatcher"]);
+  assert.deepEqual(requiredRolesForRequest("POST", "/api/branches"), ["owner"]);
+  assert.deepEqual(requiredRolesForRequest("PATCH", "/api/users/user-1/branch-access"), ["owner"]);
+  assert.equal(requiredRolesForRequest("GET", "/api/users/user-1/branch-access"), null);
   assert.equal(requiredRolesForRequest("GET", "/api/invoices"), null);
   assert.equal(requiredRolesForRequest("PATCH", "/api/jobs/job-1"), null);
 });
@@ -37,6 +40,8 @@ test("versioned /api/v1 paths get the same role guards as the legacy /api base",
   assert.equal(requiredRolesForRequest("POST", "/api/v1/users/user-1/avatar"), null);
   assert.deepEqual(requiredRolesForRequest("DELETE", "/api/v1/users/user-1"), ["owner"]);
   assert.deepEqual(requiredRolesForRequest("PATCH", "/api/v1/org/me"), ["owner"]);
+  assert.deepEqual(requiredRolesForRequest("POST", "/api/v1/branches"), ["owner"]);
+  assert.deepEqual(requiredRolesForRequest("PATCH", "/api/v1/users/user-1/branch-access"), ["owner"]);
   assert.deepEqual(requiredRolesForRequest("POST", "/api/v1/operations/backups"), ["owner"]);
   assert.deepEqual(requiredRolesForRequest("POST", "/api/v1/jobs"), ["owner", "dispatcher"]);
   assert.deepEqual(requiredRolesForRequest("PATCH", "/api/v1/equipment/equip-1"), ["owner", "dispatcher", "secretary"]);

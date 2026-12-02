@@ -1,3 +1,6 @@
+import type { GrowthCampaignPurpose, GrowthCampaignStatus, GrowthKnowledgeCategory, GrowthKnowledgeProvenance, GrowthKnowledgeSourceType, GrowthKnowledgeStatus, GrowthOutboundStatus, GrowthProspectLifecycle, GrowthSenderVerificationState, GrowthSuppressionReason } from "./growth.types.js";
+export type { GrowthAnalyticsOverviewDTO, GrowthAutopilotDecisionDTO, GrowthAutopilotMode, GrowthAutopilotSettingsDTO, GrowthCampaignPurpose, GrowthCampaignStatus, GrowthCompetitorClassification, GrowthCompetitorDTO, GrowthCompetitorReviewStatus, GrowthContactDetailDTO, GrowthContactDetailKind, GrowthDuplicateField, GrowthDuplicateMatchDTO, GrowthInboxMessageDTO, GrowthInboxThreadDTO, GrowthInboxView, GrowthIngestStatus, GrowthIntelligenceOverviewDTO, GrowthKnowledgeCategory, GrowthKnowledgeFactDTO, GrowthKnowledgeIngestRunDTO, GrowthKnowledgeProvenance, GrowthKnowledgeSourceType, GrowthKnowledgeStatus, GrowthOpportunityDTO, GrowthOpportunityStage, GrowthOutboundStatus, GrowthProspectDTO, GrowthProspectLifecycle, GrowthProspectSource, GrowthRecipientStatus, GrowthReplyDraftDTO, GrowthReplyIntent, GrowthSectorDTO, GrowthSenderIdentityDTO, GrowthSenderVerificationState, GrowthSuppressionDTO, GrowthSuppressionReason, GrowthSuppressionScope } from "./growth.types.js";
+
 // NNACT Pro — Growth & Outreach domain (Stage 1: prospects, senders, suppression).
 //
 // Single source of truth shared by the API, web and mobile so the prospect
@@ -21,7 +24,6 @@ export const GROWTH_PROSPECT_LIFECYCLE = [
   "LOST",
   "DO_NOT_CONTACT",
 ] as const;
-export type GrowthProspectLifecycle = (typeof GROWTH_PROSPECT_LIFECYCLE)[number];
 
 /** Lifecycle states that are still workable (not won, lost or blocked). */
 export const GROWTH_OPEN_LIFECYCLES: readonly GrowthProspectLifecycle[] = [
@@ -44,10 +46,8 @@ export const GROWTH_PROSPECT_SOURCE = [
   "IMPORT",
   "OTHER",
 ] as const;
-export type GrowthProspectSource = (typeof GROWTH_PROSPECT_SOURCE)[number];
 
 export const GROWTH_CONTACT_DETAIL_KIND = ["EMAIL", "PHONE", "WHATSAPP"] as const;
-export type GrowthContactDetailKind = (typeof GROWTH_CONTACT_DETAIL_KIND)[number];
 
 export const GROWTH_SENDER_VERIFICATION_STATE = [
   "PENDING",
@@ -55,10 +55,8 @@ export const GROWTH_SENDER_VERIFICATION_STATE = [
   "FAILED",
   "REVOKED",
 ] as const;
-export type GrowthSenderVerificationState = (typeof GROWTH_SENDER_VERIFICATION_STATE)[number];
 
 export const GROWTH_SUPPRESSION_SCOPE = ["EMAIL", "DOMAIN", "PHONE", "COMPANY"] as const;
-export type GrowthSuppressionScope = (typeof GROWTH_SUPPRESSION_SCOPE)[number];
 
 export const GROWTH_SUPPRESSION_REASON = [
   "OPT_OUT",
@@ -69,7 +67,6 @@ export const GROWTH_SUPPRESSION_REASON = [
   "PREVIOUS_CUSTOMER_DO_NOT_CONTACT",
   "OTHER",
 ] as const;
-export type GrowthSuppressionReason = (typeof GROWTH_SUPPRESSION_REASON)[number];
 
 /** Human labels for the sender registry. */
 export const GROWTH_SENDER_VERIFICATION_LABELS: Record<GrowthSenderVerificationState, string> = {
@@ -89,89 +86,8 @@ export const GROWTH_SUPPRESSION_REASON_LABELS: Record<GrowthSuppressionReason, s
   OTHER: "Other",
 };
 
-export interface GrowthContactDetailDTO {
-  id: string;
-  prospectId: string;
-  kind: GrowthContactDetailKind;
-  label?: string | null;
-  /** Value exactly as recorded, for display and audit. */
-  value: string;
-  isPrimary: boolean;
-  /** Where this detail came from, e.g. "company website", "trade directory". */
-  source?: string | null;
-  sourceUrl?: string | null;
-  /** When the detail was captured or last confirmed. */
-  sourceDate?: string | null;
-  createdAt: string;
-}
-
-export interface GrowthProspectDTO {
-  id: string;
-  companyName: string;
-  websiteDomain?: string | null;
-  industry?: string | null;
-  city?: string | null;
-  region?: string | null;
-  country?: string | null;
-  equipmentNeeds?: string | null;
-  lifecycle: GrowthProspectLifecycle;
-  source: GrowthProspectSource;
-  sourceDetail?: string | null;
-  notes?: string | null;
-  assignedTo?: string | null;
-  linkedCustomerId?: string | null;
-  /** Set when this prospect was merged into another record. */
-  mergedIntoId?: string | null;
-  verifiedAt?: string | null;
-  lastContactedAt?: string | null;
-  contacts?: GrowthContactDetailDTO[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface GrowthSenderIdentityDTO {
-  id: string;
-  displayName: string;
-  /** The real sending/receiving inbox. */
-  email: string;
-  replyToEmail?: string | null;
-  roleTitle?: string | null;
-  verificationState: GrowthSenderVerificationState;
-  verificationMethod?: string | null;
-  verifiedAt?: string | null;
-  /** Whether an owner approved this identity for cold outreach. */
-  coldApproved: boolean;
-  coldApprovedAt?: string | null;
-  isActive: boolean;
-  isDefault: boolean;
-  createdAt: string;
-}
-
-export interface GrowthSuppressionDTO {
-  id: string;
-  scope: GrowthSuppressionScope;
-  /** Value as recorded. */
-  value: string;
-  reason: GrowthSuppressionReason;
-  note?: string | null;
-  createdAt: string;
-}
-
-/** Result of the duplicate check run before a prospect is created. */
-export interface GrowthDuplicateMatchDTO {
-  /** Id of the existing prospect that matched. */
-  id: string;
-  companyName: string;
-  websiteDomain?: string | null;
-  /** Which normalized field matched, e.g. "EMAIL", "DOMAIN", "PHONE", "COMPANY". */
-  matchedOn: GrowthDuplicateField;
-  /** 0–100; higher is stronger evidence that both records are the same entity. */
-  score: number;
-}
-
 /** Fields the duplicate check can match on. */
 export const GROWTH_DUPLICATE_FIELDS = ["EMAIL", "DOMAIN", "PHONE", "COMPANY"] as const;
-export type GrowthDuplicateField = (typeof GROWTH_DUPLICATE_FIELDS)[number];
 
 /** Campaign taxonomy. Mirrors growth_campaign_purpose in the database. */
 export const GROWTH_CAMPAIGN_PURPOSE = [
@@ -179,7 +95,6 @@ export const GROWTH_CAMPAIGN_PURPOSE = [
   "PERMISSION_MARKETING",
   "EXISTING_CUSTOMER",
 ] as const;
-export type GrowthCampaignPurpose = (typeof GROWTH_CAMPAIGN_PURPOSE)[number];
 
 export const GROWTH_CAMPAIGN_PURPOSE_LABELS: Record<GrowthCampaignPurpose, string> = {
   COLD_OUTREACH: "Cold outreach",
@@ -200,7 +115,6 @@ export const GROWTH_CAMPAIGN_STATUS = [
   "COMPLETED",
   "CANCELLED",
 ] as const;
-export type GrowthCampaignStatus = (typeof GROWTH_CAMPAIGN_STATUS)[number];
 
 export const GROWTH_CAMPAIGN_STATUS_LABELS: Record<GrowthCampaignStatus, string> = {
   DRAFT: "Draft",
@@ -228,7 +142,6 @@ export const GROWTH_RECIPIENT_STATUS = [
   "SKIPPED",
   "CONVERTED",
 ] as const;
-export type GrowthRecipientStatus = (typeof GROWTH_RECIPIENT_STATUS)[number];
 
 /** Mirrors growth_outbound_status in the database. */
 export const GROWTH_OUTBOUND_STATUS = [
@@ -238,7 +151,6 @@ export const GROWTH_OUTBOUND_STATUS = [
   "SUPPRESSED",
   "BLOCKED",
 ] as const;
-export type GrowthOutboundStatus = (typeof GROWTH_OUTBOUND_STATUS)[number];
 
 export const GROWTH_OUTBOUND_STATUS_LABELS: Record<GrowthOutboundStatus, string> = {
   QUEUED: "Queued",
@@ -265,7 +177,6 @@ export const GROWTH_KNOWLEDGE_SOURCE_TYPE = [
   "MANUAL_ENTRY",
   "AI_INFERENCE",
 ] as const;
-export type GrowthKnowledgeSourceType = (typeof GROWTH_KNOWLEDGE_SOURCE_TYPE)[number];
 
 /**
  * Approval lifecycle. Only APPROVED facts may be used in campaign copy; PENDING
@@ -278,7 +189,6 @@ export const GROWTH_KNOWLEDGE_STATUS = [
   "REJECTED",
   "OBSOLETE",
 ] as const;
-export type GrowthKnowledgeStatus = (typeof GROWTH_KNOWLEDGE_STATUS)[number];
 
 /** How a fact was established, independent of approval. */
 export const GROWTH_KNOWLEDGE_PROVENANCE = [
@@ -289,7 +199,6 @@ export const GROWTH_KNOWLEDGE_PROVENANCE = [
   /** Typed by a person. Authoritative, but still attributable to them. */
   "MANUAL",
 ] as const;
-export type GrowthKnowledgeProvenance = (typeof GROWTH_KNOWLEDGE_PROVENANCE)[number];
 
 /** What the fact is about, used to group review and to gate campaign claims. */
 export const GROWTH_KNOWLEDGE_CATEGORY = [
@@ -308,7 +217,6 @@ export const GROWTH_KNOWLEDGE_CATEGORY = [
   "CALL_TO_ACTION",
   "SALES_MATERIALS",
 ] as const;
-export type GrowthKnowledgeCategory = (typeof GROWTH_KNOWLEDGE_CATEGORY)[number];
 
 /** Human labels for the knowledge review queue. */
 export const GROWTH_KNOWLEDGE_CATEGORY_LABELS: Record<GrowthKnowledgeCategory, string> = {
@@ -374,47 +282,6 @@ export const GROWTH_INGEST_STATUS = [
   "FAILED",
   "BLOCKED",
 ] as const;
-export type GrowthIngestStatus = (typeof GROWTH_INGEST_STATUS)[number];
-
-export interface GrowthKnowledgeFactDTO {
-  id: string;
-  factKey: string;
-  category: GrowthKnowledgeCategory;
-  subject: string;
-  supportingPassage?: string | null;
-  sourceType: GrowthKnowledgeSourceType;
-  sourceUrl?: string | null;
-  sourceDocumentId?: string | null;
-  sourceTitle?: string | null;
-  extractedAt?: string | null;
-  /** 0–100 confidence that the passage supports the subject. */
-  confidence: number;
-  provenance: GrowthKnowledgeProvenance;
-  status: GrowthKnowledgeStatus;
-  manuallyCorrected: boolean;
-  approvedAt?: string | null;
-  rejectedReason?: string | null;
-  lastReviewedAt?: string | null;
-  contradictionGroup?: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface GrowthKnowledgeIngestRunDTO {
-  id: string;
-  sourceType: string;
-  sourceUrl?: string | null;
-  sourceTitle?: string | null;
-  status: GrowthIngestStatus;
-  extractor: string;
-  factsSeen: number;
-  factsCreated: number;
-  factsSkipped: number;
-  missingCategories: string[];
-  error?: string | null;
-  startedAt: string;
-  finishedAt?: string | null;
-}
 
 export const GROWTH_COMPETITOR_CLASSIFICATION = [
   "DIRECT_LOCAL",
@@ -422,7 +289,6 @@ export const GROWTH_COMPETITOR_CLASSIFICATION = [
   "INTERNATIONAL_REFERENCE",
   "UNRELATED",
 ] as const;
-export type GrowthCompetitorClassification = (typeof GROWTH_COMPETITOR_CLASSIFICATION)[number];
 
 export const GROWTH_COMPETITOR_REVIEW_STATUS = [
   "SUGGESTED",
@@ -430,77 +296,8 @@ export const GROWTH_COMPETITOR_REVIEW_STATUS = [
   "REJECTED",
   "EXCLUDED",
 ] as const;
-export type GrowthCompetitorReviewStatus = (typeof GROWTH_COMPETITOR_REVIEW_STATUS)[number];
-
-export interface GrowthCompetitorDTO {
-  id: string;
-  name: string;
-  websiteDomain?: string | null;
-  classification: GrowthCompetitorClassification;
-  reviewStatus: GrowthCompetitorReviewStatus;
-  geography?: string | null;
-  services?: string | null;
-  targetCustomers?: string | null;
-  positioning?: string | null;
-  visibleOffers?: string | null;
-  evidenceSummary?: string | null;
-  sourceUrls: string[];
-  reviewNotes?: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface GrowthSectorDTO {
-  id: string;
-  slug: string;
-  name: string;
-  isActive: boolean;
-  pinned: boolean;
-  excluded: boolean;
-  paused: boolean;
-  services: string[];
-  equipmentTypes: string[];
-  hypotheses: { text: string; supported: boolean; evidenceIds?: string[] }[];
-  decisionMakers?: string | null;
-  prospectCriteria?: string | null;
-  offerTemplate?: string | null;
-  callToAction?: string | null;
-  allocationWeight: number;
-  manualAllocationOverride?: number | null;
-  minSampleSize: number;
-  observationDays: number;
-  createdAt: string;
-  updatedAt: string;
-}
 
 export const GROWTH_AUTOPILOT_MODES = ["OBSERVE", "ASSISTED", "AUTOPILOT"] as const;
-export type GrowthAutopilotMode = (typeof GROWTH_AUTOPILOT_MODES)[number];
-
-export interface GrowthAutopilotSettingsDTO {
-  mode: GrowthAutopilotMode;
-  paused: boolean;
-  pausedAt?: string | null;
-  dailySendCap: number;
-  dailyBudgetCents: number;
-  explorationPercent: number;
-  approvedSectorIds: string[];
-  approvedSenderIds: string[];
-  lastCycleAt?: string | null;
-  /** Whether cold transport is configured and permitted for cold campaigns. */
-  coldTransportReady: boolean;
-}
-
-export interface GrowthAutopilotDecisionDTO {
-  id: string;
-  sectorId?: string | null;
-  sectorName?: string | null;
-  cycleId: string;
-  previousAllocation: number;
-  newAllocation: number;
-  reasoning: string;
-  inputs: Record<string, unknown>;
-  createdAt: string;
-}
 
 export const GROWTH_REPLY_INTENTS = [
   "INTERESTED",
@@ -513,7 +310,6 @@ export const GROWTH_REPLY_INTENTS = [
   "AUTO_REPLY",
   "OTHER",
 ] as const;
-export type GrowthReplyIntent = (typeof GROWTH_REPLY_INTENTS)[number];
 
 export const GROWTH_INBOX_VIEWS = [
   "all",
@@ -526,48 +322,6 @@ export const GROWTH_INBOX_VIEWS = [
   "complaint",
   "failed",
 ] as const;
-export type GrowthInboxView = (typeof GROWTH_INBOX_VIEWS)[number];
-
-export interface GrowthInboxThreadDTO {
-  id: string;
-  prospectId: string;
-  companyName?: string;
-  contactDetailId?: string | null;
-  campaignId?: string | null;
-  senderIdentityId?: string | null;
-  senderDisplayName?: string | null;
-  senderEmail?: string | null;
-  subject?: string | null;
-  lastMessageAt: string;
-  needsHumanReply: boolean;
-  verificationRequestedAt?: string | null;
-  lastIntent?: GrowthReplyIntent | null;
-}
-
-export interface GrowthInboxMessageDTO {
-  id: string;
-  threadId: string;
-  direction: "INBOUND" | "OUTBOUND";
-  fromEmail: string;
-  toEmail: string;
-  subject?: string | null;
-  bodyText: string;
-  intent?: GrowthReplyIntent | null;
-  createdAt: string;
-}
-
-export interface GrowthReplyDraftDTO {
-  id: string;
-  threadId: string;
-  language: string;
-  draftText: string;
-  contextSources: unknown[];
-  knowledgeFactIds: string[];
-  requiresHuman: boolean;
-  humanRouteReason?: string | null;
-  status: string;
-  createdAt: string;
-}
 
 export const GROWTH_OPPORTUNITY_STAGES = [
   "LEAD",
@@ -579,47 +333,4 @@ export const GROWTH_OPPORTUNITY_STAGES = [
   "WON",
   "LOST",
 ] as const;
-export type GrowthOpportunityStage = (typeof GROWTH_OPPORTUNITY_STAGES)[number];
 
-export interface GrowthOpportunityDTO {
-  id: string;
-  prospectId: string;
-  companyName?: string;
-  stage: GrowthOpportunityStage;
-  title: string;
-  notes?: string | null;
-  linkedCustomerId?: string | null;
-  linkedJobId?: string | null;
-  linkedEstimateId?: string | null;
-  linkedServiceAgreementId?: string | null;
-  lostReason?: string | null;
-  wonAt?: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface GrowthAnalyticsOverviewDTO {
-  periodDays: number;
-  sent: number;
-  replied: number;
-  meetings: number;
-  opportunitiesOpen: number;
-  won: number;
-  suppressed: number;
-  blocked: number;
-  qualifiedRecipientIds: string[];
-  coldTransportNote: string;
-  coldTransportReady: boolean;
-}
-
-/** Growth intelligence overview for the dashboard. */
-export interface GrowthIntelligenceOverviewDTO {
-  pendingKnowledgeFacts: number;
-  contradictions: number;
-  suggestedCompetitors: number;
-  autopilotMode: GrowthAutopilotMode;
-  autopilotPaused: boolean;
-  sectorsActive: number;
-  threadsNeedingHuman: number;
-  coldTransportReady: boolean;
-}

@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_BUSINESS_SETTINGS, type BusinessSettings } from "@nnact/shared";
-import { buildPricingSnapshot, resolveDiscount, resolveTaxRate } from "../src/pricing.ts";
+import { buildPricingSnapshot, resolveDiscount, resolveTaxRate } from "../src/modules/invoicing/domain/pricing.ts";
 
 function settings(overrides: Partial<BusinessSettings["taxes"]> = {}): BusinessSettings {
   return {

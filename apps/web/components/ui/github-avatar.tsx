@@ -2,16 +2,8 @@ import { forwardRef, useMemo } from 'react';
 import { Avatar, AvatarImage, AvatarFallback } from './avatar';
 import { cn } from './utils';
 import React from 'react';
-
-export interface GitHubAvatarProps
-  extends Omit<React.ComponentProps<typeof Avatar>, 'title'> {
-  name?: string;
-  src?: string;
-  size?: number | string;
-  alt?: string;
-  square?: boolean;
-  variant?: 'default' | 'subtle' | 'vibrant';
-}
+import type { GitHubAvatarGroupProps, GitHubAvatarProps } from "./github-avatar.types";
+export type { GitHubAvatarProps } from "./github-avatar.types";
 
 const DEFAULT_SIZE = 40;
 const GRID_SIZE = 5; // GitHub uses 5x5 grid
@@ -224,14 +216,6 @@ export const GitHubUserAvatar = forwardRef<HTMLDivElement, GitHubAvatarProps>(
   }
 );
 
-// GitHub-style avatar group
-interface GitHubAvatarGroupProps {
-  children: React.ReactNode;
-  max?: number;
-  size?: number;
-  className?: string;
-}
-
 export const GitHubAvatarGroup = ({ 
   children, 
   max = 5, 
@@ -251,7 +235,7 @@ export const GitHubAvatarGroup = ({
           style={{ zIndex: visibleChildren.length - index }}
         >
           {React.isValidElement(child) 
-            ? React.cloneElement(child as React.ReactElement<any>, { 
+            ? React.cloneElement(child as React.ReactElement<{ size?: number | string; square?: boolean }>, { 
                 size,
                 square: false 
               })

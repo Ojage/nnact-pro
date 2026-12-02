@@ -1,52 +1,74 @@
-import type { LiveUserEvent, NotificationDTO } from "@nnact/shared";
+import type { LiveUserEvent } from "@nnact/shared";
 import { api } from "./api";
+import { appendBranchToPath, getActiveBranchFromLocation } from "./branch-query";
+import { BRANCH_CHANGE_EVENT } from "./branches";
 import {
   initFirebaseMessaging,
   listenForegroundMessages,
   registerWebPushToken,
 } from "./firebase-client";
+import type { LiveNotificationHandlers } from "./notifications-live.types";
+export type { LiveNotificationHandlers } from "./notifications-live.types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
-
-export type LiveNotificationHandlers = {
-  onUnreadCount?: (count: number) => void;
-  onNotification?: (notification: NotificationDTO) => void;
-  onFieldRefresh?: (reason: string, jobId?: string) => void;
-};
 
 export function connectNotificationStream(
   accessToken: string,
   handlers: LiveNotificationHandlers,
 ): () => void {
-  const url = `${API_BASE}/api/notifications/stream?access_token=${encodeURIComponent(accessToken)}`;
-  const source = new EventSource(url);
+  let source: EventSource | null = null;
+  let closed = false;
 
-  source.onmessage = (event) => {
-    try {
-      const payload = JSON.parse(event.data) as LiveUserEvent;
-      if (payload.kind === "notification") {
-        handlers.onNotification?.(payload.notification);
-        void api.unreadNotificationCount().then((r) => handlers.onUnreadCount?.(r.count));
-      } else if (payload.kind === "field_refresh") {
-        handlers.onFieldRefresh?.(payload.reason, payload.jobId);
-      } else if (payload.kind === "voice_note") {
-        window.dispatchEvent(
-          new CustomEvent("nnact:voice-note", {
-            detail: { jobId: payload.voiceNote.jobId, voiceNote: payload.voiceNote },
-          }),
-        );
-        void api.unreadNotificationCount().then((r) => handlers.onUnreadCount?.(r.count));
+  const open = () => {
+    source?.close();
+    const branch = getActiveBranchFromLocation();
+    const path = appendBranchToPath(
+      `/api/notifications/stream?access_token=${encodeURIComponent(accessToken)}`,
+      branch,
+      API_BASE,
+    );
+    const next = new EventSource(`${API_BASE}${path}`);
+    source = next;
+
+    next.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data) as LiveUserEvent;
+        if (payload.kind === "notification") {
+          handlers.onNotification?.(payload.notification);
+          void api.unreadNotificationCount().then((r) => handlers.onUnreadCount?.(r.count));
+        } else if (payload.kind === "field_refresh") {
+          handlers.onFieldRefresh?.(payload.reason, payload.jobId);
+        } else if (payload.kind === "voice_note") {
+          window.dispatchEvent(
+            new CustomEvent("nnact:voice-note", {
+              detail: { jobId: payload.voiceNote.jobId, voiceNote: payload.voiceNote },
+            }),
+          );
+          void api.unreadNotificationCount().then((r) => handlers.onUnreadCount?.(r.count));
+        }
+      } catch {
+        /* ignore malformed events */
       }
-    } catch {
-      /* ignore malformed events */
-    }
+    };
+
+    next.onerror = () => {
+      next.close();
+      if (source === next) source = null;
+    };
   };
 
-  source.onerror = () => {
-    source.close();
+  const onBranchChange = () => {
+    if (!closed) open();
   };
 
-  return () => source.close();
+  open();
+  window.addEventListener(BRANCH_CHANGE_EVENT, onBranchChange);
+
+  return () => {
+    closed = true;
+    window.removeEventListener(BRANCH_CHANGE_EVENT, onBranchChange);
+    source?.close();
+  };
 }
 
 export async function bootstrapLiveNotifications(

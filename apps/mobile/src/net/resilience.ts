@@ -1,21 +1,6 @@
-import {
-  CIRCUIT_BREAKER_POLICY,
-  OFFLINE_QUEUE_POLICY,
-  RETRY_POLICY,
-  RESILIENCE_MESSAGES,
-  createCircuitBreaker,
-  parseApiErrorBody,
-  retryAfterMs,
-  retryDelayMs,
-  shouldRetryRequest,
-  type ApiErrorFields,
-  type CircuitBreaker,
-  type CircuitBreakerState,
-  type RetryOptions,
-  type RetryableError,
-} from "@nnact/shared";
-
-export type Connectivity = "online" | "degraded" | "offline";
+import { CIRCUIT_BREAKER_POLICY, OFFLINE_QUEUE_POLICY, RETRY_POLICY, RESILIENCE_MESSAGES, createCircuitBreaker, parseApiErrorBody, retryAfterMs, retryDelayMs, shouldRetryRequest, type ApiErrorFields, type CircuitBreaker, type RetryableError } from "@nnact/shared";
+import type { ConnectionFailure, ConnectionSnapshot, Connectivity, ResilientFetchOptions, RetryRunOptions } from "./resilience.types";
+export type { CircuitSnapshot, ConnectionFailure, ConnectionSnapshot, Connectivity, ResilientFetchOptions, RetryRunOptions } from "./resilience.types";
 
 export class ApiError extends Error implements RetryableError {
   readonly status: number;
@@ -148,29 +133,6 @@ export function circuitFor(urlOrOrigin: string): CircuitBreaker {
   return breaker;
 }
 
-export interface ConnectionFailure {
-  code: string;
-  message: string;
-  status: number;
-  origin: string;
-  connectivity: Connectivity;
-  at: number;
-}
-
-export interface CircuitSnapshot {
-  origin: string;
-  state: CircuitBreakerState;
-  failures: number;
-  openedAt: number;
-}
-
-export interface ConnectionSnapshot {
-  connectivity: Connectivity;
-  failure: ConnectionFailure | null;
-  observedAt: number;
-  circuits: CircuitSnapshot[];
-}
-
 let lastFailure: ConnectionFailure | null = null;
 
 export function noteFailure(error: unknown, url?: string): ConnectionFailure {
@@ -231,13 +193,6 @@ export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
     }, ms);
     signal?.addEventListener?.("abort", onAbort, { once: true });
   });
-}
-
-export interface RetryRunOptions extends RetryOptions {
-  signal?: AbortSignal;
-  random?: () => number;
-  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
-  onRetry?: (error: unknown, attempt: number, delayMs: number) => void;
 }
 
 export async function retryWithBackoff<T>(
@@ -305,13 +260,6 @@ function idempotencyKey(url: string, init: RequestInit | undefined, explicit: st
     hash = Math.imul(hash, 16_777_619);
   }
   return `m-${(hash >>> 0).toString(16).padStart(8, "0")}`;
-}
-
-export interface ResilientFetchOptions extends RetryRunOptions {
-  idempotencyKey?: string;
-  idempotent?: boolean;
-  timeoutMs?: number;
-  retry?: boolean;
 }
 
 function expiresMessage(error: ApiError): string {

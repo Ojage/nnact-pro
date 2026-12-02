@@ -9,17 +9,8 @@ import {
   type ApiErrorFields,
   type CircuitBreaker,
 } from "@nnact/shared";
-
-export type ResilientFetch = typeof fetch;
-
-export type ResilienceEventDetail = {
-  type: "retry" | "circuit-open" | "request-failed";
-  method: string;
-  path: string;
-  attempt: number;
-  elapsedMs: number;
-  status?: number;
-};
+import type { ResilienceEventDetail, ResilientFetch } from "./resilience.types";
+export type { ResilienceEventDetail, ResilientFetch } from "./resilience.types";
 
 function safePath(url: string): string {
   try {

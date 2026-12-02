@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "lucide-react";
 
 import { cn } from "./utils";
+import type { DialogContentProps } from "./dialog.types";
 
 function Dialog({
   ...props
@@ -47,10 +48,6 @@ const DialogOverlay = React.forwardRef<
   );
 });
 DialogOverlay.displayName = "DialogOverlay";
-
-type DialogContentProps = React.ComponentProps<typeof DialogPrimitive.Content> & {
-  overlayClassName?: string;
-};
 
 function DialogContent({
   className,

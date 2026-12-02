@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, GitBranch, Plus, Search, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, Plus, Search, X } from "lucide-react";
 import {
   OPEN_BRANCH_SELECTOR_EVENT,
   setActiveBranchInUrl,
@@ -10,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function BranchSelectorDialog() {
+  const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -111,12 +113,15 @@ export function BranchSelectorDialog() {
         </ul>
         <button
           type="button"
-          disabled
-          className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-[8px] border border-dashed border-[var(--shell-border)] px-3 text-sm text-fg-muted opacity-70"
+          onClick={() => {
+            ref.current?.close();
+            router.push("/settings?section=branches");
+          }}
+          className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-[8px] border border-dashed border-[var(--shell-border)] px-3 text-sm text-fg-muted transition-colors hover:bg-[var(--shell-hover)] hover:text-fg focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--shell-focus)]"
         >
           <Plus className="size-4 shrink-0" aria-hidden="true" />
-          <span className="flex-1 text-left">Add branch</span>
-          <span className="text-[11px]">Coming soon</span>
+          <span className="flex-1 text-left">Manage branches</span>
+          <span className="text-[11px]">Owners only</span>
         </button>
       </div>
     </dialog>

@@ -11,17 +11,28 @@ const repoRoot = path.join(__dirname, "../..");
 loadEnvConfig(repoRoot);
 
 const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003").origin;
+// WHY: in development "localhost" and "127.0.0.1" are the same API, but CSP
+// treats them as different origins. Allow both so a page compiled with either
+// name can still reach the local API.
+const loopbackTwin = (() => {
+  if (process.env.NODE_ENV === "production") return "";
+  const url = new URL(apiOrigin);
+  if (url.hostname === "localhost") url.hostname = "127.0.0.1";
+  else if (url.hostname === "127.0.0.1") url.hostname = "localhost";
+  else return "";
+  return ` ${url.origin}`;
+})();
 const developmentSockets = process.env.NODE_ENV === "production" ? "" : " ws://127.0.0.1:* ws://localhost:*";
 const developmentEval = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'";
 const cloudflareInsights = "https://static.cloudflareinsights.com";
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
-  `connect-src 'self' ${apiOrigin} https://cloudflareinsights.com${developmentSockets}`,
+  `connect-src 'self' ${apiOrigin}${loopbackTwin} https://cloudflareinsights.com${developmentSockets}`,
   "font-src 'self' data:",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  `img-src 'self' data: blob: https: ${apiOrigin}`,
+  `img-src 'self' data: blob: https: ${apiOrigin}${loopbackTwin}`,
   "object-src 'none'",
   `script-src 'self' 'unsafe-inline' ${cloudflareInsights}${developmentEval}`,
   "style-src 'self' 'unsafe-inline'",

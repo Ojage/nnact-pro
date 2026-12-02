@@ -17,6 +17,7 @@ import { DEFAULT_CONFIG, defaultHome, logFile, pathsFor, type Paths } from "./pa
 import { sleep } from "./proc.ts";
 import { runService } from "./runner.ts";
 import type { ActionResult, ServiceState, ServiceStatus } from "./supervisor.ts";
+import type { Args } from "./cli.types.ts";
 
 const LAMP: Record<ServiceState, string> = {
   running: "● running",
@@ -26,17 +27,6 @@ const LAMP: Record<ServiceState, string> = {
   stopped: "○ stopped",
   stopping: "◌ stopping",
 };
-
-interface Args {
-  command: string;
-  name: string | null;
-  json: boolean;
-  quiet: boolean;
-  follow: boolean;
-  lines: number;
-  config: string;
-  home: string | null;
-}
 
 function parseArgs(argv: string[]): Args {
   const args: Args = { command: "status", name: null, json: false, quiet: false, follow: false, lines: 200, config: DEFAULT_CONFIG, home: null };

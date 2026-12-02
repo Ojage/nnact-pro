@@ -1,7 +1,7 @@
 // Runnable check (no DB): node --import tsx --test test/team-safeguards.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { guardTeamChange, type TeamSnapshot } from "../src/team-safeguards.ts";
+import { guardTeamChange, type TeamSnapshot } from "../src/modules/organization/domain/team-safeguards.ts";
 
 const snapshot = (overrides: Partial<TeamSnapshot> = {}): TeamSnapshot => ({
   actor: { id: "owner-1", role: "owner" },

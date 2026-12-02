@@ -2,11 +2,7 @@ import * as React from 'react';
 
 import { Input } from './input';
 import { formatNumberWithCommas, parseNumericValue } from '../../lib/currency';
-
-type MoneyInputProps = Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange' | 'type'> & {
-  value: number;
-  onValueChange: (value: number) => void;
-};
+import type { MoneyInputProps } from "./money-input.types";
 
 const MoneyInput = React.forwardRef<HTMLInputElement, MoneyInputProps>(
   ({ value, onValueChange, onFocus, onBlur, ...props }, ref) => {

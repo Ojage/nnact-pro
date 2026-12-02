@@ -4,15 +4,21 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { OPERATION_STATES } from "../src/operations.ts";
 
-test("the operations contract source matches its versioned digest", () => {
-  const source = readFileSync(new URL("../src/operations.ts", import.meta.url));
+test("the operations contract sources match their versioned digests", () => {
+  // The contract spans the logic file and its types file; both are pinned.
   const manifest = JSON.parse(
     readFileSync(new URL("../operations-contract.v1.json", import.meta.url), "utf8"),
   );
 
   assert.equal(manifest.contractVersion, "v1");
-  assert.equal(manifest.sourcePath, "packages/shared/src/operations.ts");
-  assert.equal(createHash("sha256").update(source).digest("hex"), manifest.sourceSha256);
+  assert.deepEqual(
+    manifest.sources.map((s) => s.path),
+    ["packages/shared/src/operations.ts", "packages/shared/src/operations.types.ts"],
+  );
+  for (const { path, sha256 } of manifest.sources) {
+    const source = readFileSync(new URL(`../../../${path}`, import.meta.url));
+    assert.equal(createHash("sha256").update(source).digest("hex"), sha256, `${path} changed without a contract digest update`);
+  }
 });
 
 test("the operations contract exposes only canonical lifecycle states", () => {

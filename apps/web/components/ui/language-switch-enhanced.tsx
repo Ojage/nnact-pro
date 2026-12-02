@@ -2,14 +2,7 @@
 
 import * as React from "react";
 import { cn } from "./utils";
-
-interface LanguageSwitchEnhancedProps {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  leftLabel?: string;
-  rightLabel?: string;
-  className?: string;
-}
+import type { LanguageSwitchEnhancedProps } from "./language-switch-enhanced.types";
 
 export function LanguageSwitchEnhanced({
   checked,

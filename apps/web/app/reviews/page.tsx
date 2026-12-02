@@ -11,21 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { EmptyState } from "@/components/empty-state";
-
-interface Review {
-  id: string;
-  orgId: string;
-  jobId: string;
-  rating: number;
-  comment?: string | null;
-  createdAt: string;
-}
-
-interface ReviewList {
-  reviews: Review[];
-  average: number;
-  count: number;
-}
+import type { ReviewList, SortField } from "./page.types";
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -38,8 +24,6 @@ function Stars({ rating }: { rating: number }) {
     </span>
   );
 }
-
-type SortField = "rating" | "date";
 
 export default function ReviewsPage() {
   const [data, setData] = useState<ReviewList | null>(null);

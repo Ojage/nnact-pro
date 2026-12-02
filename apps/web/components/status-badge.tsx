@@ -1,5 +1,6 @@
 import type { JobStatus, InvoiceStatus } from "@nnact/shared";
 import { STATUS_PRESETS, StatusChip } from "@/components/console/status-chip";
+import type { EstimateStatus } from "./status-badge.types";
 
 /**
  * Status chips for jobs, invoices and estimates. The visible words keep the
@@ -18,8 +19,6 @@ export function JobStatusBadge({ status }: { status: JobStatus }) {
 export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
   return <Chip status={status} />;
 }
-
-type EstimateStatus = "draft" | "sent" | "approved" | "declined" | "expired";
 
 export function EstimateStatusBadge({ status }: { status: EstimateStatus }) {
   return <Chip status={status} />;

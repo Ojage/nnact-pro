@@ -35,6 +35,7 @@ import { BlockNoteEditorComponent } from "@/components/content-editor/block-note
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Plus, Check } from "lucide-react";
 import { useSessionUser } from "@/lib/use-session-user";
+import type { SaveState } from "./page.types";
 
 const CHANNELS: PublishingChannel[] = ["WEBSITE", "LINKEDIN", "FACEBOOK", "INSTAGRAM"];
 const CHANNEL_LABELS: Record<string, string> = {
@@ -43,8 +44,6 @@ const CHANNEL_LABELS: Record<string, string> = {
   FACEBOOK: "Facebook",
   INSTAGRAM: "Instagram",
 };
-
-type SaveState = "idle" | "saving" | "saved" | "error";
 
 export default function ContentEditorPage() {
   const params = useParams();

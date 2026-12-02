@@ -2,7 +2,7 @@
 // so both the bare host and the versioned prefix behave identically.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeEtechKeysBaseUrl, configFromRow, defaultEtechKeysConfig } from "../src/sms/etech-keys-config.js";
+import { normalizeEtechKeysBaseUrl, configFromRow, defaultEtechKeysConfig } from "../src/modules/communications/adapters/sms/etech-keys-config.js";
 
 test("normalizeEtechKeysBaseUrl strips a trailing /api/v1 and slashes", () => {
   assert.equal(normalizeEtechKeysBaseUrl("https://v1.api.etech-keys.com"), "https://v1.api.etech-keys.com");

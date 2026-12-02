@@ -31,8 +31,8 @@ import { getEstimate, getInvoice, listCustomers, orgSettings, type OfficeEstimat
 import { formatMoney, type CustomerDTO, type JobDTO } from "@nnact/shared";
 import { InlineError, OfficeHeader, Row, Sheet } from "./shared";
 import { fonts, spacing, type Palette } from "../../theme";
-
-export type DocumentKind = "estimate" | "invoice";
+import type { DocumentKind } from "./EstimateDocument.types";
+export type { DocumentKind } from "./EstimateDocument.types";
 
 function toOrgLike(org: OfficeOrgSettings): DocumentOrgLike {
   return {

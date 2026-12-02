@@ -5,7 +5,7 @@ import {
   generateLicenseSigningKeyPair,
   signSupportEntitlement,
   verifySupportEntitlement,
-} from "../src/license-keys.js";
+} from "../src/platform/licensing/license-keys.js";
 
 const pair = generateLicenseSigningKeyPair();
 const now = new Date("2026-07-11T12:00:00.000Z");

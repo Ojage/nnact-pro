@@ -18,9 +18,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { InvoiceStatusBadge } from "@/components/status-badge";
 import { MessageSendDialog } from "@/components/message-send-dialog";
 import { DocumentPreviewWorkbench } from "@/components/document-preview-workbench";
-
-type KindFilter = "all" | "invoice" | "estimate";
-type PdfFilter = "all" | "stored" | "missing";
+import type { KindFilter, PdfFilter } from "./documents-hub.types";
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;

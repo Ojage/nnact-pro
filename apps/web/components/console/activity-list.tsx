@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
-import { formatRelativeTime } from "@/lib/utils";
 
-export type ActivityEntry = { id: string; summary: ReactNode; createdAt: string; kind?: string };
+import { formatRelativeTime } from "@/lib/utils";
+import type { ActivityEntry } from "./activity-list.types";
+export type { ActivityEntry } from "./activity-list.types";
 
 /** Console activity feed: time on the left, event on the right, newest first. */
 export function ActivityList({ items, empty = "No activity yet." }: { items: readonly ActivityEntry[]; empty?: string }) {

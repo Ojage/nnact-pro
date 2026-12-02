@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { z } from "zod";
-import { patchOf } from "../src/zod-patch.js";
+import { patchOf } from "../src/platform/validation/zod-patch.js";
 
 const JobLike = z
   .object({

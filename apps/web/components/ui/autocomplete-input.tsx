@@ -4,37 +4,16 @@
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import type { ReactNode } from 'react';
+
 import { Input } from './input';
 import { Loader2, ChevronDown, X, Search } from 'lucide-react';
 import { cn } from './utils';
+import type { AutocompleteInputProps, AutocompleteOption } from "./autocomplete-input.types";
+export type { AutocompleteInputProps, AutocompleteOption } from "./autocomplete-input.types";
 
-export interface AutocompleteOption<T = unknown> {
-  id: string;
-  label: string;
-  value: string;
-  data?: T;
-  subtitle?: string;
-  badge?: string;
-}
 
-export interface AutocompleteInputProps<T = unknown> {
-  value: string;
-  onChange: (value: string, option?: AutocompleteOption<T>) => void;
-  onSearch: (query: string) => Promise<AutocompleteOption<T>[]>;
-  placeholder?: string;
-  disabled?: boolean;
-  className?: string;
-  inputClassName?: string;
-  dropdownClassName?: string;
-  optionClassName?: string;
-  leadingIcon?: ReactNode;
-  renderOption?: (option: AutocompleteOption<T>) => React.ReactNode;
-  minQueryLength?: number;
-  debounceMs?: number;
-  emptyMessage?: string;
-  loadingMessage?: string;
-}
+
+
 
 export function AutocompleteInput<T = unknown>({
   value,

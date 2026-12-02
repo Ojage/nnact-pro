@@ -18,11 +18,10 @@ import { ErrorBanner, LoadingState, OfflineBanner, SectionHeader, StatusToast } 
 import { humanize, type Appointment, type DiagnosticListItem } from "../hooks/useFieldData";
 import type { ConnectionSnapshot } from "../net/resilience";
 import { fonts, radius, spacing, type Palette } from "../theme";
+import type { NextActionKind } from "./TodayScreen.types";
 
 const HERO_IMAGE = require("../../assets/photos/marine-engineer-on-deck.png");
 const REPAIR_BRAIN_IMAGE = require("../../assets/photos/nnact-repair-brain-image.png");
-
-type NextActionKind = "visit" | "diagnostic" | "appointment" | "unscheduled" | "empty";
 
 function formatTime(iso?: string | null): string {
   if (!iso) return "";

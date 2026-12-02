@@ -34,21 +34,8 @@ import {
 } from './dropdown-menu';
 import { Button } from './button';
 import { cn } from './utils';
-
-// ============================================================================
-// Types
-// ============================================================================
-
-export type DownloadFormat = 'PDF' | 'Excel' | 'XBRL' | 'CSV' | 'XML' | 'JSON';
-
-export interface DownloadReportButtonProps {
-  onDownload: (format: DownloadFormat) => void | Promise<void>;
-  formats?: DownloadFormat[];
-  size?: 'sm' | 'default';
-  label?: string;
-  disabled?: boolean;
-  className?: string;
-}
+import type { DownloadFormat, DownloadReportButtonProps } from "./DownloadReportButton.types";
+export type { DownloadFormat, DownloadReportButtonProps } from "./DownloadReportButton.types";
 
 // ============================================================================
 // Format metadata — icon, label, description shown in the dropdown item

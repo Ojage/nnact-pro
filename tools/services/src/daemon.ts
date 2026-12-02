@@ -9,15 +9,11 @@ import { ensureDirs, type Paths } from "./paths.ts";
 import { ownership, procStartTime } from "./proc.ts";
 import { Supervisor } from "./supervisor.ts";
 import { ping } from "./client.ts";
+import type { LockRecord, Op } from "./daemon.types.ts";
+export type { Op } from "./daemon.types.ts";
 
 export const OPS = ["ping", "status", "start", "stop", "restart", "stop-all", "shutdown"] as const;
-export type Op = (typeof OPS)[number];
 const MAX_REQUEST_BYTES = 4_096;
-
-interface LockRecord {
-  pid: number;
-  startTime: string;
-}
 
 function readLock(path: string): LockRecord | null {
   try {

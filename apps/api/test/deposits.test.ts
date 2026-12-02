@@ -1,7 +1,7 @@
 // Runnable check (no DB): node --experimental-strip-types --test test/deposits.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { depositAmountFor, depositSummary } from "../src/estimates.ts";
+import { depositAmountFor, depositSummary } from "../src/modules/estimates/domain/estimates.ts";
 
 test("depositAmountFor returns zero when deposit mode is none", () => {
   assert.equal(depositAmountFor(50_000, "none", 1_000), 0);

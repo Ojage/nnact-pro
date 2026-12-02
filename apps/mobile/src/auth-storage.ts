@@ -1,17 +1,12 @@
 import * as SecureStore from "expo-secure-store";
-import type { StaffAuthResponseDTO } from "@nnact/shared";
+
+import type { StoredStaffSession } from "./auth-storage.types";
+export type { StoredStaffSession } from "./auth-storage.types";
 
 const ACCESS_KEY = "nnact.staff.access";
 const REFRESH_KEY = "nnact.staff.refresh";
 const USER_KEY = "nnact.staff.user";
 const ORG_KEY = "nnact.staff.orgId";
-
-export interface StoredStaffSession {
-  accessToken: string;
-  refreshToken: string;
-  user: StaffAuthResponseDTO["user"];
-  orgId: string;
-}
 
 export async function loadStaffSession(): Promise<StoredStaffSession | null> {
   const [accessToken, refreshToken, userJson, orgId] = await Promise.all([

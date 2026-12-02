@@ -7,12 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-interface PurchaseLine {
-  name: string;
-  quantity: number;
-  amount: string;
-}
+import type { PurchaseLine } from "./job-purchase-log.types";
 
 export function JobPurchaseLog({ jobId }: { jobId: string }) {
   const [logPurchase, { isLoading }] = useLogJobPurchaseMutation();

@@ -1,17 +1,17 @@
 // Runnable check (no DB, no network): node --import tsx --test test/sms.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizePhone } from "../src/sms/phone.ts";
+import { normalizePhone } from "../src/modules/communications/adapters/sms/phone.ts";
 import {
   _generateCodeForTest,
   _hashCodeForTest,
   _cooldownKeyForTest,
   OTP_MAX_ATTEMPTS,
   OTP_TTL_MS,
-} from "../src/sms/otp.ts";
-import { EtechKeysService, createEtechKeysRefresher } from "../src/sms/etech-keys.ts";
-import type { EtechKeysSettingsRow } from "../src/sms/etech-keys-store.ts";
-import { SmsError } from "../src/sms/types.ts";
+} from "../src/modules/communications/adapters/sms/otp.ts";
+import { EtechKeysService, createEtechKeysRefresher } from "../src/modules/communications/adapters/sms/etech-keys.ts";
+import type { EtechKeysSettingsRow } from "../src/modules/communications/adapters/sms/etech-keys-store.ts";
+import { SmsError } from "../src/modules/communications/adapters/sms/types.ts";
 
 test("normalizePhone produces 237XXXXXXXXX from common input shapes", () => {
   assert.equal(normalizePhone("6 71 23 45 67"), "237671234567");

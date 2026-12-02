@@ -115,7 +115,7 @@ export default function GrowthCampaignsPage() {
         description="A draft cannot send. An owner has to approve it, and cold outreach needs an approved cold transport before it can be scheduled at all."
         actions={
           <Button variant="outline" asChild>
-            <Link href="/growth">Prospects</Link>
+            <Link href="/growth/prospects">Prospects</Link>
           </Button>
         }
       />

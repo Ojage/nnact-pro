@@ -41,24 +41,7 @@ import { VoiceNoteRecorder } from "../components/VoiceNoteRecorder";
 import { VoiceNoteList } from "../components/VoiceNoteList";
 import { fonts, spacing, type Palette } from "../theme";
 import * as ImagePicker from "expo-image-picker";
-
-interface LineItem {
-  id: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-}
-
-interface StatusHistoryRow {
-  id: string;
-  orgId: string;
-  jobId: string;
-  fromStatus: string | null;
-  toStatus: string;
-  changedBy: string | null;
-  reason: string | null;
-  createdAt: string;
-}
+import type { LineItem, StatusHistoryRow } from "./JobDetailScreen.types";
 
 async function fetchWithRefresh<T>(
   session: StoredStaffSession,

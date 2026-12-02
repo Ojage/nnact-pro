@@ -9,21 +9,9 @@ import clsx from "clsx";
 import { Minus, Plus } from "lucide-react";
 import * as React from "react";
 import { cn } from "./utils";
+import type { NumberInputProps } from "./number-input.types";
 
-interface NumberInputProps {
-  value?: number;
-  min?: number;
-  max?: number;
-  step?: number;
-  onChange?: (value: number) => void;
-  className?: string;
-  disabled?: boolean;
-  placeholder?: string;
-  id?: string;
-  name?: string;
-  required?: boolean;
-  "aria-label"?: string;
-}
+
 
 export function NumberInput({
   value = 0,

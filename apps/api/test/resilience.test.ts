@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import Fastify from "fastify";
-import { registerResilienceHooks } from "../src/resilience.js";
+import { registerResilienceHooks } from "../src/platform/http/resilience.js";
 
 async function minimalApp() {
   const app = Fastify({ logger: false });

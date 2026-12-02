@@ -1,16 +1,40 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { api, type BusinessSettingsDTO, type OrgSettingsDTO } from "@/lib/api";
+import {
+  AlertCircle,
+  Building2,
+  CheckCircle2,
+  CircleHelp,
+  Clock3,
+  Coins,
+  CreditCard,
+  ExternalLink,
+  FileText,
+  GitBranch,
+  Globe2,
+  Hash,
+  MapPin,
+  MessageSquare,
+  Percent,
+  Plug,
+  ReceiptText,
+  RotateCcw,
+  Save,
+  Search,
+  Settings2,
+  Smartphone,
+  Users,
+} from "lucide-react";
+import { api, type BranchAccessDTO, type BranchRecordDTO, type BusinessSettingsDTO, type OrgSettingsDTO } from "@/lib/api";
 import { CURRENCY_CATALOG, CURRENCY_CODES, DEFAULT_CURRENCY, formatMoney, type CurrencyCode } from "@nnact/shared";
 import { normalizeServiceAreas, validateBusinessHours } from "@/lib/business-settings-form";
 import { estimateDocumentHtml, invoiceDocumentHtml } from "@/lib/document-data";
 import { DocumentPreviewWorkbench, type DocumentPreviewItem } from "@/components/document-preview-workbench";
 import { MessageTemplatesEditor } from "@/components/settings/message-templates-editor";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { PageHeader } from "@/components/page-header";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,56 +43,72 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { TeamMemberCreatedDialog } from "@/components/team-member-created-dialog";
 import { UserAvatar } from "@/components/user-avatar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SmsSettingsEditor } from "@/components/settings/sms-settings-editor";
 import { buildTeamMemberDefaultPassword } from "@nnact/shared";
 import type { CreateTeamMemberResponseDTO } from "@nnact/shared";
+import { cn } from "@/lib/utils";
+import type { SettingsProps, Tab, TabMeta, User } from "./page.types";
 
-type Tab = "company" | "hours" | "areas" | "invoice" | "estimate" | "payments" | "taxes" | "messages" | "numbering" | "portal" | "currency" | "sms" | "team";
-
-const TABS: { id: Tab; label: string }[] = [
-  { id: "company", label: "Company" },
-  { id: "hours", label: "Business Hours" },
-  { id: "areas", label: "Service Areas" },
-  { id: "invoice", label: "Invoices" },
-  { id: "estimate", label: "Estimates" },
-  { id: "payments", label: "Payments" },
-  { id: "taxes", label: "Taxes & Discounts" },
-  { id: "messages", label: "Messages" },
-  { id: "numbering", label: "Numbering" },
-  { id: "portal", label: "Portal" },
-  { id: "currency", label: "Currency" },
-  { id: "sms", label: "SMS Provider" },
-  { id: "team", label: "Team" },
+const TABS: TabMeta[] = [
+  { id: "company", label: "Company profile", description: "Legal identity, public contact details and document branding.", icon: Building2, keywords: ["organization", "logo", "brand", "address", "signature", "stamp"] },
+  { id: "branches", label: "Branches", description: "Create locations and control which staff can work in each one.", icon: GitBranch, keywords: ["locations", "access", "territory"] },
+  { id: "team", label: "Team & access", description: "Manage staff accounts, roles and branch permissions.", icon: Users, keywords: ["users", "people", "roles", "staff", "invite"] },
+  { id: "hours", label: "Business hours", description: "Set the days and times customers can normally book work.", icon: Clock3, keywords: ["schedule", "open", "closed", "timezone"] },
+  { id: "areas", label: "Service areas", description: "Define the cities, ZIP codes and territories your team serves.", icon: MapPin, keywords: ["location", "zip", "city", "coverage", "territory"] },
+  { id: "invoice", label: "Invoices", description: "Control due terms, reminders and the customer invoice view.", icon: ReceiptText, keywords: ["billing", "payment", "due", "message", "terms"] },
+  { id: "estimate", label: "Estimates", description: "Configure estimate validity, approvals, deposits and options.", icon: FileText, keywords: ["quote", "proposal", "approval", "options", "deposit"] },
+  { id: "payments", label: "Payments", description: "Choose how customers can pay and which methods appear online.", icon: CreditCard, keywords: ["card", "cash", "check", "tips", "partial"] },
+  { id: "taxes", label: "Taxes & discounts", description: "Maintain tax profiles, fallback rates and reusable discounts.", icon: Percent, keywords: ["vat", "rate", "tax", "discount"] },
+  { id: "currency", label: "Currency", description: "Set the currency symbol and formatting used across money fields.", icon: Coins, keywords: ["money", "symbol", "format"] },
+  { id: "numbering", label: "Numbering", description: "Control the invoice and estimate number sequences.", icon: Hash, keywords: ["sequence", "prefix", "number"] },
+  { id: "messages", label: "Message templates", description: "Edit the reusable messages sent to customers.", icon: MessageSquare, keywords: ["email", "sms", "template", "content"] },
+  { id: "portal", label: "Customer portal", description: "Choose what customers can see and do in the self-service portal.", icon: Globe2, keywords: ["portal", "customer", "history", "approval"] },
+  { id: "sms", label: "SMS provider", description: "Connect and verify the provider used for text messages.", icon: Smartphone, keywords: ["text", "messaging", "provider", "phone"] },
 ];
 
 const TAB_GROUPS: { label: string; tabs: Tab[] }[] = [
-  { label: "Business", tabs: ["company", "hours", "areas", "team"] },
-  { label: "Sales & payments", tabs: ["invoice", "estimate", "payments", "taxes", "currency"] },
-  { label: "Customer experience", tabs: ["messages", "numbering", "portal", "sms"] },
+  { label: "Organization", tabs: ["company", "branches", "team"] },
+  { label: "Operations", tabs: ["hours", "areas"] },
+  { label: "Sales & billing", tabs: ["invoice", "estimate", "payments", "taxes", "currency", "numbering"] },
+  { label: "Customer experience", tabs: ["messages", "portal", "sms"] },
 ];
 
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  role: string;
-  title: string | null;
-  about: string | null;
-  profilePictureUrl: string | null;
-}
+const primaryAction = "border-transparent bg-[#1a73e8] text-white hover:bg-[#1765cc] dark:bg-[#8ab4f8] dark:text-[#202124] dark:hover:bg-[#aecbfa]";
+const uploadAction = "inline-flex min-h-9 cursor-pointer items-center rounded-[4px] bg-[#1a73e8] px-3 text-sm font-medium text-white hover:bg-[#1765cc] dark:bg-[#8ab4f8] dark:text-[#202124] dark:hover:bg-[#aecbfa]";
+const fieldControl = "h-9 rounded-[4px]";
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>("company");
+  const [query, setQuery] = useState("");
+  const [dirty, setDirty] = useState(false);
 
   useEffect(() => {
     const section = new URLSearchParams(window.location.search).get("section") as Tab | null;
     if (TABS.some((item) => item.id === section)) setTab(section!);
   }, []);
-  const [dirty, setDirty] = useState(false);
+
+  const activeTab = TABS.find((item) => item.id === tab)!;
+  const ActiveIcon = activeTab.icon;
+  const showsDirtyStatus = tab !== "team" && tab !== "branches" && tab !== "sms";
+  const visibleGroups = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return TAB_GROUPS;
+    return TAB_GROUPS
+      .map((group) => ({
+        ...group,
+        tabs: group.tabs.filter((id) => {
+          const item = TABS.find((candidate) => candidate.id === id);
+          if (!item) return false;
+          return [item.label, item.description, ...item.keywords].some((value) => value.toLowerCase().includes(needle));
+        }),
+      }))
+      .filter((group) => group.tabs.length > 0);
+  }, [query]);
 
   const selectTab = (next: Tab) => {
-    if (next === "team" && dirty && !window.confirm("Discard unsaved business settings?")) return;
+    if (next === tab) return;
+    if (dirty && !window.confirm("Discard unsaved business settings?")) return;
     setTab(next);
     const url = new URL(window.location.href);
     url.searchParams.set("section", next);
@@ -76,55 +116,136 @@ export default function SettingsPage() {
   };
 
   return (
-    <div>
-      <PageHeader
-        title="Settings"
-        description="Configure the business rules that drive invoices, estimates, payments, documents, the customer portal, and team access."
-      />
+    <div className="min-w-0">
+      <header className="mb-5 flex flex-col gap-4 border-b border-[var(--shell-border)] pb-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[8px] bg-[#e8f0fe] text-[#1967d2] dark:bg-[#1f3a5f] dark:text-[#8ab4f8]">
+            <Settings2 className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-fg-muted">Admin console</p>
+            <h1 className="mt-0.5 text-[28px] font-normal leading-tight tracking-[-0.02em] text-fg">Settings</h1>
+            <p className="mt-1 max-w-2xl text-sm text-fg-muted">Configure the business rules behind invoices, estimates, payments, customer documents and team access.</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <span className={cn(
+            "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium",
+            dirty && showsDirtyStatus
+              ? "border-[#f9ab00]/40 bg-[#fef7e0] text-[#b06000] dark:border-[#fdd663]/30 dark:bg-[#3d3212] dark:text-[#fdd663]"
+              : "border-[var(--shell-border)] bg-[var(--shell-panel)] text-fg-muted",
+          )}>
+            {dirty && showsDirtyStatus ? <AlertCircle className="size-3.5" aria-hidden="true" /> : <CheckCircle2 className="size-3.5" aria-hidden="true" />}
+            {showsDirtyStatus ? (dirty ? "Unsaved changes" : "Settings synced") : "Saved per section"}
+          </span>
+          <Button variant="secondary" size="sm" asChild>
+            <Link href="/help/faq"><CircleHelp className="size-4" aria-hidden="true" />Help</Link>
+          </Button>
+        </div>
+      </header>
 
-      <div className="grid gap-6 xl:grid-cols-[220px_minmax(0,1fr)]">
-        <aside className="rounded-xl border border-border bg-surface-200 p-2" data-tour="settings-navigation">
-          <nav aria-label="Business settings" className="grid gap-4 sm:grid-cols-3 xl:grid-cols-1">
-            {TAB_GROUPS.map((group) => (
-              <div key={group.label}>
-                <p className="px-2 py-1 text-xs font-bold uppercase tracking-wide text-fg-dim">{group.label}</p>
-                <div className="grid gap-1">
-                  {group.tabs.map((id) => {
-                    const item = TABS.find((candidate) => candidate.id === id)!;
-                    return (
-                      <Button
-                        key={id}
-                        type="button"
-                        variant={tab === id ? "default" : "ghost"}
-                        aria-current={tab === id ? "page" : undefined}
-                        onClick={() => selectTab(id)}
-                        className={`h-auto min-h-10 w-full justify-start rounded-lg px-3 py-2 text-left text-sm font-medium ${
-                          tab === id ? "bg-accent text-surface-100 hover:bg-accent/90" : "text-fg-muted hover:text-fg"
-                        }`}
-                      >
-                        {item.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-            <div>
-              <p className="px-2 py-1 text-xs font-bold uppercase tracking-wide text-fg-dim">Connections</p>
-              <Link className="block min-h-10 rounded-lg px-3 py-2 text-sm font-medium text-fg-muted hover:bg-surface-300 hover:text-fg" href="/integrations">
-                Integrations
-              </Link>
+      <div className="grid items-start gap-5 lg:grid-cols-[268px_minmax(0,1fr)]">
+        <aside className="min-w-0 lg:sticky lg:top-4" data-tour="settings-navigation">
+          <div className="rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-panel)] p-3 lg:hidden">
+            <label className="grid gap-1.5 text-sm font-medium text-fg">
+              <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-fg-dim">Settings section</span>
+              <FormSelect
+                native
+                ariaLabel="Settings section"
+                value={tab}
+                onChange={(value) => selectTab(value as Tab)}
+                options={TABS.map((item) => ({ value: item.id, label: item.label }))}
+              />
+            </label>
+          </div>
+          <div className="hidden overflow-hidden rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-panel)] lg:block">
+            <div className="border-b border-[var(--shell-border)] p-3">
+              <label className="relative block">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-fg-dim" aria-hidden="true" />
+                <Input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search settings"
+                  aria-label="Search settings"
+                  className="h-9 pl-8 text-sm"
+                />
+              </label>
             </div>
-          </nav>
+            <nav aria-label="Settings" className="p-2">
+              {visibleGroups.length === 0 ? (
+                <p className="px-3 py-6 text-center text-sm text-fg-muted">No settings match “{query}”.</p>
+              ) : visibleGroups.map((group) => (
+                <div key={group.label} className="mb-3 last:mb-0">
+                  <p className="px-3 pb-1.5 pt-2 text-[11px] font-medium uppercase tracking-[0.1em] text-fg-dim">{group.label}</p>
+                  <div className="grid gap-0.5">
+                    {group.tabs.map((id) => {
+                      const item = TABS.find((candidate) => candidate.id === id)!;
+                      const Icon = item.icon;
+                      const active = tab === id;
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          aria-current={active ? "page" : undefined}
+                          onClick={() => selectTab(id)}
+                          className={cn(
+                            "group flex min-h-9 w-full items-center gap-2.5 rounded-r-full px-3 py-1.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--console-info-fg)]",
+                            active
+                              ? "bg-[#e8f0fe] font-medium text-[#1967d2] dark:bg-[#1f3a5f] dark:text-[#8ab4f8]"
+                              : "text-fg-muted hover:bg-[#f1f3f4] hover:text-fg dark:hover:bg-[#2d2f31]",
+                          )}
+                        >
+                          <Icon className={cn("size-4 shrink-0", active ? "opacity-100" : "opacity-70 group-hover:opacity-100")} aria-hidden="true" />
+                          <span className="min-w-0 truncate">{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+              <div className="mt-3 border-t border-[var(--shell-border)] pt-3">
+                <p className="px-3 pb-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-fg-dim">Connections</p>
+                <Link
+                  href="/integrations"
+                  className="flex min-h-9 items-center gap-2.5 rounded-r-full px-3 py-1.5 text-sm text-fg-muted transition-colors hover:bg-[#f1f3f4] hover:text-fg dark:hover:bg-[#2d2f31]"
+                >
+                  <Plug className="size-4 shrink-0 opacity-70" aria-hidden="true" />
+                  <span className="min-w-0 flex-1 truncate">Integrations</span>
+                  <ExternalLink className="size-3.5 shrink-0 opacity-50" aria-hidden="true" />
+                </Link>
+              </div>
+            </nav>
+          </div>
         </aside>
 
-        {tab === "sms" ? <SmsSettingsEditor /> : tab === "team" ? <TeamTab /> : <BusinessSettingsTab tab={tab} onDirtyChange={setDirty} />}
+        <div className="min-w-0">
+          <div className="mb-4 flex items-start gap-3">
+            <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-[#f1f3f4] text-[#5f6368] dark:bg-[#2d2f31] dark:text-[#bdc1c6]">
+              <ActiveIcon className="size-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-xl font-normal leading-tight text-fg">{activeTab.label}</h2>
+              <p className="mt-1 max-w-2xl text-sm text-fg-muted">{activeTab.description}</p>
+            </div>
+          </div>
+
+          {tab === "sms" ? (
+            <SmsSettingsEditor />
+          ) : tab === "team" ? (
+            <TeamTab />
+          ) : tab === "branches" ? (
+            <BranchesTab />
+          ) : (
+            <BusinessSettingsTab tab={tab} onDirtyChange={setDirty} />
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-function BusinessSettingsTab({ tab, onDirtyChange }: { tab: Exclude<Tab, "team">; onDirtyChange: (dirty: boolean) => void }) {
+function BusinessSettingsTab({ tab, onDirtyChange }: { tab: Exclude<Tab, "team" | "branches">; onDirtyChange: (dirty: boolean) => void }) {
   const [org, setOrg] = useState<OrgSettingsDTO | null>(null);
   const [form, setForm] = useState<OrgSettingsDTO | null>(null);
   const [loading, setLoading] = useState(true);
@@ -344,30 +465,37 @@ function BusinessSettingsTab({ tab, onDirtyChange }: { tab: Exclude<Tab, "team">
 
   if (loading) {
     return (
-      <Card>
-        <CardHeader><CardTitle>Loading settings</CardTitle></CardHeader>
-        <CardContent><Skeleton className="h-6 w-64" /></CardContent>
-      </Card>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]" aria-busy="true" aria-label="Loading settings">
+        <div className="rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-panel)] p-5 sm:p-6">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="mt-2 h-4 w-72 max-w-full" />
+          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+            {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-16 rounded-[6px]" />)}
+          </div>
+        </div>
+        <Skeleton className="h-64 rounded-[8px]" />
+      </div>
     );
   }
 
   if (!org || !form) {
     return (
-      <Card className="border-red/30 bg-red/5">
-        <CardContent className="p-4"><p className="text-sm text-red">{error ?? "Could not load organization settings."}</p></CardContent>
-      </Card>
+      <div role="alert" className="flex items-start gap-3 rounded-[8px] border border-red/30 bg-red/5 p-4">
+        <AlertCircle className="mt-0.5 size-4 shrink-0 text-red" aria-hidden="true" />
+        <div>
+          <p className="text-sm font-medium text-fg">Settings could not be loaded</p>
+          <p className="mt-1 text-sm text-fg-muted">{error ?? "Check your connection and try again."}</p>
+        </div>
+      </div>
     );
   }
 
   const settings = form.businessSettings;
 
   return (
-    <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_480px]">
-      <Card>
-        <CardHeader>
-          <CardTitle>{TABS.find((item) => item.id === tab)?.label}</CardTitle>
-        </CardHeader>
-        <CardContent>
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <section className="min-w-0 overflow-hidden rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-panel)]">
+        <div className="px-5 py-5 sm:px-6 sm:py-6">
           {tab === "company" && (
             <CompanySection
               form={form}
@@ -395,16 +523,49 @@ function BusinessSettingsTab({ tab, onDirtyChange }: { tab: Exclude<Tab, "team">
           {tab === "currency" && <CurrencySection settings={settings} updateSettings={updateSettings} />}
           {tab === "portal" && <PortalSection settings={settings} updateSettings={updateSettings} />}
 
-          {(message || error) && <p aria-live="polite" role={error ? "alert" : "status"} className={`mt-4 text-sm ${error ? "text-red" : "text-green"}`}>{error ?? message}</p>}
+          {(message || error) ? (
+            <div
+              aria-live="polite"
+              role={error ? "alert" : "status"}
+              className={cn(
+                "mt-5 flex items-start gap-2 rounded-[4px] border px-3 py-2.5 text-sm",
+                error
+                  ? "border-red/30 bg-red/5 text-red"
+                  : "border-[#34a853]/30 bg-[#e6f4ea] text-[#137333] dark:border-[#81c995]/25 dark:bg-[#173b25] dark:text-[#81c995]",
+              )}
+            >
+              {error ? <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />}
+              <span>{error ?? message}</span>
+            </div>
+          ) : null}
+        </div>
 
-          <div className="mt-6 flex gap-2">
-            <Button onClick={save} disabled={saving || !dirty}>{saving ? "Saving…" : "Save settings"}</Button>
-            <Button variant="secondary" onClick={() => { setForm(org); setError(null); setMessage(null); setFieldErrors({}); }} disabled={saving || !dirty}>Reset</Button>
+        <footer className="sticky bottom-0 z-10 flex flex-col gap-3 border-t border-[var(--shell-border)] bg-[var(--shell-panel)] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <span className={cn("inline-flex items-center gap-1.5 text-xs", dirty ? "text-[#b06000] dark:text-[#fdd663]" : "text-fg-muted")}>
+            {dirty ? <AlertCircle className="size-3.5" aria-hidden="true" /> : <CheckCircle2 className="size-3.5" aria-hidden="true" />}
+            {saving ? "Saving changes…" : dirty ? "Unsaved changes" : "All changes saved"}
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => { setForm(org); setError(null); setMessage(null); setFieldErrors({}); }}
+              disabled={saving || !dirty}
+            >
+              <RotateCcw className="size-4" aria-hidden="true" />
+              Reset
+            </Button>
+            <Button size="sm" className={primaryAction} onClick={save} disabled={saving || !dirty}>
+              <Save className="size-4" aria-hidden="true" />
+              {saving ? "Saving…" : "Save changes"}
+            </Button>
           </div>
-        </CardContent>
-      </Card>
+        </footer>
+      </section>
 
-      <SettingsPreview form={form} tab={tab} />
+      <aside className="min-w-0 xl:sticky xl:top-4">
+        <SettingsPreview form={form} tab={tab} />
+      </aside>
     </div>
   );
 }
@@ -466,18 +627,18 @@ function CompanySection({ form, updateOrg, updateSettings, logoBusy, signatureBu
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-200 p-4 md:col-span-2">
+      <div className="flex flex-wrap items-center gap-4 rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4 md:col-span-2">
         {localLogo || form.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={localLogo ?? form.logoUrl ?? ""} alt={`${form.name} logo preview`} className="h-20 w-20 rounded-xl border border-border bg-white object-contain p-2" />
+          <img src={localLogo ?? form.logoUrl ?? ""} alt={`${form.name} logo preview`} className="h-20 w-20 rounded-[8px] border border-[var(--shell-border)] bg-white object-contain p-2" />
         ) : (
-          <div className="grid h-20 w-20 place-items-center rounded-xl text-xl font-black text-white" style={{ backgroundColor: form.brandColor }}>{form.name.slice(0, 2).toUpperCase()}</div>
+          <div className="grid h-20 w-20 place-items-center rounded-[8px] text-xl font-black text-white" style={{ backgroundColor: form.brandColor }}>{form.name.slice(0, 2).toUpperCase()}</div>
         )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-fg">Company logo</p>
           <p className="mt-1 text-xs text-fg-muted">PNG, JPEG, or WebP up to 2 MB. It appears on invoices and estimates automatically.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg bg-accent px-3 text-sm font-semibold text-[#141414] hover:opacity-90">
+            <label className={uploadAction}>
               {logoBusy ? "Uploading…" : form.logoUrl ? "Replace logo" : "Upload logo"}
               <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload company logo" onChange={chooseLogo} disabled={logoBusy} />
             </label>
@@ -490,7 +651,7 @@ function CompanySection({ form, updateOrg, updateSettings, logoBusy, signatureBu
         updateOrg("timezone", value);
         updateSettings({ ...settings, businessHours: { ...settings.businessHours, timezone: value } });
       }} />
-      <label className="grid gap-1.5 text-sm text-fg-muted">
+      <label className="grid gap-1.5 text-sm font-medium text-fg">
         Brand color
         <div className="flex gap-2">
           <Input name="brandColor" value={form.brandColor} onChange={(event) => updateOrg("brandColor", event.target.value)} />
@@ -499,7 +660,7 @@ function CompanySection({ form, updateOrg, updateSettings, logoBusy, signatureBu
             type="color"
             value={form.brandColor}
             onChange={(event) => updateOrg("brandColor", event.target.value)}
-            className="h-10 w-14 rounded-lg border border-border bg-surface-200 p-1"
+            className="h-10 w-14 rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-1"
           />
         </div>
       </label>
@@ -529,7 +690,7 @@ function CompanySection({ form, updateOrg, updateSettings, logoBusy, signatureBu
         Remove NNACT Pro attribution on customer-facing documents
       </label>
 
-      <div className="md:col-span-2 rounded-xl border border-border bg-surface-200 p-4">
+      <div className="md:col-span-2 rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4">
         <p className="text-sm font-semibold text-fg">Document appearance</p>
         <p className="mt-1 text-xs text-fg-muted">These fields control the printed estimate and invoice layout, including the signatory block at the bottom.</p>
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -547,18 +708,18 @@ function CompanySection({ form, updateOrg, updateSettings, logoBusy, signatureBu
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-200 p-4 md:col-span-2">
+      <div className="flex flex-wrap items-center gap-4 rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4 md:col-span-2">
         {localSignature || form.signatureUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={localSignature ?? form.signatureUrl ?? ""} alt="Signature preview" className="h-16 max-w-[220px] rounded-lg border border-border bg-white object-contain p-2" />
+          <img src={localSignature ?? form.signatureUrl ?? ""} alt="Signature preview" className="h-16 max-w-[220px] rounded-lg border border-[var(--shell-border)] bg-white object-contain p-2" />
         ) : (
-          <div className="grid h-16 w-40 place-items-center rounded-lg border border-dashed border-border bg-white text-xs text-fg-dim">No signature</div>
+          <div className="grid h-16 w-40 place-items-center rounded-lg border border-dashed border-[var(--shell-border)] bg-white text-xs text-fg-dim">No signature</div>
         )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-fg">Signature image</p>
           <p className="mt-1 text-xs text-fg-muted">Upload a PNG of the authorized signatory&apos;s signature. It appears on the Signature line in PDFs.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg bg-accent px-3 text-sm font-semibold text-[#141414] hover:opacity-90">
+            <label className={uploadAction}>
               {signatureBusy ? "Uploading…" : form.signatureUrl ? "Replace signature" : "Upload signature"}
               <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseSignature} disabled={signatureBusy} />
             </label>
@@ -567,18 +728,18 @@ function CompanySection({ form, updateOrg, updateSettings, logoBusy, signatureBu
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface-200 p-4 md:col-span-2">
+      <div className="flex flex-wrap items-center gap-4 rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4 md:col-span-2">
         {localStamp || form.stampUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={localStamp ?? form.stampUrl ?? ""} alt="Stamp preview" className="h-24 w-24 rounded-lg border border-border bg-white object-contain p-2" />
+          <img src={localStamp ?? form.stampUrl ?? ""} alt="Stamp preview" className="h-24 w-24 rounded-lg border border-[var(--shell-border)] bg-white object-contain p-2" />
         ) : (
-          <div className="grid h-24 w-24 place-items-center rounded-lg border border-dashed border-border bg-white text-xs text-fg-dim">No stamp</div>
+          <div className="grid h-24 w-24 place-items-center rounded-lg border border-dashed border-[var(--shell-border)] bg-white text-xs text-fg-dim">No stamp</div>
         )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-fg">Official stamp</p>
           <p className="mt-1 text-xs text-fg-muted">Upload a PNG of your company stamp. It overlays the signatory block on PDFs, matching your printed estimates.</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg bg-accent px-3 text-sm font-semibold text-[#141414] hover:opacity-90">
+            <label className={uploadAction}>
               {stampBusy ? "Uploading…" : form.stampUrl ? "Replace stamp" : "Upload stamp"}
               <input className="sr-only" type="file" accept="image/png,image/jpeg,image/webp" onChange={chooseStamp} disabled={stampBusy} />
             </label>
@@ -606,7 +767,7 @@ function BusinessHoursSection({ settings, updateSettings, errors }: SettingsProp
         <p className="mt-1 text-sm text-fg-muted">Choose the days customers can normally schedule service.</p>
         <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-7">
           {WORK_DAYS.map(([value, label]) => (
-            <label key={value} className={`grid min-h-11 cursor-pointer place-items-center rounded-lg border px-2 text-sm font-medium ${hours.workDays.includes(value) ? "border-accent bg-accent-muted text-accent" : "border-border bg-surface-200 text-fg-muted"}`}>
+            <label key={value} className={`grid min-h-10 cursor-pointer place-items-center rounded-[4px] border px-2 text-sm font-medium transition-colors ${hours.workDays.includes(value) ? "border-[#1a73e8] bg-[#e8f0fe] text-[#1967d2] dark:border-[#8ab4f8] dark:bg-[#1f3a5f] dark:text-[#8ab4f8]" : "border-[var(--shell-border)] text-fg-muted hover:bg-[var(--shell-canvas)]"}`}>
               <input
                 className="sr-only"
                 type="checkbox"
@@ -621,17 +782,17 @@ function BusinessHoursSection({ settings, updateSettings, errors }: SettingsProp
       </fieldset>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="grid gap-1.5 text-sm text-fg-muted">
+        <label className="grid gap-1.5 text-sm font-medium text-fg">
           Opening time
           <Input name="openingTime" type="time" value={hours.startTime} onChange={(event) => updateHours({ startTime: event.target.value })} />
         </label>
-        <label className="grid gap-1.5 text-sm text-fg-muted">
+        <label className="grid gap-1.5 text-sm font-medium text-fg">
           Closing time
           <Input aria-invalid={Boolean(errors.endTime)} aria-describedby={errors.endTime ? "closing-time-error" : undefined} name="closingTime" type="time" value={hours.endTime} onChange={(event) => updateHours({ endTime: event.target.value })} />
           {errors.endTime && <span id="closing-time-error" className="text-sm text-red">{errors.endTime}</span>}
         </label>
       </div>
-      <p className="rounded-lg border border-border bg-surface-200 p-3 text-sm text-fg-muted">Times use <strong className="text-fg">{hours.timezone}</strong>, synchronized with the Company timezone.</p>
+      <p className="rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-3 text-sm text-fg-muted">Times use <strong className="text-fg">{hours.timezone}</strong>, synchronized with the Company timezone.</p>
     </div>
   );
 }
@@ -659,11 +820,11 @@ function ServiceAreasSection({ settings, updateSettings }: SettingsProps) {
         <Button type="button" variant="secondary" disabled={!draft.trim() || settings.serviceAreas.length >= 50} onClick={addAreas}>Add area</Button>
       </div>
       {settings.serviceAreas.length === 0 ? (
-        <div className="mt-5 rounded-xl border border-dashed border-border p-6 text-center text-sm text-fg-muted">No service areas added. Add the places your team serves.</div>
+        <div className="mt-5 rounded-[8px] border border-dashed border-[var(--shell-border)] p-6 text-center text-sm text-fg-muted">No service areas added. Add the places your team serves.</div>
       ) : (
         <ul className="mt-5 flex flex-wrap gap-2" aria-label="Configured service areas">
           {settings.serviceAreas.map((area) => (
-            <li key={area} className="flex items-center gap-2 rounded-lg border border-border bg-surface-200 px-3 py-2 text-sm text-fg">
+            <li key={area} className="flex items-center gap-2 rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] px-3 py-2 text-sm text-fg">
               <span className="break-words">{area}</span>
               <Button
                 type="button"
@@ -687,7 +848,7 @@ function ServiceAreasSection({ settings, updateSettings }: SettingsProps) {
 function InvoiceSection({ settings, updateSettings }: SettingsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <p className="rounded-lg border border-border bg-surface-200 px-3 py-2 text-xs text-fg-muted md:col-span-2">Your company logo and name are always included. Change the logo under Company settings.</p>
+      <p className="rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] px-3 py-2 text-xs text-fg-muted md:col-span-2">Your company logo and name are always included. Change the logo under Company settings.</p>
       <SelectField label="Due term" value={settings.invoice.dueTerm} onChange={(value) => updateSettings({ ...settings, invoice: { ...settings.invoice, dueTerm: value as BusinessSettingsDTO["invoice"]["dueTerm"] } })}>
         <option value="on_receipt">Due on receipt</option>
         <option value="work_start">Due at start of work</option>
@@ -723,7 +884,7 @@ function InvoiceSection({ settings, updateSettings }: SettingsProps) {
 function EstimateSection({ settings, updateSettings }: SettingsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <p className="rounded-lg border border-border bg-surface-200 px-3 py-2 text-xs text-fg-muted md:col-span-2">Your company logo and name are always included. Change the logo under Company settings.</p>
+      <p className="rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] px-3 py-2 text-xs text-fg-muted md:col-span-2">Your company logo and name are always included. Change the logo under Company settings.</p>
       <NumberField label="Default expiration days" info="How long an estimate stays valid. Once expired, customers can no longer approve it from the portal." value={settings.estimate.expirationDays} onChange={(value) => updateSettings({ ...settings, estimate: { ...settings.estimate, expirationDays: value } })} />
       <SelectField label="Approval mode" info={'\"Single option\" lets the customer approve one total. \"Multiple options\" presents Good / Better / Best tiers so they can pick a level of service.'} value={settings.estimate.approvalMode} onChange={(value) => updateSettings({ ...settings, estimate: { ...settings.estimate, approvalMode: value as BusinessSettingsDTO["estimate"]["approvalMode"] } })}>
         <option value="single_option">Single option approval</option>
@@ -801,7 +962,7 @@ function PaymentsSection({ settings, updateSettings }: SettingsProps) {
       <div
         role="status"
         aria-live="polite"
-        className={`rounded-xl border p-4 ${noneEnabled ? "border-red/30 bg-red/5" : "border-border bg-surface-200"}`}
+        className={`rounded-[8px] border p-4 ${noneEnabled ? "border-red/30 bg-red/5" : "border-[var(--shell-border)] bg-[var(--shell-canvas)]"}`}
       >
         <p className="text-sm font-semibold text-fg">Customer-facing methods</p>
         <p className="mt-1 text-sm text-fg-muted">
@@ -811,7 +972,7 @@ function PaymentsSection({ settings, updateSettings }: SettingsProps) {
         </p>
         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {methodRows.map((row) => (
-            <li key={row.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-300 px-3 py-2 text-sm">
+            <li key={row.id} className="flex items-center justify-between rounded-lg border border-[var(--shell-border)] bg-surface-300 px-3 py-2 text-sm">
               <span className="text-fg">{row.label}</span>
               <span className={`text-xs font-medium ${row.enabled ? "text-green" : "text-fg-dim"}`}>
                 {row.enabled ? "shown" : "hidden"}
@@ -822,7 +983,7 @@ function PaymentsSection({ settings, updateSettings }: SettingsProps) {
       </div>
 
       {!payments.allowPartialPayments && (
-        <div role="alert" className="rounded-xl border border-yellow/40 bg-yellow/10 p-4">
+        <div role="alert" className="rounded-[8px] border border-yellow/40 bg-yellow/10 p-4">
           <p className="text-sm font-semibold text-fg">Partial payments are disabled</p>
           <p className="mt-1 text-sm text-fg-muted">
             Customers must pay the full balance at once. If you collect deposits or accept progress payments, enable partial payments.
@@ -880,7 +1041,7 @@ function TaxesSection({ settings, updateSettings }: SettingsProps) {
         </label>
       </div>
 
-      <section className="rounded-xl border border-border bg-surface-100 p-4">
+      <section className="rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-fg">Tax profiles</h3>
@@ -893,7 +1054,7 @@ function TaxesSection({ settings, updateSettings }: SettingsProps) {
         ) : (
           <div className="grid gap-2">
             {profiles.map((profile) => (
-              <div key={profile.id} className="grid gap-3 rounded-lg bg-surface-200 p-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-end">
+              <div key={profile.id} className="grid gap-3 rounded-lg bg-[var(--shell-canvas)] p-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-end">
                 <label className="flex items-center gap-1.5 text-xs text-fg-muted sm:pb-2" title="Use as the default profile">
                   <input
                     type="radio"
@@ -916,7 +1077,7 @@ function TaxesSection({ settings, updateSettings }: SettingsProps) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-surface-100 p-4">
+      <section className="rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-semibold text-fg">Saved discounts</h3>
@@ -929,7 +1090,7 @@ function TaxesSection({ settings, updateSettings }: SettingsProps) {
         ) : (
           <div className="grid gap-2">
             {discounts.map((discount) => (
-              <div key={discount.id} className="grid gap-3 rounded-lg bg-surface-200 p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
+              <div key={discount.id} className="grid gap-3 rounded-lg bg-[var(--shell-canvas)] p-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end">
                 <TextField label="Name" value={discount.name} onChange={(value) => patchDiscount(discount.id, { name: value })} />
                 <SelectField label="Type" value={discount.type} onChange={(value) => patchDiscount(discount.id, { type: value as "fixed" | "percent", value: 0 })}>
                   <option value="fixed">Fixed amount</option>
@@ -996,21 +1157,21 @@ function CurrencySection({ settings, updateSettings }: SettingsProps) {
           </option>
         ))}
       </SelectField>
-      <section className="rounded-xl border border-border bg-surface-100 p-4">
+      <section className="rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4">
         <h3 className="text-sm font-semibold text-fg">Formatting preview</h3>
         <p className="mt-1 text-xs text-fg-muted">
           Amounts below show how money renders on estimates, invoices, emails, and payments.
         </p>
         <ul className="mt-3 grid gap-2">
           {samples.map((sample) => (
-            <li key={sample.label} className="flex items-center justify-between rounded-lg bg-surface-200 px-3 py-2 text-sm">
+            <li key={sample.label} className="flex items-center justify-between rounded-lg bg-[var(--shell-canvas)] px-3 py-2 text-sm">
               <span className="text-fg-muted">{sample.label}</span>
               <strong className="text-fg">{formatMoney(sample.cents, currency)}</strong>
             </li>
           ))}
         </ul>
       </section>
-      <p className="rounded-lg border border-border bg-surface-200 p-3 text-sm text-fg-muted">
+      <p className="rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-3 text-sm text-fg-muted">
         Amounts are stored in cents and grouped per the currency's conventions. New organizations start with{" "}
         <strong className="text-fg">{CURRENCY_CATALOG[DEFAULT_CURRENCY].symbol} ({DEFAULT_CURRENCY})</strong> — change it here at any time.
       </p>
@@ -1091,6 +1252,202 @@ function EditableField({
         }
       }}
     />
+  );
+}
+
+function BranchesTab() {
+  const [branches, setBranches] = useState<BranchRecordDTO[]>([]);
+  const [users, setUsers] = useState<User[]>([]);
+  const [me, setMe] = useState<{ id: string; role: string } | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [access, setAccess] = useState<BranchAccessDTO | null>(null);
+  const [newBranchName, setNewBranchName] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [savingAccess, setSavingAccess] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([api.myBranches(), api.users(), api.me()])
+      .then(([scope, rows, self]) => {
+        if (cancelled) return;
+        setBranches(scope.branches);
+        setUsers(rows);
+        setMe(self);
+        const first = rows.find((row) => row.role !== "owner");
+        setSelectedUserId(first?.id ?? "");
+      })
+      .catch((err) => {
+        if (!cancelled) setError(teamErrorMessage(err));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedUserId) {
+      setAccess(null);
+      return;
+    }
+    let cancelled = false;
+    setError(null);
+    api.getBranchAccess(selectedUserId)
+      .then((row) => { if (!cancelled) setAccess(row); })
+      .catch((err) => { if (!cancelled) setError(teamErrorMessage(err)); });
+    return () => { cancelled = true; };
+  }, [selectedUserId]);
+
+  const isOwner = me?.role === "owner";
+  const manageableUsers = users.filter((row) => row.role !== "owner");
+
+  const refreshBranches = async () => {
+    const scope = await api.myBranches();
+    setBranches(scope.branches);
+  };
+
+  const handleCreateBranch = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setCreating(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const created = await api.createBranch(newBranchName.trim());
+      await refreshBranches();
+      setNewBranchName("");
+      setNotice(`${created.name} is ready.${created.isDefault ? "" : " Assign staff to it below or switch to it from the branch menu."}`);
+    } catch (err) {
+      setError(teamErrorMessage(err));
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleSaveAccess = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!access) return;
+    setSavingAccess(true);
+    setNotice(null);
+    setError(null);
+    try {
+      const updated = await api.patchBranchAccess(selectedUserId, {
+        branchAccess: access.branchAccess,
+        branchIds: access.branchAccess === "specific" ? access.branchIds : [],
+      });
+      setAccess(updated);
+      setNotice("Branch access updated.");
+    } catch (err) {
+      setError(teamErrorMessage(err));
+    } finally {
+      setSavingAccess(false);
+    }
+  };
+
+  if (loading) return <div className="space-y-3">{Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-14 rounded-[8px]" />)}</div>;
+  if (!isOwner) return <Card className="border-amber/30 bg-amber/5"><CardContent className="p-4"><p className="text-sm text-fg-muted">Only owners can add branches or change branch access.</p></CardContent></Card>;
+
+  return (
+    <div className="grid gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Add a branch</CardTitle>
+          <p className="text-sm text-fg-muted">Each company starts with a Main Branch. Add one for every location that works as its own unit.</p>
+        </CardHeader>
+        <CardContent>
+          <form className="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto]" onSubmit={(event) => void handleCreateBranch(event)}>
+            <TextField label="Branch name" name="branchName" value={newBranchName} onChange={setNewBranchName} placeholder="Buea North" />
+            <div className="flex items-end">
+              <Button type="submit" disabled={creating || !newBranchName.trim()}>{creating ? "Adding…" : "Add branch"}</Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="overflow-hidden">
+        <CardHeader>
+          <CardTitle>Company branches</CardTitle>
+          <p className="text-sm text-fg-muted">Branch names are unique within a company. The default branch cannot be removed.</p>
+        </CardHeader>
+        <Table>
+          <TableHeader>
+            <TableRow><TableHead>Branch</TableHead><TableHead>URL id</TableHead><TableHead>Status</TableHead></TableRow>
+          </TableHeader>
+          <TableBody>
+            {branches.map((branch) => (
+              <TableRow key={branch.id}>
+                <TableCell className="font-medium">{branch.name}</TableCell>
+                <TableCell className="font-mono text-xs text-fg-muted">{branch.id}</TableCell>
+                <TableCell>{branch.isDefault ? "Default" : "Active"}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>User branch access</CardTitle>
+          <p className="text-sm text-fg-muted">Choose all branches or restrict a member to selected branches. Owners always keep access to every branch.</p>
+        </CardHeader>
+        <CardContent>
+          {manageableUsers.length === 0 ? (
+            <p className="text-sm text-fg-muted">Add a team member before assigning branch access.</p>
+          ) : (
+            <form className="grid gap-5" onSubmit={(event) => void handleSaveAccess(event)}>
+              <div className="grid gap-4 md:grid-cols-2">
+                <SelectField
+                  label="Team member"
+                  value={selectedUserId}
+                  onChange={setSelectedUserId}
+                  options={manageableUsers.map((row) => ({ value: row.id, label: `${row.name} · ${row.role}` }))}
+                />
+                <SelectField
+                  label="Access"
+                  value={access?.branchAccess ?? "all"}
+                  onChange={(value) => setAccess((current) => current ? { ...current, branchAccess: value as BranchAccessDTO["branchAccess"] } : current)}
+                  options={[
+                    { value: "all", label: "All branches" },
+                    { value: "specific", label: "Specific branches" },
+                  ]}
+                />
+              </div>
+              {access?.branchAccess === "specific" ? (
+                <fieldset className="grid gap-3">
+                  <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-fg-dim">Allowed branches</legend>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {branches.map((branch) => (
+                      <label key={branch.id} className="flex items-center gap-3 rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-3 text-sm text-fg">
+                        <Checkbox
+                          checked={access.branchIds.includes(branch.id)}
+                          onCheckedChange={(checked) => setAccess((current) => {
+                            if (!current) return current;
+                            const branchIds = checked
+                              ? Array.from(new Set([...current.branchIds, branch.id]))
+                              : current.branchIds.filter((id) => id !== branch.id);
+                            return { ...current, branchIds };
+                          })}
+                        />
+                        {branch.name}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ) : null}
+              <div>
+                <Button type="submit" disabled={savingAccess || !access}>{savingAccess ? "Saving…" : "Save branch access"}</Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      </Card>
+
+      {(notice || error) && (
+        <p aria-live="polite" role={error ? "alert" : "status"} className={`text-sm ${error ? "text-red" : "text-green"}`}>{error ?? notice}</p>
+      )}
+    </div>
   );
 }
 
@@ -1236,7 +1593,7 @@ function TeamTab() {
     }
   };
 
-  if (loading) return <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}</div>;
+  if (loading) return <div className="space-y-3">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-[8px]" />)}</div>;
   if (error && users.length === 0) return <Card className="border-red/30 bg-red/5"><CardContent className="p-4"><p className="text-sm text-red">{error}</p></CardContent></Card>;
 
   return (
@@ -1276,7 +1633,7 @@ function TeamTab() {
                 />
               </div>
               {passwordPreview ? (
-                <p className="md:col-span-2 rounded-lg border border-border bg-surface-200 px-3 py-2 text-sm text-fg-muted">
+                <p className="md:col-span-2 rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] px-3 py-2 text-sm text-fg-muted">
                   Temporary password will be <span className="font-mono font-semibold text-fg">{passwordPreview}</span> — copy and share after adding.
                 </p>
               ) : null}
@@ -1297,7 +1654,7 @@ function TeamTab() {
         </CardHeader>
         <CardContent className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {ROLE_SUMMARY.map((role) => (
-            <div key={role.role} className="rounded-lg border border-border bg-surface-200 p-3">
+            <div key={role.role} className="rounded-lg border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-3">
               <p className="text-sm font-semibold text-fg">{role.label}</p>
               <p className="mt-1 text-xs text-fg-muted">{role.description}</p>
             </div>
@@ -1326,7 +1683,7 @@ function TeamTab() {
                           aria-label={`Change ${u.name}'s profile picture`}
                         >
                           <UserAvatar name={u.name} src={u.profilePictureUrl} className="h-10 w-10" />
-                          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-surface-300 text-[10px] text-fg-muted">
+                          <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border border-[var(--shell-border)] bg-surface-300 text-[10px] text-fg-muted">
                             ✎
                           </span>
                           <input
@@ -1457,12 +1814,7 @@ function TeamTab() {
   );
 }
 
-interface SettingsProps {
-  settings: BusinessSettingsDTO;
-  updateSettings: (settings: BusinessSettingsDTO) => void;
-}
-
-function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab, "team"> }) {
+function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab, "team" | "branches"> }) {
   if (tab === "invoice" || tab === "estimate") {
     const invoiceHtml = invoiceDocumentHtml({
       invoice: {
@@ -1518,15 +1870,18 @@ function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab
 
   const workDays = WORK_DAYS.filter(([value]) => form.businessSettings.businessHours.workDays.includes(value)).map(([, label]) => label).join(", ");
   return (
-    <Card>
-      <CardHeader><CardTitle>{tab === "hours" || tab === "areas" ? "Operations summary" : "Customer-facing preview"}</CardTitle></CardHeader>
-      <CardContent>
-        <div className="rounded-2xl border border-border bg-surface-200 p-5">
-          <div className="flex items-center gap-3 border-b border-border pb-4">
-            <div className="h-10 w-10 rounded-xl" style={{ background: form.brandColor }} />
-            <div>
-              <p className="text-sm font-bold text-fg">{form.name}</p>
-              <p className="text-xs text-fg-muted">{form.publicPhone || "No phone"} · {form.publicEmail || "No email"}</p>
+    <section className="overflow-hidden rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-panel)]">
+      <header className="border-b border-[var(--shell-border)] px-4 py-3">
+        <h3 className="text-sm font-medium text-fg">{tab === "hours" || tab === "areas" ? "Operations summary" : "Live preview"}</h3>
+        <p className="mt-0.5 text-xs text-fg-muted">What customers and staff see with the current settings.</p>
+      </header>
+      <div className="p-4">
+        <div className="rounded-[8px] border border-[var(--shell-border)] bg-[var(--shell-canvas)] p-4">
+          <div className="flex items-center gap-3 border-b border-[var(--shell-border)] pb-4">
+            <div className="grid h-10 w-10 place-items-center rounded-[8px] text-xs font-bold text-white" style={{ background: form.brandColor }}>{form.name.slice(0, 2).toUpperCase()}</div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-fg">{form.name}</p>
+              <p className="truncate text-xs text-fg-muted">{form.publicPhone || "No phone"} · {form.publicEmail || "No email"}</p>
             </div>
           </div>
           {tab === "hours" ? (
@@ -1569,8 +1924,8 @@ function SettingsPreview({ form, tab }: { form: OrgSettingsDTO; tab: Exclude<Tab
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -1591,18 +1946,18 @@ function TextField({ label, value, onChange, placeholder, info, ...inputProps }:
   info?: React.ReactNode;
 } & Pick<React.InputHTMLAttributes<HTMLInputElement>, "name" | "type" | "autoComplete">) {
   return (
-    <label className="grid gap-1.5 text-sm text-fg-muted">
+    <label className="grid gap-1.5 text-sm font-medium text-fg">
       <FieldLabel label={label} info={info} />
-      <Input {...inputProps} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+      <Input {...inputProps} className={fieldControl} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
     </label>
   );
 }
 
 function NumberField({ label, value, onChange, info }: { label: string; value: number; onChange: (value: number) => void; info?: React.ReactNode }) {
   return (
-    <label className="grid gap-1.5 text-sm text-fg-muted">
+    <label className="grid gap-1.5 text-sm font-medium text-fg">
       <FieldLabel label={label} info={info} />
-      <Input type="number" value={value} onChange={(event) => onChange(Number(event.target.value))} />
+      <Input type="number" className={fieldControl} value={value} onChange={(event) => onChange(Number(event.target.value))} />
     </label>
   );
 }
@@ -1615,7 +1970,7 @@ function TextArea({ label, value, onChange, info }: { label: string; value: stri
         value={value}
         onChange={(event) => onChange(event.target.value)}
         rows={4}
-        className="rounded-lg border border-border bg-surface-200 px-3 py-2 text-sm text-fg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+        className="min-h-24 rounded-[4px] border border-[var(--shell-border)] bg-[var(--shell-panel)] px-3 py-2 text-sm text-fg transition-colors placeholder:text-fg-dim hover:border-fg-muted focus-visible:border-[var(--shell-focus)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--shell-focus)]"
       />
     </label>
   );
@@ -1655,7 +2010,7 @@ function SelectField({
   const allowEmpty = resolved.some((option) => option.value === "");
 
   return (
-    <div className="grid gap-1.5 text-sm text-fg-muted">
+    <div className="grid gap-1.5 text-sm font-medium text-fg">
       <FieldLabel label={<label htmlFor={id}>{label}</label>} info={info} />
       <FormSelect
         id={id}
@@ -1673,11 +2028,16 @@ function SelectField({
 
 function CheckboxGrid<T extends object>({ values, labels, onChange }: { values: T; labels: { [K in keyof T]: string }; onChange: (key: keyof T, value: boolean) => void }) {
   return (
-    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-1 rounded-[8px] border border-[var(--shell-border)] p-2 md:grid-cols-2">
       {(Object.keys(labels) as (keyof T)[]).map((key) => (
-        <label key={String(key)} className="flex items-center gap-2 rounded-lg border border-border bg-surface-200 p-3 text-sm text-fg-muted">
-          <input type="checkbox" checked={Boolean(values[key])} onChange={(event) => onChange(key, event.target.checked)} />
-          {labels[key]}
+        <label key={String(key)} className="flex min-h-10 cursor-pointer items-center gap-3 rounded-[4px] px-3 py-2 text-sm text-fg-muted transition-colors hover:bg-[var(--shell-canvas)] hover:text-fg">
+          <input
+            type="checkbox"
+            className="size-4 shrink-0 accent-[#1a73e8] dark:accent-[#8ab4f8]"
+            checked={Boolean(values[key])}
+            onChange={(event) => onChange(key, event.target.checked)}
+          />
+          <span>{labels[key]}</span>
         </label>
       ))}
     </div>
@@ -1687,7 +2047,7 @@ function CheckboxGrid<T extends object>({ values, labels, onChange }: { values: 
 function VisibilityGroup<T extends object>({ title, values, labels, onChange }: { title: string; values: T; labels: { [K in keyof T]: string }; onChange: (values: T) => void }) {
   return (
     <div className="md:col-span-2">
-      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-fg-dim">{title}</p>
+      <p className="mb-2 text-[11px] font-medium uppercase tracking-[0.1em] text-fg-dim">{title}</p>
       <CheckboxGrid values={values} labels={labels} onChange={(key, value) => onChange({ ...values, [key]: value })} />
     </div>
   );

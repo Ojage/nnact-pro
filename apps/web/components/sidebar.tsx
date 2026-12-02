@@ -1,24 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Bot,
-  CalendarRange,
-  ChevronDown,
-  Circle,
-  GraduationCap,
-  House,
-  LogOut,
-  Megaphone,
-  Moon,
-  Settings2,
-  Sparkles,
-  Sun,
-  TrendingUp,
-  UserRound,
-  WalletCards,
-  type LucideIcon,
-} from "lucide-react";
+import { Bot, CalendarRange, ChevronDown, Circle, GraduationCap, House, Laptop, LogOut, Megaphone, Moon, Settings2, Sparkles, Sun, TrendingUp, UserRound, WalletCards, type LucideIcon } from "lucide-react";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { NavLinkItem } from "@/components/nav-link-item";
 import { usePathname } from "next/navigation";
@@ -205,6 +188,12 @@ export function SidebarAccountFooter({
           >
             <GraduationCap />
             Learn NNACT
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/download" onClick={onNavigate}>
+              <Laptop />
+              Desktop app
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => {

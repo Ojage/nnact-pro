@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SendPolicyError } from "../src/growth/send-policy.js";
-import { TransportPolicyError } from "../src/growth/transport-policy.js";
+import { SendPolicyError } from "../src/modules/growth/domain/send-policy.js";
+import { TransportPolicyError } from "../src/modules/growth/domain/transport-policy.js";
 import {
   assertCampaignSendable,
   checkRecipientSendEligibility,
@@ -12,8 +12,8 @@ import {
   recipientFollowUpState,
   type CampaignLike,
   type RecipientState,
-} from "../src/growth/campaign-policy.js";
-import type { SenderIdentity, SuppressionEntry } from "../src/growth/send-policy.js";
+} from "../src/modules/growth/domain/campaign-policy.js";
+import type { SenderIdentity, SuppressionEntry } from "../src/modules/growth/domain/send-policy.js";
 
 const COLD_ENV = {
   COLD_SMTP_HOST: "smtp.cold.example",

@@ -3,20 +3,12 @@
 import { chmodSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { Paths } from "./paths.types.ts";
+export type { Paths } from "./paths.types.ts";
 
 export const TOOL_DIR = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const DEFAULT_CONFIG = join(TOOL_DIR, "services.json");
 export const CLI_ENTRY = join(TOOL_DIR, "src", "cli.ts");
-
-export interface Paths {
-  home: string;
-  run: string;
-  state: string;
-  logs: string;
-  socket: string;
-  lock: string;
-  daemonLog: string;
-}
 
 export function pathsFor(home: string): Paths {
   return {

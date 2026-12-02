@@ -18,6 +18,7 @@ import {
   type ServiceAgreementAssetDTO,
   type ServiceVisitDTO,
 } from "@nnact/shared";
+import type { EquipmentRow, Tab } from "./page.types";
 
 const visitStatusColors: Record<string, string> = {
   scheduled: "bg-surface-500/60 text-fg-dim",
@@ -37,17 +38,6 @@ const agreementStatusColors: Record<string, string> = {
   expired: "bg-orange/10 text-orange",
   canceled: "bg-red/10 text-red",
   renewed: "bg-blue/10 text-blue",
-};
-
-type Tab = "overview" | "assets" | "visits";
-
-type EquipmentRow = {
-  id: string;
-  customerId: string;
-  type: string;
-  make?: string | null;
-  model?: string | null;
-  serialNumber?: string | null;
 };
 
 export default function AgreementDetailPage() {

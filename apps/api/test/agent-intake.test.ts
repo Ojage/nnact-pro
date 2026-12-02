@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import test from "node:test";
 import { FOLLOW_UP_QUESTIONS, JOB_DRAFT_KEY_FIELDS, SAFETY_ACKNOWLEDGEMENTS, jobDraftSchema } from "@nnact/shared";
-import { detectLanguage, detectSafetyFlags } from "../src/agent/intake.js";
-import { verifyWhatsappSignature } from "../src/agent/whatsapp.js";
-import { costCentsForAudio } from "../src/ai/usage.js";
+import { detectLanguage, detectSafetyFlags } from "../src/modules/intake/application/intake.js";
+import { verifyWhatsappSignature } from "../src/modules/intake/adapters/whatsapp/whatsapp.js";
+import { costCentsForAudio } from "../src/modules/ai/usage.js";
 import { agentIntakeFixtures } from "./fixtures/agent-intake.js";
 
 test("anonymized intake fixtures cover ten conversations and three languages", () => {

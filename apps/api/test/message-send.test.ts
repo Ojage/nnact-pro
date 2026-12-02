@@ -5,11 +5,11 @@ import { DEFAULT_BUSINESS_SETTINGS } from "@nnact/shared";
 import {
   applyDeliveryOutcome,
   canRetryMessage,
-} from "../src/message-send.js";
+} from "../src/modules/communications/application/message-send.js";
 import {
   renderEstimateMessage,
   renderInvoiceMessage,
-} from "../src/message-templates.js";
+} from "../src/modules/communications/domain/message-templates.js";
 
 const messages = DEFAULT_BUSINESS_SETTINGS.messages;
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`;

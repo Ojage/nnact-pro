@@ -63,11 +63,11 @@ mock.module("@nnact/db", {
   namedExports: { ...realDb, db: fakeSelf },
 });
 
-mock.module("../src/routes/org.js", {
+mock.module("../src/platform/tenancy/org-context.js", {
   namedExports: { resolveOrgId: async () => ORG },
 });
 
-mock.module("../src/growth/access.js", {
+mock.module("../src/modules/growth/application/access.js", {
   namedExports: {
     requireGrowthRead: async () => ({ orgId: ORG, role: "dispatcher" }),
     requireGrowthWrite: async () => ({ orgId: ORG, role: "dispatcher" }),
@@ -75,7 +75,7 @@ mock.module("../src/growth/access.js", {
   },
 });
 
-const { growthCampaignRoutes } = await import("../src/routes/growth-campaigns.js");
+const { growthCampaignRoutes } = await import("../src/modules/growth/adapters/http/campaigns.js");
 
 async function buildApp() {
   const app = Fastify();

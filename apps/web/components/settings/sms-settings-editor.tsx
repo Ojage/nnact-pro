@@ -13,16 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LimitedTextarea } from "@/components/ui/limited-textarea";
-
-interface FormState {
-  baseUrl: string;
-  legacyBaseUrl: string;
-  username: string;
-  password: string;
-  apiKey: string;
-  senderId: string;
-  isActive: boolean;
-}
+import type { FormState } from "./sms-settings-editor.types";
 
 function fieldLabel(label: string, tip?: string) {
   return (

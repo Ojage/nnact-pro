@@ -14,6 +14,7 @@ import {
 import type { PriceAliases, QuoteLineSourceDTO } from "@nnact/shared";
 import { agentRuns } from "./agent.js";
 import { catalogItems, jobs, orgs, users } from "./schema.js";
+export type { PriceBookCategory, PriceBookItem, PriceBookRate, PriceObservation, QuoteProposal, QuoteProposalLine } from "./price-book.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const ts = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
@@ -170,9 +171,3 @@ export const quoteProposalLines = pgTable(
   (t) => ({ proposal: index("quote_proposal_lines_proposal_idx").on(t.proposalId) }),
 );
 
-export type PriceBookCategory = typeof priceBookCategories.$inferSelect;
-export type PriceBookItem = typeof priceBookItems.$inferSelect;
-export type PriceObservation = typeof priceObservations.$inferSelect;
-export type PriceBookRate = typeof priceBookRates.$inferSelect;
-export type QuoteProposal = typeof quoteProposals.$inferSelect;
-export type QuoteProposalLine = typeof quoteProposalLines.$inferSelect;

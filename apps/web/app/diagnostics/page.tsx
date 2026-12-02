@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page-header";
 import { serverApi } from "@/lib/server-api";
 import type { DiagnosticOverview, DiagnosticSessionListItem } from "@/lib/diagnostics-api";
+import type { SearchParams } from "./page.types";
 
 const EMPTY_OVERVIEW: DiagnosticOverview = {
   activeSessions: 0,
@@ -28,15 +29,17 @@ function statusTone(status: string) {
   return "border-border bg-surface-300 text-fg-muted";
 }
 
-export default async function DiagnosticsPage() {
+export default async function DiagnosticsPage({ searchParams }: { searchParams?: SearchParams }) {
+  const params = (await searchParams) ?? {};
+  const branch = typeof params.branch === "string" ? params.branch : null;
   let overview = EMPTY_OVERVIEW;
   let sessions: DiagnosticSessionListItem[] = [];
   let apiError: string | null = null;
 
   try {
     [overview, sessions] = await Promise.all([
-      serverApi.diagnosticsOverview(),
-      serverApi.diagnosticsSessions(),
+      serverApi.diagnosticsOverview(branch),
+      serverApi.diagnosticsSessions(undefined, branch),
     ]);
   } catch (error) {
     apiError = error instanceof Error ? error.message : String(error);

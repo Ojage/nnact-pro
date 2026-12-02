@@ -9,3 +9,5 @@ export type {
   OfflineOpKind,
   SyncServiceOptions,
 } from "./service";
+export { clearFieldSync, deviceId, fieldDatabaseName, fieldSync, runFieldSync } from "./field-sync";
+export type { FieldSyncHandle, FieldSyncSession } from "./field-sync";

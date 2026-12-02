@@ -4,6 +4,7 @@ import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { cn } from "@/lib/utils";
 import { Breadcrumb, type Crumb } from "./breadcrumb";
 import { primaryButton, toolbarButton } from "./styles";
+import type { ToolbarButtonProps } from "./page.types";
 
 /** Page column: one minmax(0,1fr) track so wide children never push the page sideways. */
 export function ConsolePage({ children, className }: { children: ReactNode; className?: string }) {
@@ -57,8 +58,6 @@ export function ConsoleHeader({
     </header>
   );
 }
-
-type ToolbarButtonProps = ComponentProps<"button"> & { icon?: LucideIcon; spinning?: boolean };
 
 export function ToolbarButton({ icon: Icon, spinning, children, className, type = "button", ...props }: ToolbarButtonProps) {
   return (

@@ -2,30 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { apiSlice } from "@/lib/redux/api";
+import { store } from "@/lib/redux/store";
+import type { MyBranchesDTO } from "./branches.types";
+export type { BranchDTO, MyBranchesDTO, WorkingOrgDTO } from "./branches.types";
 
 export const BRANCH_CHANGE_EVENT = "nnact:branch-change";
 export const OPEN_BRANCH_SELECTOR_EVENT = "nnact:open-branch-selector";
-
-export interface BranchDTO {
-  id: string;
-  name: string;
-  isDefault: boolean;
-}
-
-export interface WorkingOrgDTO {
-  id: string;
-  name: string;
-  shortName: string;
-  publicId: string;
-}
-
-export interface MyBranchesDTO {
-  org: WorkingOrgDTO;
-  branches: BranchDTO[];
-  requestedBranchId: string | null;
-  activeBranchId: string | null;
-  canAddBranch: false;
-}
 
 const branchesApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
@@ -47,6 +29,7 @@ export function setActiveBranchInUrl(branchId: string): void {
   const url = new URL(window.location.href);
   url.searchParams.set("branch", branchId);
   window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  store.dispatch(apiSlice.util.resetApiState());
   window.dispatchEvent(new CustomEvent(BRANCH_CHANGE_EVENT, { detail: { branch: branchId } }));
 }
 

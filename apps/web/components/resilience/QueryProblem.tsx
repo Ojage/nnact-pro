@@ -4,15 +4,8 @@ import { AlertCircle, RefreshCw } from "lucide-react";
 import { RESILIENCE_MESSAGES } from "@nnact/shared";
 import { cn } from "@/components/ui/utils";
 import { resilienceToastMessage } from "@/lib/resilience";
-
-export interface QueryProblemProps {
-  error?: unknown;
-  message?: string;
-  title?: string;
-  onRetry?: () => void;
-  retrying?: boolean;
-  className?: string;
-}
+import type { QueryProblemProps } from "./QueryProblem.types";
+export type { QueryProblemProps } from "./QueryProblem.types";
 
 export function QueryProblem({
   error,

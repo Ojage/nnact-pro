@@ -38,23 +38,9 @@ import {
   resourceLink,
   useUrlTab,
 } from "@/components/console";
+import type { Appointment, TabId } from "./page.types";
+import { TABS } from "./tabs";
 
-interface Appointment {
-  id: string;
-  jobId: string;
-  technicianId: string | null;
-  startsAt: string;
-  endsAt: string;
-}
-
-const TABS = [
-  { id: "overview", label: "Overview" },
-  { id: "money", label: "Pricing & money" },
-  { id: "visits", label: "Visits" },
-  { id: "notes", label: "Voice notes" },
-  { id: "activity", label: "Activity" },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
 
 function Term({ label, tip }: { label: string; tip: string }) {
   return (

@@ -3,8 +3,8 @@
 import { useId, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export type ColumnDatum = { label: string; value: number; detail?: string };
+import type { ColumnDatum, MeterRow } from "./charts.types";
+export type { ColumnDatum, MeterRow } from "./charts.types";
 
 function niceMax(value: number): number {
   if (value <= 0) return 1;
@@ -161,17 +161,6 @@ export function ColumnChart({
     </figure>
   );
 }
-
-export type MeterRow = {
-  id: string;
-  label: string;
-  value: number;
-  /** The whole the value is measured against (a plan or a cap). */
-  of?: number;
-  valueText: string;
-  level?: "ok" | "warning" | "critical";
-  href?: string;
-};
 
 const LEVEL_FILL = {
   ok: "var(--console-chart-mark)",

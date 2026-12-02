@@ -4,6 +4,7 @@
 // by the API before they are stored; raw run content stays in agent_runs.
 import { bigserial, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { agentRunState, agentRuns } from "./agent.js";
+export type { AgentAuditEntry, AgentHeartbeat, AgentLogLine, AgentOfficeEventRow, AgentRunStep } from "./agent-office.types.js";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
 
@@ -114,8 +115,3 @@ export const agentAuditLog = pgTable(
   }),
 );
 
-export type AgentHeartbeat = typeof agentHeartbeats.$inferSelect;
-export type AgentRunStep = typeof agentRunSteps.$inferSelect;
-export type AgentLogLine = typeof agentLogLines.$inferSelect;
-export type AgentOfficeEventRow = typeof agentOfficeEvents.$inferSelect;
-export type AgentAuditEntry = typeof agentAuditLog.$inferSelect;

@@ -14,26 +14,8 @@ import {
 import { customers, invoices, jobs, messageLogs } from "./schema.js";
 import { agentRuns } from "./agent.js";
 import { priceBookItems } from "./price-book.js";
-
-type SuggestionState = "shadow" | "shown" | "accepted" | "changed" | "ignored" | "rejected";
-type TriagePriority = "low" | "normal" | "high" | "urgent";
-type LikelyFault = { name: string; likelihood: number };
-type SourcingLine = {
-  id: string;
-  itemId: string;
-  description: string;
-  quantity: number;
-  unit: string;
-  unitPriceLowCents: number | null;
-  unitPriceHighCents: number | null;
-  lineLowCents: number | null;
-  lineHighCents: number | null;
-  supplierContactId: string | null;
-  source: string;
-  confidence: number;
-  needsManualPrice: boolean;
-  stale: boolean;
-};
+import type { LikelyFault, SourcingLine, SuggestionState, TriagePriority } from "./agent-workflows.types.js";
+export type { CopilotSuggestion, PaymentReminder, SourcingSuggestion, SupplierContact, SupplierMessage, TriageSuggestion } from "./agent-workflows.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const orgId = () => uuid("org_id").notNull();
@@ -225,9 +207,3 @@ export const paymentReminders = pgTable(
   }),
 );
 
-export type TriageSuggestion = typeof triageSuggestions.$inferSelect;
-export type CopilotSuggestion = typeof copilotSuggestions.$inferSelect;
-export type SourcingSuggestion = typeof sourcingSuggestions.$inferSelect;
-export type SupplierContact = typeof supplierContacts.$inferSelect;
-export type SupplierMessage = typeof supplierMessages.$inferSelect;
-export type PaymentReminder = typeof paymentReminders.$inferSelect;

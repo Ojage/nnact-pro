@@ -11,8 +11,8 @@
 // ranking functions directly rather than resolveFeaturedImage.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { briefKeywords, pickCandidateFor, scoreCandidate, tagOverlap } from "../src/ai/image.js";
-import type { MediaContext, AiCandidateMedia } from "../src/ai/context.js";
+import { briefKeywords, pickCandidateFor, scoreCandidate, tagOverlap } from "../src/modules/ai/image.js";
+import type { MediaContext, AiCandidateMedia } from "../src/modules/ai/context.js";
 import type { ContentBriefDTO } from "@nnact/shared";
 
 function candidate(over: Partial<AiCandidateMedia> & { id: string }): AiCandidateMedia {

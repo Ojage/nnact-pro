@@ -4,7 +4,7 @@ import {
   canManageSenderIdentities,
   canReadGrowth,
   canWriteGrowth,
-} from "../src/growth/access.js";
+} from "../src/modules/growth/application/access.js";
 
 const ROLES = ["owner", "dispatcher", "secretary", "technician"] as const;
 

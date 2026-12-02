@@ -12,12 +12,12 @@ import { Label } from "@/components/ui/label";
 import { FormSelect } from "@/components/ui/form-select";
 import { EmptyState } from "@/components/empty-state";
 import { BudgetLevelBadge } from "@/components/finance-badge";
+import type { LineRow } from "./page.types";
 
 const monthAgo = new Date();
 monthAgo.setMonth(monthAgo.getMonth() - 1);
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 
-type LineRow = { category: string; planned: string };
 const blankLine = (): LineRow => ({ category: "", planned: "" });
 
 export default function BudgetsPage() {

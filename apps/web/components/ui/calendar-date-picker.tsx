@@ -4,20 +4,11 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Label } from "./label";
 import { Input } from "./input";
+import type { CalendarDatePickerProps } from "./calendar-date-picker.types";
 
 const toIsoDate = (date: Date) => date.toISOString().slice(0, 10);
 
-interface CalendarDatePickerProps {
-  label?: string;
-  id?: string;
-  value?: string; // YYYY-MM-DD format
-  onChange?: (value: string) => void;
-  placeholder?: string;
-  minDate?: Date;
-  maxDate?: Date;
-  disabled?: boolean;
-  required?: boolean;
-}
+
 
 export function CalendarDatePicker({
   label,

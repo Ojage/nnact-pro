@@ -5,6 +5,7 @@ import { registry, textProviderOrder } from "../../lib/ai.js";
 import { registerWorkSource, type WorkSource } from "../../platform/work-source.js";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";
+import type { CopilotContext } from "./handler.types.js";
 
 const PROMPT_VERSION = "copilot-v1";
 const SYSTEM = [
@@ -14,22 +15,6 @@ const SYSTEM = [
   "Return a short summary, concrete recommendedActions, an optional draftReply that is a draft only, risks, missingInformation and confidence.",
   "Use only facts present in the context and list uncertainty under missingInformation.",
 ].join(" ");
-
-interface CopilotContext {
-  job: {
-    id: string;
-    title: string;
-    description: string | null;
-    status: string;
-    serviceCategory: string | null;
-    serviceAddress: string | null;
-    town: string | null;
-    neighborhood: string | null;
-  };
-  conversation: { id: string; state: string; displayName: string | null; language: string } | null;
-  messages: Array<{ id: string; direction: string; text: string | null; transcript: string | null; createdAt: string }>;
-  fingerprint: string;
-}
 
 function fingerprintFor(updatedAt: Date, lastMessageAt: Date | null | undefined): string {
   return `${updatedAt.toISOString()}|${lastMessageAt ? lastMessageAt.toISOString() : ""}`;

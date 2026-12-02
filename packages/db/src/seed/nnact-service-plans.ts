@@ -5,25 +5,10 @@
 // Stable UUIDs so re-running the seed is a no-op upsert. Only touches the
 // NNACT demo organization — no passwords or other demo records are altered.
 import { sql } from "drizzle-orm";
-import {
-  customers,
-  equipment,
-  users,
-  serviceCategories,
-  serviceChecklists,
-  servicePlans,
-  serviceAgreements,
-  serviceAgreementAssets,
-  serviceVisits,
-  type AgreementSnapshot,
-  type BenefitConfig,
-} from "../index.js";
-import { NNACT_ORG_ID, NNACT_USER_IDS } from "./ids.js";
+import { customers, equipment, users, serviceCategories, serviceChecklists, servicePlans, serviceAgreements, serviceAgreementAssets, serviceVisits, type AgreementSnapshot } from "../index.js";
 
-// SQL client with the subset of operations the seed uses (insert/select +
-// their chains). Consumer code assigns the real client (db or a transaction).
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type DbClient = any;
+import { NNACT_ORG_ID, NNACT_USER_IDS } from "./ids.js";
+import type { AgreementDef, ChecklistDef, DbClient, PlanDef } from "./nnact-service-plans.types.js";
 
 async function customerExists(client: DbClient, customerId: string): Promise<boolean> {
   const rows = await client
@@ -105,40 +90,6 @@ function intervalMonths(frequency: string): number {
   }
 }
 
-type PlanDef = {
-  id: string;
-  name: string;
-  code: string;
-  description: string;
-  categoryId: string;
-  coverageCategories: string[];
-  coverageEquipmentTypes: string[];
-  targetCustomerType: string;
-  maxCoveredAssets: number | null;
-  capacityLimits: { scope: string; label: string; max: number; unit: string }[];
-  priceCents: number;
-  setupFeeCents: number;
-  billingFrequency: string;
-  termMonths: number;
-  autoRenew: boolean;
-  renewalType: string;
-  maintenanceFrequency: string;
-  visitsPerTerm: number;
-  primaryVisitType: string;
-  activities: string[];
-  checklistId: string | null;
-  schedulingPriority: string;
-  targetResponseHours: number | null;
-  emergencyCalloutAllowance: number;
-  emergencyCalloutCoverage: string;
-  partsPolicy: string;
-  partsDiscountPercent: number;
-  partsAllowanceCents: number;
-  consumablesPolicy: string;
-  transportIncluded: boolean;
-  benefits: BenefitConfig[];
-};
-
 function snapshotFrom(plan: PlanDef): AgreementSnapshot {
   return {
     planId: plan.id,
@@ -178,17 +129,6 @@ const SERVICE_CATEGORIES = [
   { id: nnactServiceCategoryId(3), name: "Generators & Power", code: "GEN", description: "Diesel generators, transfer switches and standby power systems" },
   { id: nnactServiceCategoryId(4), name: "Home Appliances", code: "APL", description: "Washing machines, refrigerators, freezers and kitchen appliances" },
 ] as const;
-
-// ────────────────────────────────────────────────────────────────────────────
-// Checklist definitions
-// ────────────────────────────────────────────────────────────────────────────
-
-type ChecklistDef = {
-  id: string;
-  name: string;
-  categoryId: string;
-  items: { id: string; label: string; required?: boolean }[];
-};
 
 const SERVICE_CHECKLISTS: ChecklistDef[] = [
   {
@@ -475,23 +415,6 @@ const SERVICE_PLANS: PlanDef[] = [
   },
 ];
 
-// ────────────────────────────────────────────────────────────────────────────
-// Demo agreements (instances against seeded customers/equipment)
-// ────────────────────────────────────────────────────────────────────────────
-
-type AgreementDef = {
-  id: string;
-  customerIndex: number;
-  planId: string;
-  status: string;
-  paymentStatus: string;
-  startsDaysAgo: number;
-  assetEquipmentIndexes: number[];
-  completedVisits: number;
-  visitsIncluded: number;
-  notes?: string;
-};
-
 const SERVICE_AGREEMENTS: AgreementDef[] = [
   {
     id: nnactServiceAgreementId(1),
@@ -556,10 +479,10 @@ const SERVICE_AGREEMENTS: AgreementDef[] = [
 
 // ────────────────────────────────────────────────────────────────────────────
 
-export async function seedNnactServicePlans(client: { insert: (table: unknown) => unknown }): Promise<void> {
+export async function seedNnactServicePlans(client: DbClient): Promise<void> {
   // Categories
   for (const category of SERVICE_CATEGORIES) {
-    await (client.insert(serviceCategories) as any)
+    await client.insert(serviceCategories)
       .values({
         id: category.id,
         orgId: NNACT_ORG_ID,
@@ -582,7 +505,7 @@ export async function seedNnactServicePlans(client: { insert: (table: unknown) =
 
   // Checklists
   for (const checklist of SERVICE_CHECKLISTS) {
-    await (client.insert(serviceChecklists) as any)
+    await client.insert(serviceChecklists)
       .values({
         id: checklist.id,
         orgId: NNACT_ORG_ID,
@@ -604,7 +527,7 @@ export async function seedNnactServicePlans(client: { insert: (table: unknown) =
 
   // Plans
   for (const plan of SERVICE_PLANS) {
-    await (client.insert(servicePlans) as any)
+    await client.insert(servicePlans)
       .values({
         id: plan.id,
         orgId: NNACT_ORG_ID,
@@ -696,7 +619,7 @@ export async function seedNnactServicePlans(client: { insert: (table: unknown) =
     const snapshot = snapshotFrom(plan);
     const endsAt = addMonths(startsAt, plan.termMonths);
 
-    await (client.insert(serviceAgreements) as any)
+    await client.insert(serviceAgreements)
       .values({
         id: agreement.id,
         orgId: NNACT_ORG_ID,
@@ -738,7 +661,7 @@ export async function seedNnactServicePlans(client: { insert: (table: unknown) =
         console.log(`seed:nnact-service-plans → skipping asset ${equipmentId} for agreement ${agreement.id} (not owned by customer)`);
         continue;
       }
-      await (client.insert(serviceAgreementAssets) as any)
+      await client.insert(serviceAgreementAssets)
         .values({
           id: nnactServiceAssetId(SERVICE_AGREEMENTS.indexOf(agreement) + 1, slot),
           orgId: NNACT_ORG_ID,
@@ -756,7 +679,7 @@ export async function seedNnactServicePlans(client: { insert: (table: unknown) =
       visitCounter += 1;
       const isCompleted = i <= agreement.completedVisits;
       const completedAt = new Date(due.getTime() - 2 * 86_400_000);
-      await (client.insert(serviceVisits) as any)
+      await client.insert(serviceVisits)
         .values({
           id: nnactServiceVisitId(visitCounter),
           orgId: NNACT_ORG_ID,

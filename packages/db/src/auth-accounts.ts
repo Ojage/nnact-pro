@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { pgTable, uuid, text, timestamp, boolean, index, uniqueIndex } from "drizzle-orm/pg-core";
 import { orgs } from "./schema.js";
 import { customers } from "./schema.js";
+export type { CustomerAccount, CustomerAccountLink } from "./auth-accounts.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const ts = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
@@ -70,5 +71,3 @@ export const authRefreshTokens = pgTable(
   }),
 );
 
-export type CustomerAccount = typeof customerAccounts.$inferSelect;
-export type CustomerAccountLink = typeof customerAccountLinks.$inferSelect;

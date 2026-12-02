@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sectorShareOfDailyCap } from "../src/growth/outbound.js";
+import { sectorShareOfDailyCap } from "../src/modules/growth/application/outbound.js";
 
 test("a sector's share is its weight of the org cap", () => {
   assert.equal(sectorShareOfDailyCap(100, 50), 50);

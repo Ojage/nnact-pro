@@ -4,7 +4,7 @@ import {
   clearSessionCookieHeader,
   sessionCookieHeader,
   sessionTokenFromCookie,
-} from "../src/session-cookie.js";
+} from "../src/platform/auth/session-cookie.js";
 
 test("session cookie is HTTP-only, same-site, scoped, and secure in production", () => {
   const header = sessionCookieHeader("header.payload.signature", {

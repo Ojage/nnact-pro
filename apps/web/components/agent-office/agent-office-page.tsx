@@ -16,8 +16,8 @@ import { AgentsTable } from "./console/agents-table";
 import { OfficeSummary } from "./console/summary";
 import { OfficeFloor } from "./office-floor";
 import styles from "./office.module.css";
+import type { View } from "./agent-office-page.types";
 
-type View = "table" | "floor";
 const VIEW_KEY = "nnact.agentOffice.view";
 
 const CONNECTION_COPY: Record<AgentOfficeConnection, { label: string; icon: typeof Radio }> = {

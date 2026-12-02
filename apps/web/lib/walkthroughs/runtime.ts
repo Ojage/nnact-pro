@@ -13,6 +13,8 @@ import type {
   WalkthroughProgressRecord,
   WalkthroughStep,
 } from "@nnact/shared";
+import type { AdvanceContext, ResolveStatus } from "./runtime.types";
+export type { AdvanceContext, ResolveStatus } from "./runtime.types";
 
 export const TOUR_ATTRIBUTE = "data-tour";
 
@@ -29,14 +31,6 @@ export function pathMatches(pathname: string, route: string): boolean {
 
 export function stepNeedsNavigation(step: WalkthroughStep, pathname: string): boolean {
   return Boolean(step.route && !pathMatches(pathname, step.route));
-}
-
-/** Context for evaluating advance-on conditions at a single point in time. */
-export interface AdvanceContext {
-  /** Fulfilled completion tag (from a page-emitted success). */
-  tag?: string;
-  /** Element a DOM event landed on (implements .matches(selector)). */
-  target?: { matches(selector: string): boolean } | null;
 }
 
 export function conditionMatches(
@@ -115,8 +109,6 @@ export function routeLabel(route: string): string | null {
 export function stepCountLabel(index: number, total: number): string {
   return `${Math.min(index + 1, total)} of ${total}`;
 }
-
-export type ResolveStatus = "idle" | "navigate" | "resolving" | "ready" | "missing";
 
 /**
  * Position of the runner relative to the current step. The engine transitions

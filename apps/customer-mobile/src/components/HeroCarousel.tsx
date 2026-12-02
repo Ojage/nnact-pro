@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Dimensions,
-  FlatList,
-  Image,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  type ImageSourcePropType,
-} from "react-native";
+import { Dimensions, FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { fonts, radius, spacing, type Palette } from "../theme";
+import type { HeroCarouselSlide } from "./HeroCarousel.types";
+export type { HeroCarouselSlide } from "./HeroCarousel.types";
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const CARD_GAP = spacing.md;
@@ -20,15 +11,6 @@ const CARD_WIDTH = SCREEN_WIDTH - HORIZONTAL_INSET * 2;
 const IMAGE_HEIGHT = Math.round(CARD_WIDTH * (9 / 16));
 const AUTO_INTERVAL_MS = 5000;
 const USER_PAUSE_MS = 10000;
-
-export type HeroCarouselSlide = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  image: ImageSourcePropType;
-  badge?: string;
-};
 
 export function HeroCarousel({
   colors,

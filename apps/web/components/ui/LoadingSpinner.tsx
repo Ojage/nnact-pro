@@ -1,10 +1,8 @@
 import { cn } from '../../lib/utils';
 import { Loader2 } from 'lucide-react';
+import type { LoadingSpinnerProps } from "./LoadingSpinner.types";
 
-interface LoadingSpinnerProps extends React.HTMLAttributes<HTMLDivElement> {
-    size?: 'sm' | 'md' | 'lg' | 'xl';
-    centered?: boolean;
-}
+
 
 export function LoadingSpinner({
     className,

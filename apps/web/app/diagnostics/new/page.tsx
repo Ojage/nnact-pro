@@ -12,9 +12,7 @@ import { FormSelect } from "@/components/ui/form-select";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-
-type Jobs = Awaited<ReturnType<typeof api.jobs>>;
-type Equipment = Awaited<ReturnType<typeof api.equipment>>;
+import type { Equipment, Jobs } from "./page.types";
 
 export default function NewDiagnosticPage() {
   const router = useRouter();

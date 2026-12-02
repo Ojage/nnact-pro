@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { computeSectorAllocations } from "../src/growth/allocation.js";
+import { computeSectorAllocations } from "../src/modules/growth/domain/allocation.js";
 
 const base = (overrides: Partial<Parameters<typeof computeSectorAllocations>[0][0]> = {}) => ({
   sectorId: "hotels",

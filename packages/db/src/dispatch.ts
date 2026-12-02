@@ -13,6 +13,8 @@ import {
 } from "drizzle-orm/pg-core";
 import type { DispatchCandidate, DispatchRankedCandidate, DispatchScoreFactor } from "@nnact/shared";
 import { jobs, users } from "./schema.js";
+import type { DispatchTechnicianSkillKind } from "./dispatch.types.js";
+export type { DispatchSuggestion, DispatchTechnicianSkillKind, TechnicianProfile, TechnicianSkill } from "./dispatch.types.js";
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const orgId = () => uuid("org_id").notNull();
@@ -27,8 +29,6 @@ export const dispatchSuggestionState = pgEnum("dispatch_suggestion_state", [
   "ignored",
   "rejected",
 ]);
-
-export type DispatchTechnicianSkillKind = "skill" | "certification" | "specialty";
 
 export const technicianProfiles = pgTable(
   "technician_profiles",
@@ -102,6 +102,3 @@ export const dispatchSuggestions = pgTable(
   }),
 );
 
-export type TechnicianProfile = typeof technicianProfiles.$inferSelect;
-export type TechnicianSkill = typeof technicianSkills.$inferSelect;
-export type DispatchSuggestion = typeof dispatchSuggestions.$inferSelect;

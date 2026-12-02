@@ -40,7 +40,7 @@ const mockSaveUserAvatar = mock.fn();
 const mockGetUserAvatar = mock.fn();
 const mockDeleteUserAvatar = mock.fn();
 
-mock.module("../src/uploads.js", {
+mock.module("../src/modules/jobs/adapters/db/job-media.js", {
   namedExports: {
     savePhoto: mockSavePhoto,
     getPhotoFile: mockGetPhotoFile,
@@ -62,7 +62,7 @@ mock.module("../src/uploads.js", {
 
 const mockCanAccessJob = mock.fn(async () => true);
 
-mock.module("../src/job-access.js", {
+mock.module("../src/platform/tenancy/job-access.js", {
   namedExports: {
     canAccessJob: mockCanAccessJob,
   },
@@ -181,6 +181,7 @@ test("POST /upload/:jobId — 403 when the user cannot access the job", async ()
 });
 
 test("GET /:photoId/file — returns photo file with correct content-type", async () => {
+  mockCanAccessJob.mock.mockImplementation(async () => true);
   mockGetPhotoFile.mock.mockImplementation(async () => ({
     record: fakePhoto,
     buffer: Buffer.from("fake-image-bytes"),
@@ -223,6 +224,7 @@ test("GET /:photoId/file — 404 for non-existent photo", async () => {
 });
 
 test("GET /job/:jobId — lists photos for a job", async () => {
+  mockCanAccessJob.mock.mockImplementation(async () => true);
   const photos = [
     { ...fakePhoto, id: "photo-1", fileName: "front.jpg" },
     { ...fakePhoto, id: "photo-2", fileName: "side.jpg" },

@@ -33,21 +33,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-
-interface CatalogItem {
-  id: string;
-  categoryId: string;
-  name: string;
-  description?: string | null;
-  priceCents: number;
-  active: boolean;
-}
-
-interface CatalogCategory {
-  id: string;
-  name: string;
-  description?: string | null;
-}
+import type { CatalogCategory, CatalogItem } from "./page.types";
 
 const NEW_CATEGORY = "__new__";
 

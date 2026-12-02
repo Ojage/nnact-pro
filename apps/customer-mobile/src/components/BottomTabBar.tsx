@@ -1,15 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { fonts, spacing, type Palette } from "../theme";
-
-export type TabId = "home" | "services" | "activity" | "account";
-
-type TabConfig = {
-  id: TabId;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  iconActive: keyof typeof Ionicons.glyphMap;
-};
+import type { TabConfig, TabId } from "./BottomTabBar.types";
+export type { TabId } from "./BottomTabBar.types";
 
 const TABS: TabConfig[] = [
   { id: "home", label: "Home", icon: "home-outline", iconActive: "home" },

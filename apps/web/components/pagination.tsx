@@ -1,11 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-interface PaginationProps {
-  skip: number;
-  take: number;
-  total?: number;
-  onSkipChange: (skip: number) => void;
-}
+import type { PaginationProps } from "./pagination.types";
 
 const pageButton =
   "grid size-8 place-items-center rounded-full text-fg-muted hover:bg-[var(--shell-hover)] hover:text-fg disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--shell-focus)]";

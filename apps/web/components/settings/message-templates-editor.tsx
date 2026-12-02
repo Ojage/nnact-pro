@@ -12,12 +12,7 @@ import {
   type MessageTemplateKind,
 } from "@nnact/shared";
 import type { BusinessSettingsDTO } from "@/lib/api";
-
-interface EditorProps {
-  settings: BusinessSettingsDTO;
-  updateSettings: (next: BusinessSettingsDTO) => void;
-  companyName: string;
-}
+import type { EditorProps } from "./message-templates-editor.types";
 
 const KINDS: Array<{
   kind: MessageTemplateKind;

@@ -8,27 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { SpotlightRect } from "./spotlight";
 import { stepCountLabel } from "@/lib/walkthroughs/runtime";
-
-/**
- * The tour bubble. Non-modal by design (the spotlight never blocks clicks, and
- * this panel only owns its own surface), it behaves like a dialog for screen
- * readers and ESC, and collapses into a bottom sheet on narrow viewports so a
- * coachmark never hides the very element it explains at 320–430px.
- */
-
-type CoachmarkMode = "tooltip" | "sheet";
+import type { PanelPosition } from "./coachmark.types";
+export type { PanelPosition } from "./coachmark.types";
 
 const PANEL_WIDTH = 376;
 const GAP = 14;
 const EDGE = 12;
-
-export interface PanelPosition {
-  mode: CoachmarkMode;
-  top?: number;
-  left?: number;
-  /** CSS alignment hook for the arrow; unused for the sheet mode. */
-  align?: "start" | "center" | "end";
-}
 
 export function computePanelPosition(
   rect: SpotlightRect,

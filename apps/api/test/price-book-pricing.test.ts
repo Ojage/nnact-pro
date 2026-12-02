@@ -7,7 +7,7 @@ import {
   normalizeAlias,
   proposalTotals,
   validateSelections,
-} from "../src/price-book/pricing.ts";
+} from "../src/modules/price-book/domain/pricing.ts";
 
 const candidate = (overrides: Partial<PricedCandidateDTO> = {}): PricedCandidateDTO => ({
   itemId: "11111111-1111-4111-8111-111111111111",

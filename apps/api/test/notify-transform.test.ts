@@ -5,7 +5,7 @@ import {
   isNotifyTransform,
   formatNotification,
   toNotificationDelivery,
-} from "../src/plugins/notify-transform.ts";
+} from "../src/modules/plugins/domain/notify-transform.ts";
 
 test("isNotifyTransform recognizes native targets only", () => {
   for (const t of ["slack", "discord", "ntfy"]) assert.equal(isNotifyTransform(t), true);

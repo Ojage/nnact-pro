@@ -1,26 +1,10 @@
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import type { JobDTO, UserDTO } from "@nnact/shared";
 import { loadingStore } from "@/lib/loadingStore";
+import type { ApiErrorBody, DispatchAppointment } from "./dispatch-api.types";
+export type { DispatchAppointment } from "./dispatch-api.types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
-
-export interface DispatchAppointment {
-  id: string;
-  jobId: string;
-  technicianId: string | null;
-  startsAt: string;
-  endsAt: string;
-}
-
-interface ApiErrorBody {
-  error?: string;
-  message?: string;
-  conflict?: {
-    appointmentId?: string;
-    jobId?: string;
-    startsAt?: string;
-    endsAt?: string;
-  };
-}
 
 export function formatDispatchApiError(status: number, statusText: string, body: string) {
   if (!body) return `${status}: ${statusText}`;
@@ -56,7 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...(init?.headers as Record<string, string> | undefined),
     };
 
-    const response = await fetch(`${BASE}${path}`, { ...init, credentials: "include", headers });
+    const response = await fetch(`${BASE}${appendBranchToPath(path, getActiveBranchFromLocation(), BASE)}`, { ...init, credentials: "include", headers });
     if (!response.ok) {
       const body = await response.text().catch(() => "");
       throw new Error(formatDispatchApiError(response.status, response.statusText, body));

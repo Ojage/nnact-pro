@@ -27,14 +27,7 @@ import {
   useGrowthDuplicateCheckQuery,
   explainRtkError,
 } from "@/lib/redux/api";
-
-interface ContactDraft {
-  kind: GrowthContactDetailKind;
-  value: string;
-  label: string;
-  source: string;
-  sourceUrl: string;
-}
+import type { ContactDraft } from "./page.types";
 
 const EMPTY_CONTACT: ContactDraft = { kind: "EMAIL", value: "", label: "", source: "", sourceUrl: "" };
 
@@ -327,7 +320,7 @@ export default function NewGrowthProspectPage() {
             {isLoading ? "Saving…" : "Add prospect"}
           </Button>
           <Button variant="outline" asChild>
-            <Link href="/growth">Cancel</Link>
+            <Link href="/growth/prospects">Cancel</Link>
           </Button>
         </div>
         {blocked ? (

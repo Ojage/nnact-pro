@@ -12,7 +12,7 @@
 // creating real cases afterwards (count-based case numbering continues at
 // NNACT/RET/<year>/001005).
 
-import { sql, eq } from "drizzle-orm";
+import { sql, eq, and } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
   comebackCases,
@@ -23,6 +23,7 @@ import {
   comebackCommunications,
   comebackFollowUps,
   jobs,
+  branches,
   jobStatusHistory,
   jobEquipmentLinks,
   knowledgeProposals,
@@ -75,6 +76,12 @@ export async function seedNnactComeback(): Promise<void> {
   const pascal = NNACT_USER_IDS.techPascal;
 
   await db.transaction(async (tx) => {
+    const [defaultBranch] = await tx
+      .select({ id: branches.id })
+      .from(branches)
+      .where(and(eq(branches.orgId, NNACT_ORG_ID), eq(branches.isDefault, true)))
+      .limit(1);
+    if (!defaultBranch) throw new Error("NNACT org has no default branch");
     // Reset the comeback domain for the demo org (deterministic + idempotent).
     for (const table of [
       comebackFollowUps,
@@ -282,6 +289,7 @@ export async function seedNnactComeback(): Promise<void> {
     await tx.insert(jobs).values({
       id: visitB,
       orgId: NNACT_ORG_ID,
+      branchId: defaultBranch.id,
       customerId: nnactCustomerId(1),
       propertyId: nnactPropertyId(1),
       assignedTo: frankline,
@@ -502,6 +510,7 @@ export async function seedNnactComeback(): Promise<void> {
     await tx.insert(jobs).values({
       id: visitD,
       orgId: NNACT_ORG_ID,
+      branchId: defaultBranch.id,
       customerId: nnactCustomerId(8),
       propertyId: nnactPropertyId(8),
       assignedTo: pascal,

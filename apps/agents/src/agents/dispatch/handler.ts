@@ -4,11 +4,12 @@
 // server already chose. It never assigns, books or notifies anyone.
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { db, dispatchSuggestions, jobs } from "@nnact/db";
-import { dispatchReasonsOutputSchema, type DispatchCandidate, type DispatchEligibleJob, type DispatchReasonsOutput } from "@nnact/shared";
-import { applyDispatchReasons } from "../../../../api/src/dispatch/ranking.js";
+import { dispatchReasonsOutputSchema, type DispatchReasonsOutput } from "@nnact/shared";
+import { applyDispatchReasons } from "../../../../api/src/modules/dispatch/domain/ranking.js";
 import { registry, textProviderOrder } from "../../lib/ai.js";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";
+import type { RankResponse } from "./handler.types.js";
 
 export const PROMPT_VERSION = "dispatch-reasons-v1";
 
@@ -20,13 +21,6 @@ const SYSTEM = [
   "Also give `area`: the job's area as a short place name if the landmark directions make it clear, else null.",
   'Answer JSON: {"area": string|null, "reasons": [{"technicianId": string, "reason": string}]}',
 ].join("\n");
-
-interface RankResponse {
-  job: DispatchEligibleJob;
-  fingerprint: string;
-  candidates: DispatchCandidate[];
-  causes: string[];
-}
 
 function reasonsPrompt(ranked: RankResponse): string {
   return JSON.stringify({

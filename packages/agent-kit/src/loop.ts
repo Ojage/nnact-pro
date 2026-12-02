@@ -1,72 +1,11 @@
-import { AGENT_REGISTRY, type AgentId, type AgentScope } from "@nnact/shared";
-import type { AgentCostGuard, AgentCostDecision } from "./cost-guard.js";
-import type { AgentKillSwitch } from "./kill-switch.js";
-import type { AgentLease, AgentLeaseStore } from "./lease.js";
-import { createNoopAgentRunLogger, type AgentRunLogger, type AgentRunLogFields } from "./logger.js";
+import { AGENT_REGISTRY, type AgentScope } from "@nnact/shared";
+import type { AgentCostDecision } from "./cost-guard.js";
+
+import type { AgentLease } from "./lease.js";
+import { createNoopAgentRunLogger, type AgentRunLogFields } from "./logger.js";
 import { toErrorMessage } from "./util.js";
-
-export interface AgentWorkResult {
-  model?: string | null;
-  promptVersion?: string | null;
-  inputTokens?: number | null;
-  outputTokens?: number | null;
-  costCents?: number | null;
-  output?: Record<string, unknown>;
-}
-
-export interface AgentWorkContext {
-  lease: AgentLease;
-  agentId: AgentId;
-  orgId: string;
-  task: string;
-  scopes: readonly AgentScope[];
-  attempt: number;
-  maxAttempts: number;
-  signal: AbortSignal;
-}
-
-export type AgentLoopErrorPhase = "tick" | "work" | "renew" | "logger";
-
-export interface AgentLoopErrorContext {
-  agentId: AgentId;
-  phase: AgentLoopErrorPhase;
-  leaseKey?: string;
-}
-
-export interface AgentLoopOptions {
-  agentId: AgentId;
-  store: AgentLeaseStore;
-  work: (context: AgentWorkContext) => Promise<AgentWorkResult | undefined>;
-  logger?: AgentRunLogger;
-  killSwitch?: AgentKillSwitch;
-  costGuard?: AgentCostGuard;
-  pollIntervalMs?: number;
-  maxAttempts?: number;
-  baseDelayMs?: number;
-  maxDelayMs?: number;
-  leaseTtlMs?: number;
-  renewEveryMs?: number;
-  renewTtlMs?: number;
-  now?: () => Date;
-  onError?: (error: unknown, context: AgentLoopErrorContext) => void;
-}
-
-export interface AgentLoopTickResult {
-  due: number;
-  acquired: number;
-  completed: number;
-  retried: number;
-  deadLettered: number;
-  denied: number;
-  failed: number;
-}
-
-export interface AgentLoop {
-  readonly running: boolean;
-  start(): void;
-  stop(): void;
-  tick(): Promise<AgentLoopTickResult>;
-}
+import type { AgentLoop, AgentLoopErrorPhase, AgentLoopOptions, AgentLoopTickResult, AgentWorkResult } from "./loop.types.js";
+export type { AgentLoop, AgentLoopErrorContext, AgentLoopErrorPhase, AgentLoopOptions, AgentLoopTickResult, AgentWorkContext, AgentWorkResult } from "./loop.types.js";
 
 function emptyTick(): AgentLoopTickResult {
   return { due: 0, acquired: 0, completed: 0, retried: 0, deadLettered: 0, denied: 0, failed: 0 };

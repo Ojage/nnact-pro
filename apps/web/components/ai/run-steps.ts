@@ -2,11 +2,8 @@
 // page. The run row's `state` is the source of truth: the backend persists each
 // transition as it happens, so polling /api/ai/runs yields a live step stream.
 import type { AiRunDTO, AiRunState } from "@nnact/shared";
-
-export interface AiPipelineStep {
-  state: AiRunState;
-  label: string;
-}
+import type { AiPipelineStep } from "./run-steps.types";
+export type { AiPipelineStep } from "./run-steps.types";
 
 export const AI_PIPELINE_STEPS: AiPipelineStep[] = [
   { state: "SCHEDULED", label: "Queued for this slot" },

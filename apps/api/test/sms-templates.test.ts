@@ -3,7 +3,7 @@
 // and rendering produces the expected out-of-band strings.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SMS_TEMPLATE_CATALOG, SMS_TEMPLATE_SLUGS, lookupSmsTemplate, renderSmsTemplate } from "../src/sms/templates.js";
+import { SMS_TEMPLATE_CATALOG, SMS_TEMPLATE_SLUGS, lookupSmsTemplate, renderSmsTemplate } from "../src/modules/communications/adapters/sms/templates.js";
 
 const VAR_RE = /\{\{([A-Za-z0-9_.]+)\}\}/g;
 

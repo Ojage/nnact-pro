@@ -9,8 +9,7 @@ import type {
   ComebackSeverity,
   ComebackStatus,
 } from "@nnact/shared";
-
-type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "completed" | "canceled" | "draft" | "sent" | "lead" | "scheduled" | "in_progress" | "paid" | "void";
+import type { BadgeVariant } from "./comeback-badge.types";
 
 const statusMap: Record<ComebackStatus, BadgeVariant> = {
   REPORTED: "lead",

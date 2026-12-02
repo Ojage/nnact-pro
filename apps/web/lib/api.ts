@@ -1,29 +1,32 @@
+import { appendBranchToPath, getActiveBranchFromLocation } from "@/lib/branch-query";
 import { loadingStore } from "@/lib/loadingStore";
 import { createResilientFetch } from "@/lib/resilience";
+import type { ActivityDTO, Appointment, ArAgingReport, BranchAccessDTO, BranchRecordDTO, CatalogItemDTO, CustomerDTO, DesktopAuthorizationGrant, DesktopAuthorizationRequest, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, EquipmentDTO, Estimate, EstimateConversionReport, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, JobDTO, LineItem, LoginResult, MembershipOption, MessageLogDTO, NotificationDTO, OrgSettingsDTO, OrganizationChoice, OtpRequestResult, PhotoRecord, PluginCatalogEntry, PluginEvent, PluginInstall, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RecurringJobDTO, RegistrationCompleteResult, RegistrationStatusDTO, ReportSummaryDTO, RevenueTrendReport, ReviewList, SearchResults, ServiceAgreementAssetDTO, ServiceAgreementDTO, ServiceCategoryDTO, ServiceChecklistDTO, ServiceLocationDTO, ServicePlanDTO, ServiceVisitDTO, SmsSettingsDTO, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO, TechnicianScorecardsReport, UserDTO } from "./api.types";
+export type { MembershipOption, OrganizationChoice } from "./api.types";
+export type { BranchAccessDTO, BranchRecordDTO, BusinessSettingsDTO, DocumentHubEntryDTO, DownloadedDocument, EmailAttachmentInfo, EmailPreviewDTO, Estimate, EstimateDetail, EstimateOption, EstimateOptionLineItem, Invoice, InvoiceDetail, InvoiceLineItem, LoginResult, MessageLogDTO, OrgSettingsDTO, OtpRequestResult, PortalLinkDTO, PortalLinkScope, PortalSessionDTO, RegistrationCompleteResult, RegistrationStatusDTO, SmsSettingsDTO, SmsSettingsRow, SmsTestResultDTO, StartRegistrationInput, StoredDocumentDTO } from "./api.types";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3003";
 const resilientFetch = createResilientFetch();
 
-class ApiError extends Error {
+function withBranch(path: string): string {
+  return appendBranchToPath(path, getActiveBranchFromLocation(), BASE);
+}
+
+export class ApiError extends Error {
   constructor(
     public status: number,
-    body: string,
+    public body: string,
   ) {
     super(`${status}: ${body}`);
     this.name = "ApiError";
   }
 }
 
-export interface DownloadedDocument {
-  blob: Blob;
-  filename: string;
-}
-
 /** Fetches a PDF as a blob and keeps the server-provided download filename. */
 async function downloadDocument(path: string): Promise<DownloadedDocument> {
   loadingStore.begin();
   try {
-    const res = await resilientFetch(`${BASE}${path}`, { credentials: "include" });
+    const res = await resilientFetch(`${BASE}${withBranch(path)}`, { credentials: "include" });
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       throw new ApiError(res.status, body);
@@ -36,7 +39,7 @@ async function downloadDocument(path: string): Promise<DownloadedDocument> {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(path: string, init?: RequestInit, options?: { branch?: boolean }): Promise<T> {
   loadingStore.begin();
   try {
     const headers: Record<string, string> = {
@@ -49,7 +52,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ) {
       headers["content-type"] = "application/json";
     }
-    const res = await resilientFetch(`${BASE}${path}`, {
+    const url = options?.branch === false ? `${BASE}${path}` : `${BASE}${withBranch(path)}`;
+    const res = await resilientFetch(url, {
       ...init,
       credentials: init?.credentials ?? "include",
       headers,
@@ -63,22 +67,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } finally {
     loadingStore.end();
   }
-}
-
-export interface LoginResult {
-  token: string;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    role: string;
-    orgId: string;
-    mustChangePassword?: boolean;
-    profilePictureUrl?: string | null;
-    title?: string | null;
-    about?: string | null;
-  };
-  mustChangePassword?: boolean;
 }
 
 export function parseSessionUser(value: unknown): LoginResult["user"] {
@@ -117,24 +105,42 @@ export async function changePassword(currentPassword: string, newPassword: strin
   });
 }
 
-export async function login(email: string, password: string): Promise<LoginResult> {
+export function isOrganizationChoice(value: unknown): value is OrganizationChoice {
+  return Boolean(value && typeof value === "object" && (value as { organizationRequired?: unknown }).organizationRequired === true);
+}
+
+/** Finishes a sign-in by choosing one of the person's organizations. */
+export async function selectOrganization(selectionToken: string, membershipId: string): Promise<LoginResult> {
+  return request("/api/auth/select-organization", {
+    method: "POST",
+    body: JSON.stringify({ selectionToken, membershipId }),
+  });
+}
+
+export async function listMemberships(): Promise<{ memberships: MembershipOption[] }> {
+  return request("/api/auth/memberships");
+}
+
+/** Moves this session to another organization the person belongs to. */
+export async function switchOrganization(membershipId: string): Promise<LoginResult> {
+  return request("/api/auth/switch-organization", {
+    method: "POST",
+    body: JSON.stringify({ membershipId }),
+  });
+}
+
+export async function login(email: string, password: string): Promise<LoginResult | OrganizationChoice> {
   return request("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ email, password }),
   });
 }
 
-export async function loginWithPhone(phone: string, password: string): Promise<LoginResult> {
+export async function loginWithPhone(phone: string, password: string): Promise<LoginResult | OrganizationChoice> {
   return request("/api/auth/login", {
     method: "POST",
     body: JSON.stringify({ phone, password }),
   });
-}
-
-export interface OtpRequestResult {
-  sent: boolean;
-  devCode?: string;
-  message?: string;
 }
 
 export async function requestOtp(phone: string): Promise<OtpRequestResult> {
@@ -144,7 +150,7 @@ export async function requestOtp(phone: string): Promise<OtpRequestResult> {
   });
 }
 
-export async function verifyOtp(phone: string, code: string): Promise<LoginResult> {
+export async function verifyOtp(phone: string, code: string): Promise<LoginResult | OrganizationChoice> {
   return request("/api/auth/otp/verify", {
     method: "POST",
     body: JSON.stringify({ phone, code }),
@@ -170,6 +176,11 @@ export async function resetPassword(payload: {
   });
 }
 
+/** Approves the desktop app's browser sign-in; returns the one-time code for its loopback address. */
+export async function approveDesktopSignIn(input: DesktopAuthorizationRequest): Promise<DesktopAuthorizationGrant> {
+  return request("/api/desktop/authorizations", { method: "POST", body: JSON.stringify(input) }, { branch: false });
+}
+
 export async function currentUser(): Promise<LoginResult["user"]> {
   return parseSessionUser(await request<unknown>("/api/auth/me"));
 }
@@ -178,421 +189,46 @@ export async function logout(): Promise<void> {
   await request("/api/auth/logout", { method: "POST" });
 }
 
-type JobDTO = import("@nnact/shared").JobDTO;
-type CustomerDTO = import("@nnact/shared").CustomerDTO;
-type ActivityDTO = import("@nnact/shared").ActivityDTO;
-type ReportSummaryDTO = import("@nnact/shared").ReportSummaryDTO;
-type ArAgingReport = import("@nnact/shared").ArAgingReport;
-type EstimateConversionReport = import("@nnact/shared").EstimateConversionReport;
-type RevenueTrendReport = import("@nnact/shared").RevenueTrendReport;
-type TechnicianScorecardsReport = import("@nnact/shared").TechnicianScorecardsReport;
-type UserDTO = import("@nnact/shared").UserDTO;
-type RecurringJobDTO = import("@nnact/shared").RecurringJobDTO;
-type ServicePlanDTO = import("@nnact/shared").ServicePlanDTO;
-type ServiceCategoryDTO = import("@nnact/shared").ServiceCategoryDTO;
-type ServiceChecklistDTO = import("@nnact/shared").ServiceChecklistDTO;
-type ServiceAgreementDTO = import("@nnact/shared").ServiceAgreementDTO;
-type ServiceAgreementAssetDTO = import("@nnact/shared").ServiceAgreementAssetDTO;
-type ServiceVisitDTO = import("@nnact/shared").ServiceVisitDTO;
-type ServiceLocationDTO = import("@nnact/shared").ServiceLocationDTO;
-export type BusinessSettingsDTO = import("@nnact/shared").BusinessSettings;
-
-export interface OrgSettingsDTO {
-  id: string;
-  name: string;
-  timezone: string;
-  logoUrl?: string | null;
-  brandColor: string;
-  documentFooter?: string | null;
-  publicEmail?: string | null;
-  publicPhone?: string | null;
-  publicAddress?: string | null;
-  registrationNumber?: string | null;
-  documentCategory?: string | null;
-  signatoryName?: string | null;
-  signatoryTitle?: string | null;
-  signatureUrl?: string | null;
-  stampUrl?: string | null;
-  documentTerms?: string[];
-  removeOpenFieldProAttribution: boolean;
-  businessSettings: BusinessSettingsDTO;
-  updatedAt?: string;
-  createdAt?: string;
+export async function startRegistration(input: StartRegistrationInput): Promise<RegistrationStatusDTO> {
+  return request("/api/onboarding/registrations", {
+    method: "POST",
+    body: JSON.stringify(input),
+  }, { branch: false });
 }
 
-interface CatalogItemDTO {
-  id: string;
-  orgId: string;
-  categoryId: string;
-  name: string;
-  description?: string | null;
-  priceCents: number;
-  costCents: number;
-  taxable: boolean;
-  active: boolean;
-  createdAt: string;
+export async function resendRegistrationCode(registrationKey: string): Promise<RegistrationStatusDTO> {
+  return request("/api/onboarding/registrations/resend", {
+    method: "POST",
+    body: JSON.stringify({ registrationKey }),
+  }, { branch: false });
 }
 
-interface Appointment {
-  id: string;
-  jobId: string;
-  technicianId: string | null;
-  startsAt: string;
-  endsAt: string;
+/** Renames or locates a branch (owners only). Used right after sign-up for the Main Branch. */
+export async function updateBranch(publicId: string, patch: { name?: string; city?: string | null }): Promise<unknown> {
+  return request(`/api/branches/${encodeURIComponent(publicId)}`, {
+    method: "PATCH",
+    body: JSON.stringify(patch),
+  }, { branch: false });
 }
 
-export interface Invoice {
-  id: string;
-  jobId: string;
-  number: string;
-  status: import("@nnact/shared").InvoiceStatus;
-  total: number;
-  pricing?: import("@nnact/shared").PricingSnapshot | null;
-  dueAt?: string | null;
-  createdAt?: string;
+/** A signed-in person adds a company under their existing account. */
+export async function addCompany(input: {
+  registrationKey: string;
+  businessName: string;
+  locale: "en" | "fr";
+  businessInfo: StartRegistrationInput["businessInfo"];
+}): Promise<RegistrationCompleteResult> {
+  return request("/api/onboarding/organizations", {
+    method: "POST",
+    body: JSON.stringify(input),
+  }, { branch: false });
 }
 
-export interface EstimateOptionLineItem {
-  id: string;
-  optionId: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  unitCost: number;
-  unit: string | null;
-  createdAt: string;
-}
-
-export interface EstimateOption {
-  id: string;
-  estimateId: string;
-  label: string;
-  position: number;
-  total: number;
-  pricing?: import("@nnact/shared").PricingSnapshot | null;
-  lineItems: EstimateOptionLineItem[];
-}
-
-export interface Estimate {
-  id: string;
-  orgId: string;
-  jobId: string;
-  number: string;
-  total: number;
-  pricing?: import("@nnact/shared").PricingSnapshot | null;
-  accepted: boolean;
-  expiresAt?: string | null;
-  acceptedAt?: string | null;
-  acceptedByName?: string | null;
-  acceptedMethod?: "signature" | "electronic" | "office_approve" | "office_accept" | null;
-  status: "draft" | "sent" | "approved" | "declined" | "expired";
-  selectedOptionId?: string | null;
-  signatureName?: string | null;
-  sentAt?: string | null;
-  declinedAt?: string | null;
-  copiedToJobAt?: string | null;
-  revision?: number;
-  scope?: string | null;
-  internalNotes?: string | null;
-  recommendations?: string | null;
-  exclusions?: string | null;
-  createdAt: string;
-}
-
-interface LineItem {
-  id: string;
-  jobId: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  unitCost: number;
-  createdAt: string;
-}
-
-export interface EstimateDetail extends Estimate {
-  lineItems: LineItem[];
-  options: EstimateOption[];
-  warnings?: {
-    identicalOptions: boolean;
-    identicalOptionMessage: string | null;
-    scopeGaps: string[];
-  };
-  deposit?: {
-    requiredCents: number;
-    collectedCents: number;
-    remainingCents: number;
-    collected: boolean;
-    invoice: { id: string; number: string; status: string } | null;
-  };
-}
-
-interface Review {
-  id: string;
-  orgId: string;
-  jobId: string;
-  rating: number;
-  comment?: string | null;
-  createdAt: string;
-}
-
-interface ReviewList {
-  reviews: Review[];
-  average: number;
-  count: number;
-}
-
-interface PhotoRecord {
-  id: string;
-  orgId: string;
-  jobId: string;
-  objectKey: string;
-  contentType: string;
-  fileName: string | null;
-  fileSize: number | null;
-  uploadedAt: string;
-  createdAt: string;
-}
-
-interface Payment {
-  id: string;
-  orgId: string;
-  invoiceId: string;
-  amount: number;
-  method: string;
-  reference?: string | null;
-  paidAt: string;
-}
-
-export interface InvoiceLineItem {
-  id: string;
-  invoiceId: string;
-  description: string;
-  quantity: number;
-  unitPrice: number;
-  unitCost: number;
-  position: number;
-  createdAt: string;
-}
-
-export interface InvoiceDetail extends Invoice {
-  lineItems: InvoiceLineItem[];
-  payments: Payment[];
-}
-
-interface NotificationDTO {
-  id: string;
-  orgId: string;
-  userId: string;
-  type: string;
-  title: string;
-  body?: string | null;
-  link?: string | null;
-  read: boolean;
-  createdAt: string;
-}
-
-interface SearchResults {
-  jobs: { id: string; title: string; status: string }[];
-  customers: { id: string; name: string }[];
-  invoices: { id: string; number: string; status: string }[];
-}
-
-interface EquipmentDTO {
-  id: string;
-  orgId: string;
-  customerId: string;
-  type: string;
-  make?: string | null;
-  model?: string | null;
-  serialNumber?: string | null;
-  installDate?: string | null;
-  warrantyExpiry?: string | null;
-  notes?: string | null;
-  createdAt: string;
-}
-
-interface PluginCatalogEntry {
-  id: string;
-  slug: string;
-  name: string;
-  description: string | null;
-  version: string;
-  author: string | null;
-  iconUrl: string | null;
-  events: string[];
-  scopes: string[];
-  transform: string;
-  firstParty: boolean;
-  installed: boolean;
-  installId: string | null;
-  enabled: boolean;
-}
-
-interface PluginInstall {
-  id: string;
-  pluginId: string;
-  slug?: string;
-  name?: string;
-  enabled: boolean;
-  config: Record<string, unknown>;
-  webhookUrl: string | null;
-  installedAt?: string;
-}
-
-interface PluginEvent {
-  id: string;
-  orgId: string;
-  installId: string;
-  kind: string;
-  status: string;
-  attempts: number;
-  responseStatus: number | null;
-  error: string | null;
-  deliveredAt: string | null;
-  createdAt: string;
-}
-
-export type PortalLinkScope = import("@nnact/shared").PortalLinkScope;
-
-export interface PortalLinkDTO {
-  id: string;
-  customerId: string;
-  tokenPrefix: string;
-  scopes: PortalLinkScope[];
-  expiresAt: string | null;
-  revokedAt: string | null;
-  lastUsedAt: string | null;
-  sentCount: number;
-  lastSentAt: string | null;
-  createdAt: string;
-}
-
-export interface StoredDocumentDTO {
-  id: string;
-  kind: "invoice" | "estimate";
-  documentId: string;
-  filename: string;
-  mime: string;
-  sizeBytes: number;
-  sha256: string;
-  createdAt: string;
-}
-
-export interface DocumentHubEntryDTO {
-  kind: "invoice" | "estimate";
-  documentId: string;
-  number: string;
-  status: string;
-  total: number;
-  customerName: string | null;
-  customerId: string | null;
-  jobId: string;
-  jobTitle: string | null;
-  createdAt: string;
-  stored: StoredDocumentDTO | null;
-  emailsSent: number;
-  lastEmailAt: string | null;
-  lastEmailStatus: "pending" | "sent" | "failed" | null;
-}
-
-export interface MessageLogDTO {
-  id: string;
-  kind: "invoice" | "estimate";
-  documentId: string;
-  customerId: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  status: "pending" | "sent" | "failed";
-  attempts: number;
-  messageId: string | null;
-  error: string | null;
-  sentAt: string | null;
-  lastAttemptAt: string | null;
-  createdAt: string;
-}
-
-export interface EmailPreviewDTO {
-  to: string;
-  recipientName: string;
-  subject: string;
-  body: string;
-}
-
-export interface EmailAttachmentInfo {
-  filename: string;
-  sizeBytes: number;
-}
-
-export interface PortalSessionDTO {
-  org: {
-    id: string;
-    name: string;
-    logoUrl?: string | null;
-    publicEmail?: string | null;
-    publicPhone?: string | null;
-    publicAddress?: string | null;
-    sponsorEnabled?: boolean;
-  };
-  customer: { name: string; email?: string | null; phone?: string | null };
-  views: PortalLinkScope[];
-  balance: {
-    invoices: Array<{ id: string; number: string; total: number; paid: number; remaining: number; dueAt: string | null }>;
-    totalRemaining: number;
-    paymentInstructions: string;
-  };
-  checkout: { available: boolean; totalRemaining: number };
-  receipts: Array<{
-    id: string;
-    number: string;
-    total: number;
-    paidAt: string | null;
-    payments: Array<{ amount: number; method: string; paidAt: string }>;
-  }>;
-  servicePlans: Array<{
-    id: string;
-    planName: string;
-    status: string;
-    visitsIncluded: number;
-    visitsCompleted: number;
-    renewsAt: string | null;
-    nextVisit: { title: string; dueAt: string | null; status: string } | null;
-  }>;
-  estimates: import("@nnact/shared").PortalEstimateDTO[];
-  serviceHistory: import("@nnact/shared").PortalServiceHistoryDTO[];
-}
-
-export interface SmsSettingsRow {
-  id: string;
-  name: string;
-  baseUrl: string | null;
-  legacyBaseUrl: string | null;
-  username: string | null;
-  usernameMasked: string | null;
-  passwordMasked: string | null;
-  apiKeyMasked: string | null;
-  senderId: string | null;
-  isActive: boolean;
-  providerType: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface SmsSettingsDTO {
-  configured: boolean;
-  provider: string;
-  settings: SmsSettingsRow[];
-}
-
-export interface SmsTestResultDTO {
-  ok: boolean;
-  provider: string;
-  to: string;
-  carrier: string | null;
-  carrierLabel: string | null;
-  smsId: string | null;
-  creditsUsed: number | null;
-  message: string;
+export async function completeRegistration(registrationKey: string, code?: string): Promise<RegistrationCompleteResult> {
+  return request("/api/onboarding/registrations/complete", {
+    method: "POST",
+    body: JSON.stringify({ registrationKey, ...(code ? { code } : {}) }),
+  }, { branch: false });
 }
 
 export const api = {
@@ -779,6 +415,11 @@ export const api = {
   lineItems: (jobId: string) => request<LineItem[]>(`/api/jobs/${jobId}/line-items`),
 
   users: () => request<UserDTO[]>("/api/users"),
+  myBranches: () => request<{ branches: BranchRecordDTO[] }>("/api/branches/me"),
+  createBranch: (name: string) => request<BranchRecordDTO>("/api/branches", { method: "POST", body: JSON.stringify({ name }) }),
+  getBranchAccess: (userId: string) => request<BranchAccessDTO>(`/api/users/${userId}/branch-access`),
+  patchBranchAccess: (userId: string, body: { branchAccess: BranchAccessDTO["branchAccess"]; branchIds?: string[] }) =>
+    request<BranchAccessDTO>(`/api/users/${userId}/branch-access`, { method: "PATCH", body: JSON.stringify(body) }),
   recurring: () => request<RecurringJobDTO[]>("/api/recurring"),
 
   me: () => request<LoginResult["user"]>("/api/auth/me"),

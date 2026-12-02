@@ -1,18 +1,7 @@
 import { pickBestScore } from "@/lib/fuzzy";
 import { rolesForRoute, type NavRole } from "@/lib/nav";
-
-/** A discoverable "thing you can do in NNACT" — a page, a list, or a common ability. */
-export interface FeatureCommand {
-  id: string;
-  title: string;
-  group: string;
-  href: string;
-  icon: string;
-  description?: string;
-  keywords: string[];
-  /** Explicit role allow-list; when absent, the target route's role rules decide. */
-  roles?: readonly NavRole[];
-}
+import type { FeatureCommand } from "./feature-search.types";
+export type { FeatureCommand } from "./feature-search.types";
 
 export const FEATURE_COMMANDS: FeatureCommand[] = [
   // ── Pages from navigation ──────────────────────────────────────────
@@ -42,7 +31,8 @@ export const FEATURE_COMMANDS: FeatureCommand[] = [
   { id: "coverage", title: "Coverage & Quality", group: "Quality", href: "/coverage", icon: "◇", description: "Service area coverage and quality", keywords: ["service coverage", "field coverage", "territory", "quality"] },
   { id: "reviews", title: "Reviews", group: "Quality", href: "/reviews", icon: "★", description: "Customer ratings and feedback", keywords: ["ratings", "feedback", "testimonials", "stars"] },
   { id: "reports", title: "Reports", group: "Quality", href: "/reports", icon: "◫", description: "Analytics, exports and KPIs", keywords: ["analytics", "exports", "kpis", "metrics", "charts"] },
-  { id: "growthProspects", title: "Prospects", group: "Growth", href: "/growth", icon: "◈", description: "Researched companies and contact details", keywords: ["prospects", "leads", "outreach", "sales", "new business", "companies"] },
+  { id: "growthOverview", title: "Growth Overview", group: "Growth", href: "/growth", icon: "◎", description: "Pipeline, approvals and outreach safety at a glance", keywords: ["growth", "overview", "pipeline", "outreach", "safety", "dashboard"] },
+  { id: "growthProspects", title: "Prospects", group: "Growth", href: "/growth/prospects", icon: "◈", description: "Researched companies and contact details", keywords: ["prospects", "leads", "outreach", "sales", "new business", "companies"] },
   { id: "growthSenders", title: "Sender Registry", group: "Growth", href: "/growth/senders", icon: "✉", description: "Verified sender identities for outreach", keywords: ["sender", "identity", "from address", "verified inbox", "cold approval"] },
   { id: "growthSuppressions", title: "Suppression List", group: "Growth", href: "/growth/suppressions", icon: "⊘", description: "Opt-outs, bounces and blocked contacts", keywords: ["suppression", "opt out", "unsubscribe", "block", "bounce", "do not contact"] },
   { id: "integrations", title: "Integrations", group: "System", href: "/integrations", icon: "⧉", description: "Third-party integrations", keywords: ["apps", "connect", "webhooks", "plugins"] },

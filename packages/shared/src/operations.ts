@@ -1,3 +1,5 @@
+export type { BackupRequest, ControllerStatus, MaintenanceEnterRequest, MaintenanceExitRequest, OperationKind, OperationList, OperationRecord, OperationState, RestoreCommitRequest, RestoreProofRequest, RestoreValidateRequest, UpgradeRequest } from "./operations.types.js";
+
 export const OPERATIONS_CONTRACT_VERSION = "v1" as const;
 
 export const OPERATIONS_ENDPOINTS = {
@@ -38,50 +40,3 @@ export const OPERATION_STATES = [
   "failed",
 ] as const;
 
-export type OperationKind = (typeof OPERATION_KINDS)[number];
-export type OperationState = (typeof OPERATION_STATES)[number];
-
-export interface ControllerStatus {
-  contractVersion: typeof OPERATIONS_CONTRACT_VERSION;
-  status: "ready";
-  maintenance: boolean;
-}
-
-export interface OperationRecord {
-  id: string;
-  kind: OperationKind;
-  state: OperationState;
-  requestedAt: string;
-  completedAt?: string;
-  error?: string;
-}
-
-export interface OperationList {
-  operations: OperationRecord[];
-}
-
-export interface BackupRequest {
-  label?: string;
-}
-
-export interface RestoreProofRequest {
-  backupId: string;
-}
-
-export interface UpgradeRequest {
-  targetVersion: string;
-}
-
-export interface RestoreValidateRequest {
-  backupId: string;
-}
-
-export interface RestoreCommitRequest {
-  validationOperationId: string;
-}
-
-export interface MaintenanceEnterRequest {
-  reason: string;
-}
-
-export type MaintenanceExitRequest = Record<string, never>;

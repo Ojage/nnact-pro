@@ -5,6 +5,7 @@ import { registry, textProviderOrder } from "../../lib/ai.js";
 import { registerWorkSource, type WorkSource } from "../../platform/work-source.js";
 import type { AgentPlatformApi } from "../../platform/api.js";
 import type { AgentOffice } from "../../platform/office.js";
+import type { TriageContext } from "./handler.types.js";
 
 const PROMPT_VERSION = "triage-v1";
 const SYSTEM = [
@@ -13,20 +14,6 @@ const SYSTEM = [
   "Never assign work, message a customer, change a job, confirm a price or promise an arrival time.",
   "Use only facts present in the job; list uncertainty under missingInformation.",
 ].join(" ");
-
-interface TriageContext {
-  job: {
-    id: string;
-    title: string | null;
-    description: string | null;
-    status: string;
-    serviceCategory: string | null;
-    serviceAddress: string | null;
-    town: string | null;
-    neighborhood: string | null;
-  };
-  fingerprint: string;
-}
 
 export async function processTriageJob(api: AgentPlatformApi, office: AgentOffice, jobId: string, leaseId?: string): Promise<void> {
   const [job] = await db.select({ id: jobs.id, orgId: jobs.orgId }).from(jobs).where(eq(jobs.id, jobId)).limit(1);

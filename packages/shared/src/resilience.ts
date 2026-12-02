@@ -1,3 +1,6 @@
+import type { CircuitBreakerOptions, CircuitBreakerState, RetryOptions, RetryableError } from "./resilience.types.js";
+export type { CircuitBreakerOptions, CircuitBreakerState, RetryOptions, RetryableError } from "./resilience.types.js";
+
 export const RETRY_POLICY = {
   maxAttempts: 3,
   baseDelayMs: 250,
@@ -50,28 +53,6 @@ export const RESILIENCE_MESSAGES = {
   queued: "Saved. It will sync when you're back online.",
 } as const;
 
-export type CircuitBreakerState = "closed" | "open" | "half-open";
-
-export interface RetryOptions {
-  maxAttempts?: number;
-  baseDelayMs?: number;
-  maxDelayMs?: number;
-  totalBudgetMs?: number;
-  maxRetryAfterMs?: number;
-  retryStatuses?: readonly number[];
-}
-
-export interface RetryableError {
-  code?: string;
-  message?: string;
-  status?: number;
-  retryable?: boolean;
-  retryAfterSeconds?: number;
-  requestId?: string;
-  details?: unknown;
-}
-
-
 const NON_RETRYABLE_CODES = new Set([
   "CIRCUIT_OPEN",
   "PERMISSION_DENIED",
@@ -121,13 +102,6 @@ export function retryAfterMs(error: RetryableError, maxMs = RETRY_POLICY.maxRetr
     return null;
   }
   return Math.min(maxMs, Math.ceil(retryAfterSeconds * 1_000));
-}
-
-export interface CircuitBreakerOptions {
-  failureThreshold?: number;
-  windowMs?: number;
-  cooldownMs?: number;
-  halfOpenProbes?: number;
 }
 
 export class CircuitBreaker {

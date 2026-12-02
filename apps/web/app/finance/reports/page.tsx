@@ -12,8 +12,7 @@ import { FormSelect } from "@/components/ui/form-select";
 import { FinanceStatusBadge } from "@/components/finance-badge";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from "@/components/ui/table";
 import { EmptyState } from "@/components/empty-state";
-
-type Kind = "expenses" | "payables-aging" | "budget-analysis" | "job-costing";
+import type { Kind } from "./page.types";
 
 const KINDS: { value: Kind; label: string }[] = [
   { value: "expenses", label: "Expense report" },

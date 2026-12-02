@@ -1,7 +1,7 @@
 // Runnable check (no DB needed):  node --import tsx --test test/delivery.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { backoffMs, buildDeliveryRequest, MAX_ATTEMPTS } from "../src/plugins/delivery.ts";
+import { backoffMs, buildDeliveryRequest, MAX_ATTEMPTS } from "../src/modules/plugins/domain/delivery.ts";
 
 test("backoffMs grows exponentially then caps at 1h", () => {
   assert.equal(backoffMs(1), 30_000); // base

@@ -10,18 +10,8 @@ import { RotatingLog } from "./logfile.ts";
 import { logFile, runFile, type Paths } from "./paths.ts";
 import { procStartTime } from "./proc.ts";
 import { LineRedactor, Redactor } from "./redact.ts";
-
-export interface RunRecord {
-  name: string;
-  pid: number;
-  startTime: string;
-  startedAt: string;
-  state: "running" | "exited";
-  exitCode?: number | null;
-  signal?: string | null;
-  endedAt?: string;
-  error?: string;
-}
+import type { RunRecord } from "./runner.types.ts";
+export type { RunRecord } from "./runner.types.ts";
 
 export function writeRunRecord(paths: Paths, record: RunRecord): void {
   const target = runFile(paths, record.name);

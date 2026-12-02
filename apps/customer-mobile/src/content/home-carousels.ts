@@ -1,14 +1,7 @@
-import type { ImageSourcePropType } from "react-native";
-import { NNACT_COMPANY } from "@nnact/shared";
 
-export type HomeCarouselSlide = {
-  id: string;
-  eyebrow: string;
-  title: string;
-  description: string;
-  image: ImageSourcePropType;
-  badge?: string;
-};
+import { NNACT_COMPANY } from "@nnact/shared";
+import type { HomeCarouselSlide } from "./home-carousels.types";
+export type { HomeCarouselSlide } from "./home-carousels.types";
 
 export const SERVICE_CAROUSEL_SLIDES: HomeCarouselSlide[] = [
   {

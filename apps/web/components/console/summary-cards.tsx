@@ -1,21 +1,10 @@
-import type { ReactNode } from "react";
-import type { LucideIcon } from "lucide-react";
+
+
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { cn } from "@/lib/utils";
 import { focusRing } from "./styles";
-
-export type SummaryItem = {
-  label: string;
-  value: ReactNode;
-  icon?: LucideIcon;
-  /** One short line under the number, in words. */
-  note?: ReactNode;
-  href?: string;
-  /** 0..1 share shown as a thin meter under the number. */
-  meter?: number;
-  /** Puts a warning mark on the note. */
-  attention?: boolean;
-};
+import type { SummaryItem } from "./summary-cards.types";
+export type { SummaryItem } from "./summary-cards.types";
 
 /** A strip of console summary cards (Agent Office style). */
 export function SummaryCards({ items, label, className }: { items: SummaryItem[]; label: string; className?: string }) {

@@ -5,34 +5,7 @@ import { api } from "../../lib/api";
 import type { JobDTO, CustomerDTO, UserDTO, RecurringJobDTO, JobStatus } from "@nnact/shared";
 import { JOB_STATUS, formatMoney } from "@nnact/shared";
 import { parseRRule, expandRRule } from "../../lib/rrule";
-
-type ViewMode = "week" | "day" | "month" | "tech" | "workweek";
-
-interface DayJobs {
-  date: Date;
-  key: string;
-  label: string;
-  jobs: JobDTO[];
-  isToday: boolean;
-  isCurrentMonth: boolean;
-}
-
-interface DragState {
-  job: JobDTO;
-  sourceKey: string; /* empty for unscheduled → scheduled */
-  pointerId: number;
-  offsetX: number;
-  offsetY: number;
-  clientX: number;
-  clientY: number;
-  width: number;
-}
-
-interface TechColumn {
-  userId: string;
-  userName: string;
-  dayJobMap: Map<string, JobDTO[]>; /* dayKey → jobs */
-}
+import type { DayJobs, DragState, TechColumn, TimedJob, UndoEntry, ViewMode } from "./ScheduleCalendar.types";
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
 function startOfWeek(d: Date): Date {
@@ -178,7 +151,6 @@ export default function ScheduleCalendar() {
   const dragStartPos = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   /* undo stack for drag-and-drop reschedules */
-  interface UndoEntry { jobId: string; oldIso: string | null; newIso: string; title: string }
   const undoStack = useRef<UndoEntry[]>([]);
   const MAX_UNDO = 20;
 
@@ -807,7 +779,6 @@ export default function ScheduleCalendar() {
   const dayJobLanes = useMemo(() => {
     if (view !== "day" || days.length === 0) return null;
     const day = days[0];
-    interface TimedJob { id: string; startAbs: number; endAbs: number; lane: number; totalLanes: number }
     const timed: TimedJob[] = [];
     for (const j of day.jobs) {
       if (!j.scheduledAt) continue;

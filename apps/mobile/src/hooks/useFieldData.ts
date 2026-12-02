@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { runFieldSync } from "../sync/field-sync";
 import type { JobDTO } from "@nnact/shared";
 import { staffFetch, staffRefresh } from "../auth-api";
 import { saveStaffSession, type StoredStaffSession } from "../auth-storage";
@@ -11,36 +12,8 @@ import {
   inferConnectivity,
   type ConnectionSnapshot,
 } from "../net/resilience";
-
-export interface Appointment {
-  id: string;
-  jobId: string;
-  technicianId: string | null;
-  startsAt: string;
-  endsAt: string;
-}
-
-export interface DiagnosticListItem {
-  session: {
-    id: string;
-    jobId: string;
-    status: string;
-    customerComplaint?: string | null;
-    updatedAt: string;
-  };
-  equipment: {
-    id: string;
-    type: string;
-    make?: string | null;
-    model?: string | null;
-    serialNumber?: string | null;
-  };
-  workflow: {
-    id: string;
-    name: string;
-    supportStatus: string;
-  } | null;
-}
+import type { Appointment, DiagnosticListItem } from "./useFieldData.types";
+export type { Appointment, DiagnosticListItem } from "./useFieldData.types";
 
 async function fetchJson<T>(
   session: StoredStaffSession,
@@ -246,12 +219,26 @@ export function useFieldData(session: StoredStaffSession, onSession: (next: Stor
     void loadRef.current();
     void refreshRef.current({ silent: true });
 
-    const interval = setInterval(() => void refreshRef.current({ silent: true }), 60_000);
+    // Sync protocol v2: push the outbox and pull this person's bucket into the
+    // durable store for this organization and environment.
+    const fieldSession = {
+      accessToken: session.accessToken,
+      orgId: session.orgId,
+      userId: session.user.id,
+      role: session.user.role,
+      branchPublicId: session.branchPublicId,
+      environment: session.environment ?? ("production" as const),
+    };
+    void runFieldSync(fieldSession);
+    const interval = setInterval(() => {
+      void refreshRef.current({ silent: true });
+      void runFieldSync(fieldSession);
+    }, 60_000);
     return () => {
       clearInterval(interval);
       syncRef.current = null;
     };
-  }, [session.accessToken, session.orgId]);
+  }, [session.accessToken, session.branchPublicId, session.orgId, session.environment, session.user.id, session.user.role]);
 
   const now = new Date();
   const todayStart = useMemo(() => new Date(now.getFullYear(), now.getMonth(), now.getDate()), [now.getDate(), now.getFullYear(), now.getMonth()]);

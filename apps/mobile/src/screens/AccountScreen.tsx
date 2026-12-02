@@ -9,8 +9,7 @@ import type { StoredStaffSession } from "../auth-storage";
 import type { SyncService } from "../sync/service";
 import { listTeam, patchTeamMember, removeAvatar, uploadAvatar } from "../office-api";
 import { fonts, radius, spacing, type Palette } from "../theme";
-
-type SyncTone = "success" | "warning" | "danger" | "dim";
+import type { SyncSummary, SyncTone } from "./AccountScreen.types";
 
 function humanizeRole(role: string) {
   return role.replaceAll("_", " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -157,14 +156,6 @@ export function AccountScreen({
 
   const roleLabel = humanizeRole(session.user.role);
   const connected = !offline;
-
-  interface SyncSummary {
-    label: string;
-    value: string;
-    tone: SyncTone;
-    detail?: string;
-    retryable: boolean;
-  }
 
   const syncSummary: SyncSummary = refreshing
     ? { label: "Data sync", value: "Syncing…", tone: "dim", retryable: false }

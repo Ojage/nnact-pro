@@ -18,8 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { JobStatusBadge, InvoiceStatusBadge } from "@/components/status-badge";
 import { ADVANCE_TAG } from "@nnact/shared";
 import { emitWalkthroughDone } from "@/lib/walkthroughs/events";
-
-type BusyAction = { jobId: string; action: "start" | "complete" | "invoice" } | null;
+import type { BusyAction } from "./page.types";
 
 function customerName(job: JobDTO, customers: Map<string, CustomerDTO>) {
   return customers.get(job.customerId)?.name ?? "Customer unavailable";

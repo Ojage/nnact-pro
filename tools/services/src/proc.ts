@@ -4,6 +4,8 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { connect } from "node:net";
+import type { OwnedProcess, Ownership, PortHolder } from "./proc.types.ts";
+export type { OwnedProcess, Ownership, PortHolder } from "./proc.types.ts";
 
 /** Field 22 of /proc/<pid>/stat (start time in clock ticks), or null if gone. */
 export function procStartTime(pid: number): string | null {
@@ -36,13 +38,6 @@ export function groupAlive(pgid: number): boolean {
     return (error as NodeJS.ErrnoException).code === "EPERM";
   }
 }
-
-export interface OwnedProcess {
-  pid: number;
-  startTime: string;
-}
-
-export type Ownership = "ours" | "orphaned-group" | "gone" | "reused";
 
 /**
  * - ours: the leader is alive with the recorded start time
@@ -94,11 +89,6 @@ export function isPortOpen(port: number, host = "127.0.0.1", timeoutMs = 500): P
     socket.once("connect", () => done(true));
     socket.once("error", () => done(false));
   });
-}
-
-export interface PortHolder {
-  pid: number | null;
-  command: string | null;
 }
 
 /** Who listens on a TCP port, from `ss`. The PID is hidden for other users' processes. */

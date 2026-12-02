@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyInboundReply } from "../src/growth/reply-assist.js";
+import { classifyInboundReply } from "../src/modules/growth/domain/reply-assist.js";
 
 test("identity verification questions route to a human immediately", () => {
   const result = classifyInboundReply("Do you actually work at NNACT? Who are you?");

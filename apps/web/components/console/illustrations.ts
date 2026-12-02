@@ -1,3 +1,6 @@
+import type { OverviewIllustration } from "./illustrations.types";
+export type { OverviewIllustration } from "./illustrations.types";
+
 /**
  * Illustration slots for the service overview pages. Each entry names the file
  * the page expects under apps/web/public. Until a file is added, set `ready`
@@ -12,8 +15,6 @@ export const OVERVIEW_ILLUSTRATIONS = {
   growth: { src: "/illustrations/growth-overview.webp", ready: false },
   system: { src: "/illustrations/system-overview.webp", ready: false },
 } as const satisfies Record<string, { src: string; ready: boolean }>;
-
-export type OverviewIllustration = keyof typeof OVERVIEW_ILLUSTRATIONS;
 
 export function illustrationSrc(key: OverviewIllustration): string | undefined {
   const slot = OVERVIEW_ILLUSTRATIONS[key];

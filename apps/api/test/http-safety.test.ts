@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { createFixedWindowRateLimit } from "../src/rate-limit.js";
-import { applyApiSecurityHeaders } from "../src/security-headers.js";
+import { createFixedWindowRateLimit } from "../src/platform/http/rate-limit.js";
+import { applyApiSecurityHeaders } from "../src/platform/http/security-headers.js";
 
 function fakeReply() {
   const headers = new Map<string, string>();

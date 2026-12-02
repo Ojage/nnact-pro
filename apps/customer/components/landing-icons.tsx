@@ -1,6 +1,5 @@
-import type { SVGProps } from "react";
 
-type IconProps = SVGProps<SVGSVGElement>;
+import type { IconProps } from "./landing-icons.types";
 
 function Icon({ children, ...props }: IconProps) {
   return (

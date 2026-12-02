@@ -137,7 +137,7 @@ test("dispatcher creates and schedules a job for an existing customer", async ({
   await expect(page).toHaveTitle(/NNACT Pro/i);
   await expect(page.getByRole("heading", { name: "New job" })).toBeVisible();
   await expect(page.getByText("Create the work order, customer record, and appointment in one intake flow.")).toBeVisible();
-  await expect(page.getByLabel("Customer", { exact: true })).toHaveValue("customer-1");
+  await expect(page.getByRole("combobox", { name: "Customer", exact: true })).toHaveValue("customer-1");
   // The console sidebar is closed by default; open it to check the current page.
   await page.getByRole("button", { name: "Show navigation" }).click();
   await expect(page.getByRole("link", { name: "New Job" })).toHaveAttribute("aria-current", "page");

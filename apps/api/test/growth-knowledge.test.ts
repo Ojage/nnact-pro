@@ -5,8 +5,8 @@ import {
   isQuotableFact,
   knowledgeFactKey,
   shouldSkipRefresh,
-} from "../src/growth/knowledge.js";
-import { suggestCompetitorsFromWebsite } from "../src/growth/competitors-intel.js";
+} from "../src/modules/growth/domain/knowledge.js";
+import { suggestCompetitorsFromWebsite } from "../src/modules/growth/domain/competitors-intel.js";
 
 test("only approved sourced facts are quotable in campaigns", () => {
   assert.equal(

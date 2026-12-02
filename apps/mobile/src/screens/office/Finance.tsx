@@ -30,6 +30,7 @@ import type {
 } from "@nnact/shared";
 import { ActionButton, InlineError, OfficeHeader, Row, SectionLabel, Sheet } from "./shared";
 import { fonts, spacing, type Palette } from "../../theme";
+import type { FocusKind } from "./Finance.types";
 
 function isApprover(role?: string): boolean {
   return role === "owner" || role === "dispatcher";
@@ -46,8 +47,6 @@ function fmtDate(iso?: string | null): string | null {
 }
 
 const METHOD_OPTIONS: FinancePaymentMethod[] = ["CASH", "MTN_MOBILE_MONEY", "ORANGE_MONEY", "BANK_TRANSFER", "CARD"];
-
-type FocusKind = "expense" | "bill" | "advance" | "reimbursement";
 
 export function FinanceScreen({
   colors,

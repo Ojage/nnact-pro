@@ -2,19 +2,8 @@ import { configureStore, isFulfilled, isPending, isRejected, type Middleware, ty
 import { loadingStore } from "@/lib/loadingStore";
 import { apiSlice } from "./api";
 import uiReducer from "./uiSlice";
-
-type ApiRootState = {
-  api: ReturnType<typeof apiSlice.reducer>;
-};
-
-type RtkMeta = {
-  requestId?: string;
-  arg?: {
-    type?: "query" | "mutation";
-    endpointName?: string;
-    originalArgs?: unknown;
-  };
-};
+import type { ApiRootState, RtkMeta } from "./store.types";
+export type { AppDispatch, AppStore, RootState } from "./store.types";
 
 const trackedRequestIds = new Set<string>();
 
@@ -72,6 +61,3 @@ export function makeStore() {
 
 export const store = makeStore();
 
-export type AppStore = ReturnType<typeof makeStore>;
-export type RootState = ReturnType<AppStore["getState"]>;
-export type AppDispatch = AppStore["dispatch"];

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Set up NNACT Pro</title>
+    <link rel="stylesheet" href="setup.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true">
+      <span class="sun"></span>
+      <span class="cloud cloud-a"></span>
+      <span class="cloud cloud-b"></span>
+      <span class="cloud cloud-c"></span>
+      <span class="bird bird-a"></span>
+      <span class="bird bird-b"></span>
+    </div>
+    <img class="landscape" src="landscape.svg" alt="" aria-hidden="true" />
+
+    <main class="card" aria-live="polite">
+      <header class="card-head">
+        <img class="mark" src="logo.webp" alt="" aria-hidden="true" />
+        <span class="brand">NNACT Pro</span>
+        <ol class="dots" aria-label="Setup progress"></ol>
+      </header>
+      <section id="step" class="step"></section>
+    </main>
+
+    <script src="setup.js"></script>
+  </body>
+</html>

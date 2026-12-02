@@ -7,7 +7,7 @@
 //     never the plaintext `metadata` jsonb column that the client can read.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { fetchManagedPages, planMetaConnection, splitChannelMeta } from "../src/routes/connections.js";
+import { fetchManagedPages, planMetaConnection, splitChannelMeta } from "../src/modules/marketing/adapters/http/connections.js";
 
 const APP_ID = "999888777";
 const APP_SECRET = "app-secret";

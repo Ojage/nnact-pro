@@ -7,14 +7,11 @@ import type {
   AgentRunDetailDTO,
   AgentRunStepDTO,
 } from "@nnact/shared";
+import type { OverviewBatch } from "./buffer.types";
+export type { OverviewBatch } from "./buffer.types";
 
 /** Upper bound on log lines kept in memory per view. */
 export const MAX_LOG_LINES = 1_000;
-
-export interface OverviewBatch {
-  agents: AgentRoomDTO[];
-  approvals: AgentApprovalDeskDTO | null;
-}
 
 /**
  * Collects streamed room updates between flushes. Several updates for the same

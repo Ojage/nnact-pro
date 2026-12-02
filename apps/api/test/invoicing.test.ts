@@ -1,7 +1,7 @@
 // Runnable check (no DB): node --experimental-strip-types --test test/invoicing.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { defaultEstimateExpiresAt, estimateNumber } from "../src/estimates.ts";
+import { defaultEstimateExpiresAt, estimateNumber } from "../src/modules/estimates/domain/estimates.ts";
 import {
   applyPayment,
   applyPaymentWithRules,
@@ -11,7 +11,7 @@ import {
   invoiceSnapshotTotal,
   resolvePaymentRules,
   updateInvoiceStatus,
-} from "../src/invoicing.ts";
+} from "../src/modules/invoicing/domain/invoicing.ts";
 
 test("full payment marks the invoice paid", () => {
   const r = applyPayment(18900, 0, 18900, "sent");

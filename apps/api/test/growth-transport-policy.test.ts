@@ -9,8 +9,8 @@ import {
   resolveColdTransportConfig,
   transportForPurpose,
   transportPermitsPurpose,
-} from "../src/growth/transport-policy.js";
-import { createSmtpTransport, type SmtpConfig } from "../src/mailer.js";
+} from "../src/modules/growth/domain/transport-policy.js";
+import { createSmtpTransport, type SmtpConfig } from "../src/modules/communications/adapters/email/mailer.js";
 
 const COLD_ENV = {
   COLD_SMTP_HOST: "smtp.cold.example",

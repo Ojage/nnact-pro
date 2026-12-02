@@ -12,8 +12,8 @@ process.env.NODE_ENV = "test";
 const { buildServer } = await import("../src/server.js");
 const { db, closeDb, orgs, agentAuditLog, agentHeartbeats, agentLeases, agentLogLines, agentOfficeEvents, agentRunSteps, agentRuns, agentControls } =
   await import("@nnact/db");
-const { purgeAgentOffice } = await import("../src/agent-office/retention.js");
-const { redactLine } = await import("../src/agent-office/redact.js");
+const { purgeAgentOffice } = await import("../src/modules/agents/application/office/retention.js");
+const { redactLine } = await import("../src/modules/agents/domain/redact.js");
 const { eq, and, inArray, sql } = await import("drizzle-orm");
 
 // Skip unless a migrated Postgres answers at DATABASE_URL.
@@ -345,7 +345,7 @@ async function postLog(message: string) {
 
 interface StreamEvent {
   id: number;
-  data: { type: string; line?: { message: string }; [key: string]: unknown } & Record<string, any>;
+  data: { type: string; line?: { message: string }; [key: string]: unknown };
 }
 
 function openStream(headers: Record<string, string>) {

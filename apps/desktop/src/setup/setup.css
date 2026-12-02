@@ -1,0 +1,508 @@
+:root {
+  --sky: #fbf6ea;
+  --ink: #151515;
+  --muted: #5f5f5f;
+  --line: #e7e4dc;
+  --yellow: #ffd400;
+  --yellow-hover: #ffe45c;
+  --accent-text: #7a5b00;
+  --focus: #9c7400;
+  --danger: #b42318;
+  --ok: #17663c;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(#fdf9ef, var(--sky) 55%);
+  color: var(--ink);
+  font: 15px/1.55 "Segoe UI", system-ui, -apple-system, "Noto Sans", sans-serif;
+}
+
+/* ---- Scenery ---------------------------------------------------------- */
+.landscape {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 56vh;
+  object-fit: cover;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sky {
+  position: absolute;
+  inset: 0 0 40vh 0;
+  pointer-events: none;
+}
+
+.sun {
+  position: absolute;
+  top: 9vh;
+  right: 14vw;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff3b0 0 45%, rgb(255 228 92 / 0) 70%);
+}
+
+.cloud {
+  position: absolute;
+  width: 150px;
+  height: 46px;
+  border-radius: 46px;
+  background: #fff;
+  opacity: 0.85;
+}
+
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.cloud::before {
+  width: 64px;
+  height: 64px;
+  left: 26px;
+  top: -30px;
+}
+
+.cloud::after {
+  width: 48px;
+  height: 48px;
+  left: 74px;
+  top: -20px;
+}
+
+.cloud-a {
+  top: 14vh;
+  left: 8vw;
+}
+
+.cloud-b {
+  top: 24vh;
+  left: 62vw;
+  transform: scale(0.75);
+}
+
+.cloud-c {
+  top: 8vh;
+  left: 38vw;
+  transform: scale(0.6);
+  opacity: 0.7;
+}
+
+.bird {
+  position: absolute;
+  width: 22px;
+  height: 8px;
+  border-top: 2px solid rgb(58 58 58 / 0.55);
+  border-radius: 50% 50% 0 0;
+}
+
+.bird::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: -2px;
+  width: 22px;
+  height: 8px;
+  border-top: 2px solid rgb(58 58 58 / 0.55);
+  border-radius: 50% 50% 0 0;
+}
+
+.bird-a {
+  top: 18vh;
+  left: 30vw;
+}
+
+.bird-b {
+  top: 22vh;
+  left: 34vw;
+  transform: scale(0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cloud-a {
+    animation: drift 90s linear infinite;
+  }
+
+  .cloud-b {
+    animation: drift 120s linear infinite -40s;
+  }
+
+  .cloud-c {
+    animation: drift 150s linear infinite -90s;
+  }
+
+  .bird-a,
+  .bird-b {
+    animation: glide 40s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: -30vw 0;
+  }
+  to {
+    translate: 110vw 0;
+  }
+}
+
+@keyframes glide {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 26vw -4vh;
+  }
+}
+
+/* ---- Card ------------------------------------------------------------- */
+.card {
+  position: relative;
+  width: min(480px, calc(100vw - 32px));
+  margin-bottom: 18vh;
+  padding: 28px 30px 30px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.96);
+  box-shadow: 0 24px 70px -40px rgb(30 30 30 / 0.45);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.mark {
+  width: 30px;
+  height: 30px;
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.dots li {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.dots li[data-state="done"] {
+  background: #f9b44c;
+}
+
+.dots li[aria-current="step"] {
+  width: 22px;
+  border-radius: 8px;
+  background: var(--yellow);
+}
+
+.step h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.step p {
+  margin: 10px 0 0;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step {
+    animation: step-in 0.45s ease-out;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.primary:hover {
+  background: var(--yellow-hover);
+}
+
+.primary:disabled {
+  background: #fbe58a;
+  color: #8a8a8a;
+  cursor: not-allowed;
+}
+
+.quiet {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.quiet:hover {
+  background: #f6f1e3;
+}
+
+button:focus-visible,
+input:focus-visible,
+label:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.server {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.server button {
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.field input {
+  height: 40px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 1px solid #cfcac0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.field input:focus {
+  border-bottom-color: var(--focus);
+}
+
+.message {
+  margin-top: 14px;
+  font-size: 14px;
+}
+
+.message[data-tone="error"] {
+  color: var(--danger);
+}
+
+.message[data-tone="ok"] {
+  color: var(--ok);
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fbf6ea;
+  font-size: 14px;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid #f2d36b;
+  border-top-color: var(--accent-text);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinner {
+    animation: spin 0.9s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.branches {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.branches label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.branches label:has(input:checked) {
+  border-color: var(--yellow);
+  background: #fffbea;
+}
+
+.branches input {
+  accent-color: #c99a00;
+}
+
+.branches small {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+/* ---- The road: the van is the progress bar ------------------------------- */
+.road {
+  position: relative;
+  height: 74px;
+  margin-top: 26px;
+}
+
+.road::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 10px 0;
+  height: 18px;
+  border-radius: 9px;
+  background: #f3eedf;
+}
+
+.road::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 18px 12px;
+  border-top: 2px dashed #e8c95a;
+}
+
+.van {
+  position: absolute;
+  bottom: 14px;
+  left: calc(var(--progress, 0) * (100% - 92px));
+  width: 92px;
+  height: 52px;
+  transition: left 0.8s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .van[data-moving="true"] {
+    animation: bump 0.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes bump {
+  to {
+    translate: 0 -1.5px;
+  }
+}
+
+.road .flag {
+  position: absolute;
+  right: 0;
+  bottom: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.count {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plain {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

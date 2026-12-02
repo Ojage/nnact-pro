@@ -10,6 +10,8 @@
 // single source of truth shared by the API, web, and mobile app.
 
 import type { BusinessSettings } from "./business-settings.js";
+import type { ComebackActionStatus, ComebackBillingDecision, ComebackCandidate, ComebackCommunicationKind, ComebackCorrectiveActionKind, ComebackCostClass, ComebackCostKind, ComebackCostLine, ComebackCostTotals, ComebackCustomerConfirmation, ComebackEvidenceKind, ComebackFaultRelationship, ComebackIntakeReason, ComebackMonitoringOutcome, ComebackPreventability, ComebackRateResult, ComebackResponsibility, ComebackRootCause, ComebackSettings, ComebackSeverity, ComebackStatus, ComebackWarrantyEvaluation, ComebackWarrantyStatus } from "./comeback.types.js";
+export type { ComebackActionStatus, ComebackAnalyticsDTO, ComebackBillingDecision, ComebackCandidate, ComebackCaseDetailDTO, ComebackCaseListItemDTO, ComebackCommunicationKind, ComebackCorrectiveActionKind, ComebackCostClass, ComebackCostKind, ComebackCostLine, ComebackCostTotals, ComebackCustomerConfirmation, ComebackEvidenceKind, ComebackFaultRelationship, ComebackIntakeReason, ComebackMonitoringOutcome, ComebackPreventability, ComebackRateResult, ComebackResponsibility, ComebackRootCause, ComebackSettings, ComebackSeverity, ComebackStatus, ComebackTechnicianMetricDTO, ComebackWarrantyDTO, ComebackWarrantyEvaluation, ComebackWarrantyStatus } from "./comeback.types.js";
 
 // ────────────────────────────────────────────────────────────────────────────
 // Enums
@@ -28,7 +30,6 @@ export const COMEBACK_STATUS = [
   "DISPUTED",
   "NOT_A_COMEBACK",
 ] as const;
-export type ComebackStatus = (typeof COMEBACK_STATUS)[number];
 
 export const COMEBACK_OPEN_STATUSES: readonly ComebackStatus[] = [
   "REPORTED",
@@ -42,7 +43,6 @@ export const COMEBACK_OPEN_STATUSES: readonly ComebackStatus[] = [
 ];
 
 export const COMEBACK_SEVERITY = ["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const;
-export type ComebackSeverity = (typeof COMEBACK_SEVERITY)[number];
 
 export const COMEBACK_FAULT_RELATIONSHIP = [
   "SAME_FAULT",
@@ -50,7 +50,6 @@ export const COMEBACK_FAULT_RELATIONSHIP = [
   "NEW_UNRELATED_FAULT",
   "UNKNOWN",
 ] as const;
-export type ComebackFaultRelationship = (typeof COMEBACK_FAULT_RELATIONSHIP)[number];
 
 /** How the customer/office reported the comeback to NNACT. */
 export const COMEBACK_INTAKE_REASON = [
@@ -62,7 +61,6 @@ export const COMEBACK_INTAKE_REASON = [
   "FOLLOW_UP_CALL",
   "OTHER",
 ] as const;
-export type ComebackIntakeReason = (typeof COMEBACK_INTAKE_REASON)[number];
 
 export const COMEBACK_ROOT_CAUSE = [
   "INCOMPLETE_DIAGNOSIS",
@@ -83,7 +81,6 @@ export const COMEBACK_ROOT_CAUSE = [
   "OTHER",
   "NOT_DETERMINED_YET",
 ] as const;
-export type ComebackRootCause = (typeof COMEBACK_ROOT_CAUSE)[number];
 
 export const COMEBACK_RESPONSIBILITY = [
   "NNACT_RESPONSIBLE",
@@ -95,7 +92,6 @@ export const COMEBACK_RESPONSIBILITY = [
   "NEW_UNRELATED_FAULT",
   "UNDETERMINED",
 ] as const;
-export type ComebackResponsibility = (typeof COMEBACK_RESPONSIBILITY)[number];
 
 export const COMEBACK_PREVENTABILITY = [
   "PREVENTABLE",
@@ -103,7 +99,6 @@ export const COMEBACK_PREVENTABILITY = [
   "NOT_PREVENTABLE",
   "UNKNOWN",
 ] as const;
-export type ComebackPreventability = (typeof COMEBACK_PREVENTABILITY)[number];
 
 export const COMEBACK_BILLING_DECISION = [
   "NO_CHARGE",
@@ -111,7 +106,6 @@ export const COMEBACK_BILLING_DECISION = [
   "FULL_CHARGE",
   "PENDING_REVIEW",
 ] as const;
-export type ComebackBillingDecision = (typeof COMEBACK_BILLING_DECISION)[number];
 
 export const COMEBACK_WARRANTY_STATUS = [
   "FULL",
@@ -120,10 +114,8 @@ export const COMEBACK_WARRANTY_STATUS = [
   "OUT_OF_WARRANTY",
   "UNCLEAR",
 ] as const;
-export type ComebackWarrantyStatus = (typeof COMEBACK_WARRANTY_STATUS)[number];
 
 export const COMEBACK_ACTION_STATUS = ["OPEN", "IN_PROGRESS", "DONE", "CANCELLED"] as const;
-export type ComebackActionStatus = (typeof COMEBACK_ACTION_STATUS)[number];
 
 export const COMEBACK_CORRECTIVE_ACTION_KIND = [
   "UPDATE_DIAGNOSTIC_PROCEDURE",
@@ -136,7 +128,6 @@ export const COMEBACK_CORRECTIVE_ACTION_KIND = [
   "PROCESS_CHANGE",
   "OTHER",
 ] as const;
-export type ComebackCorrectiveActionKind = (typeof COMEBACK_CORRECTIVE_ACTION_KIND)[number];
 
 export const COMEBACK_COST_KIND = [
   "PARTS",
@@ -145,7 +136,6 @@ export const COMEBACK_COST_KIND = [
   "FUEL",
   "MISCELLANEOUS",
 ] as const;
-export type ComebackCostKind = (typeof COMEBACK_COST_KIND)[number];
 
 export const COMEBACK_COST_CLASS = [
   "WARRANTY_COST",
@@ -153,7 +143,6 @@ export const COMEBACK_COST_CLASS = [
   "BILLABLE_COMEBACK",
   "SUPPLIER_RECOVERABLE",
 ] as const;
-export type ComebackCostClass = (typeof COMEBACK_COST_CLASS)[number];
 
 export const COMEBACK_EVIDENCE_KIND = [
   "COMPLAINT",
@@ -165,7 +154,6 @@ export const COMEBACK_EVIDENCE_KIND = [
   "AFTER_REPAIR",
   "OTHER",
 ] as const;
-export type ComebackEvidenceKind = (typeof COMEBACK_EVIDENCE_KIND)[number];
 
 export const COMEBACK_COMMUNICATION_KIND = [
   "COMPLAINT_RECEIVED",
@@ -181,10 +169,8 @@ export const COMEBACK_COMMUNICATION_KIND = [
   "ESCALATION_NOTICE",
   "OTHER",
 ] as const;
-export type ComebackCommunicationKind = (typeof COMEBACK_COMMUNICATION_KIND)[number];
 
 export const COMEBACK_MONITORING_OUTCOME = ["PENDING", "NO_RELAPSE", "RELAPSE", "ESCALATED"] as const;
-export type ComebackMonitoringOutcome = (typeof COMEBACK_MONITORING_OUTCOME)[number];
 
 export const COMEBACK_CUSTOMER_CONFIRMATION = [
   "NOT_CONTACTED",
@@ -192,34 +178,6 @@ export const COMEBACK_CUSTOMER_CONFIRMATION = [
   "CONFIRMED_RESOLVED",
   "DISPUTED_RESOLUTION",
 ] as const;
-export type ComebackCustomerConfirmation = (typeof COMEBACK_CUSTOMER_CONFIRMATION)[number];
-
-// ────────────────────────────────────────────────────────────────────────────
-// Policy settings (per-org, JSONB in `orgs.business_settings`).
-// ────────────────────────────────────────────────────────────────────────────
-
-export interface ComebackSettings {
-  /** Master switch; office can disable comeback intake globally. */
-  enabled: boolean;
-  /** Allow a technician to self-report a comeback from an assigned job. */
-  allowTechnicianSelfReport: boolean;
-  /** Workmanship warranty window counted from the original job completion. */
-  workmanshipWarrantyDays: number;
-  /** Parts warranty window counted from completion (or equipment expiry). */
-  partsWarrantyDays: number;
-  /** Window after completion in which a return is treated as a comeback. */
-  comebackWindowDays: number;
-  /** Window for duplicate detection (same original job + complaint). */
-  duplicateWindowDays: number;
-  /** Repeat count at which a case auto-escalates to the owner. Default 2. */
-  escalationAfterCount: number;
-  /** Monitoring window after RESOLVED before a valid no-relapse closes. */
-  monitoringDays: number;
-  /** Require evidence of customer confirmation before auto-closing. */
-  requireFinalVerification: boolean;
-  /** Target first-attendance hours per severity (SLA, reporting only). */
-  slaAttendanceHours: Record<ComebackSeverity, number>;
-}
 
 export const DEFAULT_COMEBACK_SETTINGS: ComebackSettings = {
   enabled: true,
@@ -312,16 +270,6 @@ export function isOpenComeback(status: ComebackStatus): boolean {
   return (COMEBACK_OPEN_STATUSES as readonly string[]).includes(status);
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Warranty evaluation (pure)
-// ────────────────────────────────────────────────────────────────────────────
-
-export interface ComebackWarrantyEvaluation {
-  status: ComebackWarrantyStatus;
-  workmanshipEndsAt: Date | null;
-  partsEndsAt: Date | null;
-}
-
 /**
  * A return is within warranty when the original job completion (workmanship)
  * or the fitted part / equipment warranty (parts) has not lapsed. Returns
@@ -353,18 +301,6 @@ export function evalComebackWarranty(opts: {
   if (workmanshipAlive) return { status: "WORKMANSHIP", workmanshipEndsAt, partsEndsAt };
   if (partsAlive) return { status: "PARTS", workmanshipEndsAt, partsEndsAt };
   return { status: "OUT_OF_WARRANTY", workmanshipEndsAt, partsEndsAt };
-}
-
-// ────────────────────────────────────────────────────────────────────────────
-// Duplicate detection + repeat counting (case-level pure logic)
-// ────────────────────────────────────────────────────────────────────────────
-
-export interface ComebackCandidate {
-  id: string;
-  caseNumber: string;
-  originalJobId: string | null;
-  complaintSummary: string;
-  createdAt: Date | string;
 }
 
 /**
@@ -408,21 +344,6 @@ export function nextComebackRepeatNumber(priorCasesOnJob: number): number {
   return Math.max(priorCasesOnJob, 0) + 1;
 }
 
-// ────────────────────────────────────────────────────────────────────────────
-// Cost mathematics (pure)
-// ────────────────────────────────────────────────────────────────────────────
-
-export interface ComebackCostLine {
-  costClass: ComebackCostClass;
-  amountCents: number;
-}
-
-export interface ComebackCostTotals {
-  internalCostCents: number;
-  billableCents: number;
-  supplierRecoverableCents: number;
-}
-
 /** Sums a comeback case's cost lines into its quality-cost buckets. */
 export function sumComebackCosts(costs: ComebackCostLine[]): ComebackCostTotals {
   let internalCostCents = 0;
@@ -435,16 +356,6 @@ export function sumComebackCosts(costs: ComebackCostLine[]): ComebackCostTotals 
     else internalCostCents += amount;
   }
   return { internalCostCents, billableCents, supplierRecoverableCents };
-}
-
-// ────────────────────────────────────────────────────────────────────────────
-// Metrics (pure) — comeback rate definition
-// ────────────────────────────────────────────────────────────────────────────
-
-export interface ComebackRateResult {
-  completedJobs: number;
-  comebackCases: number;
-  ratePct: number; // percentage, 0 when no completed jobs
 }
 
 /**
@@ -657,147 +568,6 @@ export const COMEBACK_SEVERITY_TONE: Record<ComebackSeverity, string> = {
   HIGH: "orange",
   CRITICAL: "red",
 };
-
-// ────────────────────────────────────────────────────────────────────────────
-// DTOs
-// ────────────────────────────────────────────────────────────────────────────
-
-export interface ComebackCaseListItemDTO {
-  id: string;
-  orgId: string;
-  caseNumber: string;
-  originalJobId: string | null;
-  originalJobNumber: string | null;
-  customerId: string | null;
-  customerName: string | null;
-  equipmentId: string | null;
-  equipmentLabel: string | null;
-  complaintSummary: string;
-  status: ComebackStatus;
-  severity: ComebackSeverity;
-  faultRelationship: ComebackFaultRelationship;
-  responsibility: ComebackResponsibility | null;
-  billingDecision: ComebackBillingDecision;
-  warrantyStatus: ComebackWarrantyStatus;
-  repeatNumber: number;
-  escalationLevel: number;
-  reportedAt: Date;
-  resolvedAt: Date | null;
-  closedAt: Date | null;
-  internalCostCents: number;
-  assignedTechnicianId: string | null;
-}
-
-export interface ComebackWarrantyDTO {
-  status: ComebackWarrantyStatus;
-  workmanshipEndsAt: string | null;
-  partsEndsAt: string | null;
-}
-
-export interface ComebackCaseDetailDTO extends ComebackCaseListItemDTO {
-  intakeReason: ComebackIntakeReason;
-  complaintDetails: string | null;
-  originalComplaint: string | null;
-  originalDiagnosis: string | null;
-  originalRepairSummary: string | null;
-  originalJobCompletedAt: string | null;
-  rootCause: ComebackRootCause | null;
-  rootCauseNotes: string | null;
-  preventability: ComebackPreventability | null;
-  preventabilityNote: string | null;
-  customerConfirmation: ComebackCustomerConfirmation;
-  monitoringOutcome: ComebackMonitoringOutcome;
-  assignedReviewerId: string | null;
-  warranty: ComebackWarrantyDTO;
-  resolutionSummary: string | null;
-  chargeAmountCents: number;
-  costs: Array<{
-    id: string;
-    kind: ComebackCostKind;
-    costClass: ComebackCostClass;
-    description: string;
-    amountCents: number;
-    supplierName: string | null;
-    recordedBy: string | null;
-    createdAt: string;
-  }>;
-  correctiveActions: Array<{
-    id: string;
-    kind: ComebackCorrectiveActionKind;
-    description: string;
-    ownerId: string | null;
-    status: ComebackActionStatus;
-    dueAt: string | null;
-    completedAt: string | null;
-    createdAt: string;
-  }>;
-  evidence: Array<{
-    id: string;
-    kind: ComebackEvidenceKind;
-    photoId: string | null;
-    note: string | null;
-    createdBy: string | null;
-    createdAt: string;
-  }>;
-  communications: Array<{
-    id: string;
-    kind: ComebackCommunicationKind;
-    summary: string;
-    happenedAt: string;
-    createdBy: string | null;
-    createdAt: string;
-  }>;
-  followUps: Array<{
-    id: string;
-    scheduledAt: string;
-    outcome: ComebackMonitoringOutcome;
-    note: string | null;
-    checkedBy: string | null;
-    checkedAt: string | null;
-    createdAt: string;
-  }>;
-  statusHistory: Array<{
-    fromStatus: ComebackStatus | null;
-    toStatus: ComebackStatus;
-    reason: string | null;
-    changedBy: string | null;
-    createdAt: string;
-  }>;
-  considerationNotes: string | null;
-  denyReason: string | null;
-}
-
-export interface ComebackAnalyticsDTO {
-  periodDays: number;
-  totalOpen: number;
-  totalClosed: number;
-  totalNotComeback: number;
-  repeatedCount: number;
-  escalatedCount: number;
-  rate: ComebackRateResult;
-  avgResolutionHours: number | null;
-  totalInternalCostCents: number;
-  totalBillableCents: number;
-  totalSupplierRecoverableCents: number;
-  byStatus: Record<string, number>;
-  bySeverity: Record<ComebackSeverity, number>;
-  byFaultRelationship: Record<string, number>;
-  byResponsibility: Record<string, number>;
-  byRootCause: Record<string, number>;
-  topModels: Array<{ equipmentModelId: string | null; label: string; cases: number; repeatRatePct: number }>;
-  trend: Array<{ week: string; created: number; resolved: number }>;
-}
-
-export interface ComebackTechnicianMetricDTO {
-  userId: string;
-  name: string;
-  casesAssignedCount: number;
-  casesResolvedOwnCount: number;
-  reopenedInPeriodCount: number;
-  avgResolutionHours: number | null;
-  totalInternalCostCents: number;
-  totalBillableCents: number;
-}
 
 /** Convenience accessor used by web/mobile for policy defaults. */
 export function comebackPolicy(settings: BusinessSettings): ComebackSettings {

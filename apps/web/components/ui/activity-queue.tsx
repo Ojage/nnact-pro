@@ -1,9 +1,5 @@
 "use client";
-
-type ActivityJob = {
-  id: string;
-  status: "queued" | "running" | "completed" | "failed" | "retry";
-};
+import type { ActivityJob } from "./activity-queue.types";
 
 const emptySummary = {
   failedCount: 0,

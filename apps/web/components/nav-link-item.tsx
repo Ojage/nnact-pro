@@ -4,16 +4,7 @@ import { Loader2 } from "lucide-react";
 import { PrefetchLink as Link } from "@/components/prefetch-link";
 import { cn } from "@/lib/utils";
 import { navItemIsPending, useNavigationPending } from "@/lib/navigation-pending";
-
-type NavLinkItemProps = {
-  href: string;
-  label: string;
-  icon: string;
-  tour?: string;
-  active: boolean;
-  onNavigate?: () => void;
-  className?: string;
-};
+import type { NavLinkItemProps } from "./nav-link-item.types";
 
 /** Sidebar / mobile nav row with a trailing spinner while its route is loading. */
 export function NavLinkItem({ href, label, icon, tour, active, onNavigate, className }: NavLinkItemProps) {

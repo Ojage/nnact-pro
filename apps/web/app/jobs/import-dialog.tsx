@@ -8,6 +8,7 @@ import { Dialog, DialogHeader, DialogTitle, DialogContent, DialogFooter } from "
 import { FormSelect } from "@/components/ui/form-select";
 import { InfoTip } from "@/components/ui/info-tip";
 import { Badge } from "@/components/ui/badge";
+import type { ParsedJob } from "./import-dialog.types";
 
 const FIELD_SEP = "|";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -20,17 +21,6 @@ const STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: "lead", label: "Lead" },
   { value: "canceled", label: "Canceled" },
 ];
-
-type ParsedJob = {
-  customerName: string;
-  customerPhone?: string;
-  title: string;
-  date?: string;
-  amount?: number;
-  raw: string;
-  error?: string;
-  match?: CustomerDTO | null;
-};
 
 function parseJobLine(line: string, customers: CustomerDTO[]): ParsedJob {
   const parts = line.split(FIELD_SEP).map((p) => p.trim());

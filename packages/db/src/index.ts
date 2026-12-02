@@ -20,6 +20,13 @@ import * as dispatchSchema from "./dispatch.js";
 import * as agentOfficeSchema from "./agent-office.js";
 import * as agentWorkflowsSchema from "./agent-workflows.js";
 import * as branchesSchema from "./branches.js";
+import * as syncSchema from "./sync.js";
+import * as auditSchema from "./audit.js";
+import * as environmentsSchema from "./environments.js";
+import * as onboardingSchema from "./onboarding.js";
+import * as identitiesSchema from "./identities.js";
+import * as desktopSchema from "./desktop.js";
+export type { Database, Queryable, Transaction } from "./index.types.js";
 
 const url = process.env.DATABASE_URL ?? "postgres://ofp:ofp@localhost:5432/ofp";
 
@@ -27,7 +34,7 @@ const url = process.env.DATABASE_URL ?? "postgres://ofp:ofp@localhost:5432/ofp";
 // product foundation; raise it only after measuring real concurrency.
 const client = postgres(url, { max: 10 });
 
-export const schema = { ...coreSchema, ...servicePlanSchema, ...diagnosticSchema, ...repairBrainSchema, ...financeSchema, ...comebackSchema, ...growthSchema, ...authAccountsSchema, ...contentSchema, ...aiSchema, ...etechKeysSchema, ...customerPortalSchema, ...agentSchema, ...priceBookSchema, ...dispatchSchema, ...agentOfficeSchema, ...agentWorkflowsSchema, ...branchesSchema };
+export const schema = { ...coreSchema, ...servicePlanSchema, ...diagnosticSchema, ...repairBrainSchema, ...financeSchema, ...comebackSchema, ...growthSchema, ...authAccountsSchema, ...contentSchema, ...aiSchema, ...etechKeysSchema, ...customerPortalSchema, ...agentSchema, ...priceBookSchema, ...dispatchSchema, ...agentOfficeSchema, ...agentWorkflowsSchema, ...branchesSchema, ...syncSchema, ...auditSchema, ...environmentsSchema, ...onboardingSchema, ...identitiesSchema, ...desktopSchema };
 export const db = drizzle(client, { schema });
 
 /** Close the pool, so a script or test process can exit. */
@@ -52,3 +59,9 @@ export * from "./dispatch.js";
 export * from "./agent-office.js";
 export * from "./agent-workflows.js";
 export * from "./branches.js";
+export * from "./sync.js";
+export * from "./audit.js";
+export * from "./environments.js";
+export * from "./onboarding.js";
+export * from "./identities.js";
+export * from "./desktop.js";

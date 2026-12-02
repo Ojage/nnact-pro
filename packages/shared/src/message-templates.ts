@@ -1,17 +1,5 @@
-// Shared customer message templates. Rendering, variable extraction, and
-// validation live here so the web editor, the API, and tests agree on what a
-// template may reference. Templates use Mustache-style syntax: {{variable}}
-// substitution and {{#name}}…{{/name}} sections that render only when the
-// variable is truthy. Unknown variables render empty; emails are plain text,
-// so values are never HTML-escaped.
-
-export type TemplateVariables = Record<string, string | number | null | undefined>;
-
-type TemplateToken =
-  | { type: "text"; text: string }
-  | { type: "var"; name: string }
-  | { type: "open"; name: string }
-  | { type: "close"; name: string };
+import type { MessageTemplateKind, TemplateToken, TemplateValidation, TemplateVariables } from "./message-templates.types.js";
+export type { MessageTemplateKind, TemplateValidation, TemplateVariables } from "./message-templates.types.js";
 
 const TOKEN_RE = /\{\{([#/]?)([A-Za-z0-9_.]+)\}\}/g;
 
@@ -76,7 +64,6 @@ export function extractTemplateVariables(template: string): string[] {
 }
 
 export const MESSAGE_TEMPLATE_KINDS = ["invoice", "estimate", "portal_link", "review_request"] as const;
-export type MessageTemplateKind = (typeof MESSAGE_TEMPLATE_KINDS)[number];
 
 export const MESSAGE_TEMPLATE_VARIABLES: Record<MessageTemplateKind, string[]> = {
   invoice: ["companyName", "customerName", "invoiceNumber", "invoiceTotal", "balance", "dueDate"],
@@ -92,13 +79,6 @@ export const MESSAGE_TEMPLATE_REQUIRED_VARIABLES: Record<MessageTemplateKind, st
   portal_link: ["portalLink"],
   review_request: [],
 };
-
-export interface TemplateValidation {
-  /** Variables referenced but not defined for this template kind. */
-  unknown: string[];
-  /** Variables this kind must reference but the template does not use. */
-  missingRequired: string[];
-}
 
 export function validateMessageTemplate(template: string, kind: MessageTemplateKind): TemplateValidation {
   const known = new Set(MESSAGE_TEMPLATE_VARIABLES[kind]);

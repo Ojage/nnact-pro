@@ -1,51 +1,9 @@
 import { useMemo, useState } from "react";
-import {
-  Platform,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-  type TextInputProps,
-} from "react-native";
+import { Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { getPasswordStrength, type PasswordStrength } from "./password-strength";
-
-/** Minimal color contract — satisfied by both mobile app palettes. */
-export type PasswordInputColors = {
-  foreground: string;
-  mutedForeground: string;
-  dimForeground: string;
-  border: string;
-  primary: string;
-  primaryMuted: string;
-  focus: string;
-  success: string;
-  warning: string;
-  danger: string;
-  surfaceMuted: string;
-  onEmphasis: string;
-  borderLight: string;
-};
-
-export type PasswordInputProps = {
-  colors: PasswordInputColors;
-  fonts?: { medium: string; semibold: string; bold: string };
-  label: string;
-  value: string;
-  onChangeText: (value: string) => void;
-  placeholder?: string;
-  error?: string;
-  hint?: string;
-  /** Login: password. Signup: new-password */
-  autoComplete?: "password" | "new-password" | "off";
-  /** Show strength meter + requirement checklist (signup flows). */
-  showStrength?: boolean;
-  disabled?: boolean;
-  onSubmitEditing?: TextInputProps["onSubmitEditing"];
-  returnKeyType?: TextInputProps["returnKeyType"];
-  testID?: string;
-};
+import type { PasswordInputColors, PasswordInputProps } from "./PasswordInput.types";
+export type { PasswordInputColors, PasswordInputProps } from "./PasswordInput.types";
 
 const STRENGTH_COLORS = (colors: PasswordInputColors, score: PasswordStrength["score"]) => {
   if (score <= 1) return colors.danger;

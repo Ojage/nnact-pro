@@ -1,18 +1,5 @@
-// The staff FAQ, kept as data so it can be searched, filtered and unit-tested
-// without rendering.
-//
-// Every answer here is written against verified behaviour. If an answer names a
-// limit, a gate or a side effect, that was confirmed in the code that enforces
-// it — not inferred from a label. Where the product deliberately refuses to do
-// something, the answer says so rather than describing an idealised flow.
-
-export interface FaqEntry {
-  id: string;
-  category: FaqCategory;
-  question: string;
-  /** Plain prose. Concrete: names the screen, the gate, or the reason. */
-  answer: string;
-}
+import type { FaqCategorySummary, FaqEntry } from "./faq-data.types";
+export type { FaqCategory, FaqCategorySummary, FaqEntry } from "./faq-data.types";
 
 export const FAQ_CATEGORIES = [
   "Getting started",
@@ -26,8 +13,6 @@ export const FAQ_CATEGORIES = [
   "Image gallery",
   "Money: invoices, estimates, payments",
 ] as const;
-
-export type FaqCategory = (typeof FAQ_CATEGORIES)[number];
 
 export const FAQ_ENTRIES: FaqEntry[] = [
   // ── Getting started ───────────────────────────────────────────────────────
@@ -505,13 +490,6 @@ export const FAQ_ENTRIES: FaqEntry[] = [
       "VAT is applied at the configured rate and itemised on the document, so the VAT portion and the total including VAT are both visible on the invoice and the estimate.",
   },
 ];
-
-export interface FaqCategorySummary {
-  category: FaqCategory;
-  count: number;
-  /** Anchor id on the page, matching the category heading. */
-  anchor: string;
-}
 
 export function faqCategorySummaries(): FaqCategorySummary[] {
   return FAQ_CATEGORIES.map((category) => ({

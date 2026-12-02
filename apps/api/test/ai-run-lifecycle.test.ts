@@ -9,7 +9,7 @@
 // and there was no cancel/retry route to move it out.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CLAIMABLE_RUN_STATES, TERMINAL_RUN_STATES, WIP_RUN_STATES } from "../src/ai/ports.js";
+import { CLAIMABLE_RUN_STATES, TERMINAL_RUN_STATES, WIP_RUN_STATES } from "../src/modules/ai/ports.js";
 import { AI_RUN_STATES } from "@nnact/shared";
 
 test("WIP states are derived from AI_RUN_STATES, not hand-listed", () => {

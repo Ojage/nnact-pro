@@ -1,10 +1,9 @@
 import { z } from "zod";
+export type { DispatchCandidate, DispatchEligibleJob, DispatchOutcomeRequest, DispatchRankedCandidate, DispatchRankingInput, DispatchRankingTechnician, DispatchReasonsOutput, DispatchReasonsRequest, DispatchRejectRequest, DispatchScoreFactor, DispatchSuggestionDTO, DispatchSuggestionOutcome, DispatchSuggestionState, DispatchSuggestionWrite } from "./dispatch.types.js";
 
 export const DISPATCH_SUGGESTION_STATES = ["shadow", "shown", "accepted", "changed", "ignored", "rejected"] as const;
-export type DispatchSuggestionState = (typeof DISPATCH_SUGGESTION_STATES)[number];
 
 export const DISPATCH_SUGGESTION_OUTCOMES = ["accepted", "changed", "ignored"] as const;
-export type DispatchSuggestionOutcome = (typeof DISPATCH_SUGGESTION_OUTCOMES)[number];
 
 export const dispatchScoreFactorSchema = z.object({
   key: z.string().min(1).max(80),
@@ -26,10 +25,6 @@ export const dispatchCandidateSchema = z.object({
 export const dispatchRankedCandidateSchema = dispatchCandidateSchema.extend({
   reasonSource: z.enum(["model", "fallback"]),
 });
-
-export type DispatchScoreFactor = z.infer<typeof dispatchScoreFactorSchema>;
-export type DispatchCandidate = z.infer<typeof dispatchCandidateSchema>;
-export type DispatchRankedCandidate = z.infer<typeof dispatchRankedCandidateSchema>;
 
 export const dispatchEligibleJobSchema = z.object({
   jobId: z.string().uuid(),
@@ -135,12 +130,3 @@ export const dispatchComparisonRequestSchema = z.object({
   actualTechnicianId: z.string().uuid(),
 });
 
-export type DispatchEligibleJob = z.infer<typeof dispatchEligibleJobSchema>;
-export type DispatchRankingTechnician = z.infer<typeof dispatchRankingTechnicianSchema>;
-export type DispatchRankingInput = z.infer<typeof dispatchRankingInputSchema>;
-export type DispatchReasonsRequest = z.infer<typeof dispatchReasonsRequestSchema>;
-export type DispatchReasonsOutput = z.infer<typeof dispatchReasonsOutputSchema>;
-export type DispatchSuggestionWrite = z.infer<typeof dispatchSuggestionWriteSchema>;
-export type DispatchSuggestionDTO = z.infer<typeof dispatchSuggestionDTOSchema>;
-export type DispatchOutcomeRequest = z.infer<typeof dispatchOutcomeRequestSchema>;
-export type DispatchRejectRequest = z.infer<typeof dispatchRejectRequestSchema>;

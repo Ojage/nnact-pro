@@ -1,11 +1,13 @@
 import * as React from "react";
 import { motion } from "framer-motion";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { X, File, CheckCircle2 } from "lucide-react";
 
 import { cn } from "./utils";
 import { Progress } from "./progress";
 import { Button } from "./button";
+import type { UploadProgressCardProps } from "./progress-card.types";
+export type { UploadProgressCardProps } from "./progress-card.types";
 
 const formatFileSize = (bytes: number): string => {
   if (bytes === 0) return "0 Bytes";
@@ -15,7 +17,7 @@ const formatFileSize = (bytes: number): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 };
 
-const cardVariants = cva(
+export const cardVariants = cva(
   "relative flex w-full items-center gap-4 overflow-hidden rounded-[14px] border bg-card/85 p-4 text-card-foreground shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-[border-color,background-color,box-shadow]",
   {
     variants: {
@@ -30,15 +32,6 @@ const cardVariants = cva(
     },
   }
 );
-
-export interface UploadProgressCardProps extends VariantProps<typeof cardVariants> {
-  fileName: string;
-  fileSize: number;
-  progress: number;
-  icon?: React.ReactNode;
-  onCancel: () => void;
-  className?: string;
-}
 
 const UploadProgressCard = React.forwardRef<HTMLDivElement, UploadProgressCardProps>(
   ({ className, status, fileName, fileSize, progress, icon, onCancel }, ref) => {

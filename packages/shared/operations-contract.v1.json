@@ -1,5 +1,13 @@
 {
   "contractVersion": "v1",
-  "sourcePath": "packages/shared/src/operations.ts",
-  "sourceSha256": "4acc679699f29cff8eb16040e8f1c7717f505c05165de97fa6f99cbdf09033ca"
+  "sources": [
+    {
+      "path": "packages/shared/src/operations.ts",
+      "sha256": "9fa2f7ed536d4950cac65a1b81ba30384febf8e409002cfb4f0a69db3841a848"
+    },
+    {
+      "path": "packages/shared/src/operations.types.ts",
+      "sha256": "44457b002dbb2ec45efdb66ca13dffd188bc9b0e160247833d1f5851af1eff76"
+    }
+  ]
 }

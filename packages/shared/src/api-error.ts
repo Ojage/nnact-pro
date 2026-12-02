@@ -1,13 +1,5 @@
-export interface ApiErrorFields {
-  status?: number;
-  code?: string;
-  message?: string;
-  retryable?: boolean;
-  retryAfterSeconds?: number;
-  requestId?: string;
-  fieldErrors?: Record<string, string[]>;
-  details?: unknown;
-}
+import type { ApiErrorFields } from "./api-error.types.js";
+export type { ApiErrorFields } from "./api-error.types.js";
 
 const RETRYABLE_STATUS_CODES = [408, 429, 502, 503, 504] as const;
 

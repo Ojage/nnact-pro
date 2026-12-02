@@ -1,7 +1,7 @@
 // Runnable check (no DB): node --import tsx --test test/message-templates.test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { renderMessageTemplate } from "../src/message-templates.ts";
+import { renderMessageTemplate } from "../src/modules/communications/domain/message-templates.ts";
 import {
   DEFAULT_BUSINESS_SETTINGS,
   MESSAGE_TEMPLATE_KINDS,
