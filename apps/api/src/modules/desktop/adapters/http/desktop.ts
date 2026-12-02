@@ -8,6 +8,8 @@ import { createFixedWindowRateLimit, requestIpKey } from "../../../../platform/h
 import { createAuthorization, redeemAuthorization } from "../../application/authorizations.js";
 import { isLoopbackRedirect, isValidChallenge } from "../../domain/pkce.js";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const authorizeBody = z.object({
   codeChallenge: z.string(),
   codeChallengeMethod: z.literal("S256"),
@@ -38,15 +40,17 @@ export async function desktopRoutes(app: FastifyInstance) {
     reply.header("Cache-Control", "no-store");
     const claims = await verifiedClaims(req, reply);
     if (!claims || reply.sent) return;
+    // SECURITY: only a real signed-in person can approve an app (never the development fallback).
+    // WHY: a sandbox session approves the person's real membership; the
+    // environment they chose follows them into the app as usual.
+    const userId = claims.homeUserId ?? claims.userId;
+    if (!UUID.test(userId)) return reply.code(401).send({ error: "sign in to approve the desktop app", code: "UNAUTHENTICATED" });
     const parsed = authorizeBody.safeParse(req.body);
     if (!parsed.success) return reply.code(400).send({ error: "invalid desktop sign-in request", code: "INVALID_REQUEST" });
     const body = parsed.data;
     if (!isValidChallenge(body.codeChallenge) || !isLoopbackRedirect(body.redirectUri)) {
       return reply.code(400).send({ error: "invalid desktop sign-in request", code: "INVALID_REQUEST" });
     }
-    // WHY: a sandbox session approves the person's real membership; the
-    // environment they chose follows them into the app as usual.
-    const userId = claims.homeUserId ?? claims.userId;
     const code = await createAuthorization({ userId, ...body });
     return { code, redirectUri: body.redirectUri };
   });

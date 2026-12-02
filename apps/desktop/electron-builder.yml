@@ -1,0 +1,69 @@
+# Packaging for NNACT Pro Desktop. Release: .github/workflows/desktop-release.yml.
+# File names carry no version so /download can link to releases/latest/download/<file>.
+appId: com.nnact.pro.desktop
+productName: NNACT Pro
+copyright: Copyright © NNACT
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+asar: true
+electronLanguages: [en-US, en-GB, fr]
+
+publish:
+  provider: github
+  owner: Ojage
+  repo: nnact-pro
+  releaseType: release
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: NNACT-Pro-Setup.${ext}
+
+# The assisted wizard: welcome (hills), install location, shortcuts, progress, finish and launch.
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: NNACT Pro
+  menuCategory: NNACT
+  runAfterFinish: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerSidebar: build/installerSidebar.bmp
+  uninstallerSidebar: build/uninstallerSidebar.bmp
+  installerHeader: build/installerHeader.bmp
+  installerHeaderIcon: build/icon.ico
+  # Unsynced work lives in the app's data folder: never delete it on uninstall.
+  deleteAppDataOnUninstall: false
+
+linux:
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  icon: build/icon.png
+  category: Office
+  executableName: nnact-pro
+  maintainer: NNACT <support@nnact.com>
+  synopsis: Offline-first console for repair and service businesses
+  description: NNACT Pro keeps a copy of your branch on this computer, so work continues without the internet and syncs when the connection returns.
+  desktop:
+    entry:
+      StartupWMClass: NNACT Pro
+
+appImage:
+  artifactName: NNACT-Pro.${ext}
+
+deb:
+  artifactName: nnact-pro_amd64.${ext}
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0]

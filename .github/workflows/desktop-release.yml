@@ -1,0 +1,59 @@
+name: Desktop release
+
+# Builds NNACT Pro Desktop for Windows and Linux and publishes the installers
+# to a GitHub release. /download links to releases/latest/download/<file>,
+# and installed apps update themselves from the same release.
+#
+# Release: bump apps/desktop/package.json "version", then push a tag v<version>
+# (e.g. v0.1.0), or run this workflow by hand.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (AppImage, deb)
+            os: ubuntu-latest
+            target: --linux AppImage deb
+          - name: Windows (installer)
+            os: windows-latest
+            target: --win nsis
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - name: Enable pnpm
+        run: corepack enable && corepack prepare pnpm@9.0.0 --activate
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter "@nnact/desktop..."
+      - name: Check
+        run: |
+          pnpm --filter @nnact/desktop typecheck
+          pnpm --filter @nnact/desktop test
+      - name: Bundle
+        working-directory: apps/desktop
+        env:
+          NODE_ENV: production
+        run: node scripts/build.mjs
+      - name: Package and publish
+        working-directory: apps/desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder ${{ matrix.target }} --publish always
