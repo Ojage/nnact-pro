@@ -54,7 +54,7 @@ linux:
   icon: build/icon.png
   category: Office
   executableName: nnact-pro
-  maintainer: NNACT <support@nnact.com>
+  maintainer: NNACT <nnactrepairs@gmail.com>
   synopsis: Offline-first console for repair and service businesses
   description: NNACT Pro keeps a copy of your branch on this computer, so work continues without the internet and syncs when the connection returns.
   desktop:
