@@ -372,7 +372,7 @@ export default function SignupPage() {
 
       </header>
 
-      <div className="mx-auto w-full max-w-[720px] px-4 pb-16 pt-14 sm:ml-[132px] sm:mr-6 sm:px-0 sm:pt-[110px]">
+      <div className="onboard-column mx-auto w-full max-w-[720px] px-4 pb-16 pt-14 sm:ml-[132px] sm:mr-6 sm:px-0 sm:pt-[110px]">
         {!ready ? null : done ? (
           <section aria-labelledby={headingId}>
             {heading(copy.done.heading)}
